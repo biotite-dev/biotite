@@ -7,11 +7,18 @@ from biotite.application.mmseqs import (
     FoldseekApp,
     MMseqsApp,
     MSADatabase,
+    PrefilterDatabase,
     ProfileDatabase,
     SequenceDatabase,
 )
 
-DATABASE_TYPES = [SequenceDatabase, AlignmentDatabase, MSADatabase, ProfileDatabase]
+DATABASE_TYPES = [
+    SequenceDatabase,
+    AlignmentDatabase,
+    PrefilterDatabase,
+    MSADatabase,
+    ProfileDatabase,
+]
 
 
 def _random_suffix(rng):
@@ -20,10 +27,10 @@ def _random_suffix(rng):
 
 
 def _make_database(database_type, app, suffix):
-    if database_type is AlignmentDatabase:
+    if database_type in (AlignmentDatabase, PrefilterDatabase):
         query_db = SequenceDatabase(app)
         target_db = SequenceDatabase(app)
-        return AlignmentDatabase(app, query_db, target_db, suffix=suffix)
+        return database_type(app, query_db, target_db, suffix=suffix)
     return database_type(app, suffix=suffix)
 
 

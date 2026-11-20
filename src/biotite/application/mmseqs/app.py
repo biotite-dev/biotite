@@ -40,6 +40,7 @@ from biotite.application.mmseqs.database import (
     ClusterDatabase,
     Database,
     MSADatabase,
+    PrefilterDatabase,
     ProfileDatabase,
     SequenceDatabase,
 )
@@ -485,6 +486,39 @@ _CLUSTERING_OPTIONS = [
     "hash_shift",
     "include_only_extendable",
     "ignore_multi_kmer",
+]
+# The prefilter stage on its own
+_PREFILTER_OPTIONS = [
+    *_COMMON_OPTIONS,
+    "s",
+    "k",
+    "target_search_mode",
+    "k_score",
+    "alph_size",
+    "max_seqs",
+    "split",
+    "split_mode",
+    "split_memory_limit",
+    "comp_bias_corr",
+    "comp_bias_corr_scale",
+    "diag_score",
+    "exact_kmer_matching",
+    "mask",
+    "mask_prob",
+    "mask_lower_case",
+    "mask_n_repeat",
+    "min_ungapped_score",
+    "add_self_matches",
+    "spaced_kmer_mode",
+    "spaced_kmer_pattern",
+    "local_tmp",
+    "c",
+    "cov_mode",
+    "pca",
+    "pcb",
+    "taxon_list",
+    "max_seq_len",
+    "db_load_mode",
 ]
 _LINCLUST_OPTIONS = [*_ALIGN_OPTIONS, *_KMER_OPTIONS, *_CLUSTERING_OPTIONS]
 _CLUSTER_OPTIONS = [
@@ -1230,7 +1264,9 @@ class MMseqsLikeApp(LocalApp):
     @overload
     def create_tsv(
         self,
-        result_db: AlignmentDatabase[Any] | ClusterDatabase[Any],
+        result_db: (
+            AlignmentDatabase[Any] | PrefilterDatabase[Any] | ClusterDatabase[Any]
+        ),
         output_path: None = None,
         **kwargs: Any,
     ) -> LocalProcessFuture[IO[bytes]]: ...
@@ -1238,7 +1274,9 @@ class MMseqsLikeApp(LocalApp):
     @overload
     def create_tsv(
         self,
-        result_db: AlignmentDatabase[Any] | ClusterDatabase[Any],
+        result_db: (
+            AlignmentDatabase[Any] | PrefilterDatabase[Any] | ClusterDatabase[Any]
+        ),
         output_path: PathLike[str] | str,
         **kwargs: Any,
     ) -> LocalProcessFuture[Path]: ...
@@ -1246,7 +1284,9 @@ class MMseqsLikeApp(LocalApp):
     @command(subcommand="createtsv", allowed_options=_CREATE_TSV_OPTIONS)
     def create_tsv(
         self,
-        result_db: AlignmentDatabase[Any] | ClusterDatabase[Any],
+        result_db: (
+            AlignmentDatabase[Any] | PrefilterDatabase[Any] | ClusterDatabase[Any]
+        ),
         output_path: PathLike[str] | str | None = None,
         **kwargs: Any,
     ) -> CommandSetup[Path | IO[bytes]]:
@@ -1259,7 +1299,7 @@ class MMseqsLikeApp(LocalApp):
 
         Parameters
         ----------
-        result_db : AlignmentDatabase or ClusterDatabase
+        result_db : AlignmentDatabase or PrefilterDatabase or ClusterDatabase
             The result database to export.
         output_path : path-like, optional
             The output path. If omitted, the output is written to a temporary
@@ -1533,10 +1573,55 @@ class MMseqsApp(MMseqsLikeApp):
             evaluate=lambda _out, _err: database,
         )
 
+    @command(subcommand="prefilter", allowed_options=_PREFILTER_OPTIONS)
+    def prefilter(
+        self,
+        query_db: SequenceDatabase[Any] | ProfileDatabase[Any],
+        target_db: SequenceDatabase[Any],
+    ) -> CommandSetup[PrefilterDatabase[Any]]:
+        """
+        Find the targets with similar *k-mers* on a common diagonal for every
+        query using ``prefilter``.
+
+        This is the first stage of :meth:`search()`.
+        The targets passing it can be exported with :meth:`create_tsv()`,
+        which reports for each of them the prefilter score and the diagonal,
+        and aligned with :meth:`align()`.
+
+        Parameters
+        ----------
+        query_db : SequenceDatabase or ProfileDatabase
+            The query database.
+        target_db : SequenceDatabase
+            The target database.
+
+        Returns
+        -------
+        future : Future of PrefilterDatabase
+            A handle resolving to the database containing the prefilter
+            results.
+
+        Examples
+        --------
+        >>> app = MMseqsApp()
+        >>> database = app.create_db(path_to_sequences / "cas9.fasta").result()
+        >>> prefilter_db = app.prefilter(database, database, threads=1).result()
+        >>> alignment_db = app.align(prefilter_db, threads=1).result()
+        """
+        database = PrefilterDatabase(self, query_db, target_db)
+        return CommandSetup(
+            parameters=[
+                CLIArgument(query_db),
+                CLIArgument(target_db),
+                CLIArgument(database),
+            ],
+            evaluate=lambda _out, _err: database,
+        )
+
     @command(subcommand="align", allowed_options=_ALIGN_OPTIONS)
     def align(
         self,
-        alignment_db: AlignmentDatabase[Any],
+        alignment_db: AlignmentDatabase[Any] | PrefilterDatabase[Any],
         matrix: SubstitutionMatrix[Any, Any] | None = None,
         gap_penalty: int | tuple[int, int] | None = None,
     ) -> CommandSetup[AlignmentDatabase[Any]]:
@@ -1548,7 +1633,7 @@ class MMseqsApp(MMseqsLikeApp):
 
         Parameters
         ----------
-        alignment_db : AlignmentDatabase
+        alignment_db : AlignmentDatabase or PrefilterDatabase
             The result database whose hits are aligned.
         matrix : SubstitutionMatrix, optional
             A custom symmetric substitution matrix.
