@@ -16,6 +16,8 @@ def get_annotation(gff_file: GFFFile) -> Annotation:
     the locations (``loc``) are taken from the *start*, *end* and
     *strand* columns and  the *attributes* column is parsed into the
     :attr:`Feature.qual` attribute.
+    Multiple values of an attribute are separated by a line break in the
+    qualifier value.
     Multiple entries with the same ``ID`` attribute are interpreted
     as the same feature.
     Thus, for entries with the same ``ID``, the *type* and *attributes*
@@ -32,23 +34,26 @@ def get_annotation(gff_file: GFFFile) -> Annotation:
     annotation : Annotation
         The extracted annotation.
     """
-    features: list[tuple[GFFRecord, list[Location]]] = []
+    features: list[tuple[str, list[Location], dict[str, str | None]]] = []
     id_to_index: dict[str, int] = {}
     for record in gff_file:
         strand = record.strand
         if strand is None:
             strand = Location.Strand.FORWARD
-        id = record.attributes.get("ID")
+        # A qualifier with multiple values is separated by line breaks
+        qual = {
+            key: "\n".join(val) if isinstance(val, list) else val
+            for key, val in record.attributes.items()
+        }
+        id = qual.get("ID")
         location = Location(record.start, record.end, strand)
         if id is None or id not in id_to_index:
             if id is not None:
                 id_to_index[id] = len(features)
-            features.append((record, [location]))
+            features.append((record.type, [location], qual))
         else:
             features[id_to_index[id]][1].append(location)
-    return Annotation(
-        Feature(record.type, locs, record.attributes) for record, locs in features
-    )
+    return Annotation(Feature(key, locs, qual) for key, locs, qual in features)
 
 
 def set_annotation(
@@ -64,6 +69,8 @@ def set_annotation(
     Each feature will get one entry for each location it has.
     :class:`Feature` objects with multiple locations require the ``ID``
     qualifier in its :attr:`Feature.qual` attribute.
+    A qualifier value containing line breaks is written as attribute
+    with multiple values.
 
     Parameters
     ----------
@@ -97,7 +104,11 @@ def set_annotation(
         ## score ##
         score = None
         ## attributes ##
-        attributes = feature.qual
+        # A qualifier with multiple values is separated by line breaks
+        attributes = {
+            key: val.split("\n") if val is not None and "\n" in val else val
+            for key, val in feature.qual.items()
+        }
         # The previous properties are shared by all entries
         # for this feature
         # The following loop handles properties that change with each
