@@ -44,6 +44,37 @@ from biotite.structure.bonds import BondList
 from biotite.typing import XYZ, M, N, NDArray1, NDArray2, NDArray3, NDArray4
 
 
+def _check_index_dimensionality(index: Any, type_name: str) -> None:
+    """
+    Raise an :class:`IndexError`, if the given index is a multidimensional array.
+
+    Parameters
+    ----------
+    index : object
+        The index to check.
+        Indices that are not array-like are ignored.
+    type_name : str
+        The name of the indexed class, used in the error message.
+
+    Raises
+    ------
+    IndexError
+        If `index` is an array-like object with more than one dimension.
+    """
+    if isinstance(index, np.ndarray):
+        n_dim = index.ndim
+    elif isinstance(index, list):
+        try:
+            n_dim = np.asarray(index).ndim
+        except ValueError:
+            # Ragged nested sequence: let NumPy raise its own error
+            return
+    else:
+        return
+    if n_dim > 1:
+        raise IndexError(f"'{type_name}' does not accept multidimensional indices")
+
+
 class _AtomArrayBase(Copyable, metaclass=abc.ABCMeta):
     """
     Private base class for :class:`AtomArray` and
@@ -220,7 +251,10 @@ class _AtomArrayBase(Copyable, metaclass=abc.ABCMeta):
         self,
         index: NDArray1[Any, np.integer] | NDArray1[Any, np.bool_] | slice,
     ) -> Self:
-        # Index is one dimensional (boolean mask, index array)
+        # Index must be one dimensional (boolean mask, index array):
+        # a multidimensional index would silently create an object whose
+        # coordinates and annotations have an invalid number of dimensions
+        _check_index_dimensionality(index, type(self).__name__)
         new_coord = self._coord[..., index, :]
         new_length = new_coord.shape[-2]
         if isinstance(self, AtomArray):
@@ -800,7 +834,8 @@ class AtomArray(_AtomArrayBase, Sequence[Atom], Generic[N]):
         Parameters
         ----------
         index : object
-            All index types *NumPy* accepts, are valid.
+            All one-dimensional index types *NumPy* accepts, are valid.
+            Multidimensional index arrays are not supported.
 
         Returns
         -------
@@ -1094,7 +1129,9 @@ class AtomArrayStack(_AtomArrayBase, Sequence[AtomArray], Generic[M, N]):
         Parameters
         ----------
         index : object
-            All index types *NumPy* accepts are valid.
+            All one-dimensional index types *NumPy* accepts are valid,
+            optionally as a tuple of two indices.
+            Multidimensional index arrays are not supported.
 
         Returns
         -------
@@ -1130,6 +1167,7 @@ class AtomArrayStack(_AtomArrayBase, Sequence[AtomArray], Generic[M, N]):
                         new_stack._box = new_stack._box[index[0]]
                 return new_stack
         else:
+            _check_index_dimensionality(index, type(self).__name__)
             new_stack = AtomArrayStack(depth=0, length=self.array_length())
             self._copy_annotations(new_stack)
             new_stack._coord = self._coord[index]

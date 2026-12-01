@@ -33,7 +33,7 @@ def test_pseudoknots(nuc_sample_array):
 
     base_pairs = struc.base_pairs(nuc_sample_array)
     pseudoknot_order = struc.pseudoknots(base_pairs)
-    res_ids = [set(base_pair) for base_pair in nuc_sample_array[base_pairs].res_id]
+    res_ids = [set(base_pair) for base_pair in nuc_sample_array.res_id[base_pairs]]
 
     # Sample structure should have twelve optimal solutions with default
     # scoring parameters
