@@ -130,3 +130,25 @@ models, derived from the previous example.
 
     stack = struc.stack([array, array.copy()])
     print(stack)
+
+
+Iterating over chains and residues
+----------------------------------
+
+Use :func:`chain_iter()` to split a structure into chains. Within each chain,
+:func:`residue_iter()` groups the atoms of each residue. This matters when the
+same residue number occurs in different chains, or when several atoms share
+one residue number.
+
+The following synthetic array contains two chains. Chain A contains residues
+1 and 2, while chain B starts again at residue 1.
+
+.. jupyter-execute::
+
+    groups = struc.AtomArray(5)
+    groups.chain_id = np.array(["A", "A", "A", "B", "B"])
+    groups.res_id = np.array([1, 1, 2, 1, 1])
+
+    for chain in struc.chain_iter(groups):
+        residue_ids = [int(residue.res_id[0]) for residue in struc.residue_iter(chain)]
+        print(chain.chain_id[0], residue_ids)
