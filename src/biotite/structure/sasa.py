@@ -102,32 +102,66 @@ def sasa(
 
     .. footbibliography::
     """
+    sasa_filter, occlusion_filter, radii = _select_atoms(
+        array, atom_filter, ignore_ions, vdw_radii
+    )
+    sphere_points = _get_point_distribution(point_distr)(point_number)
+    sphere_points = sphere_points.astype(np.float32, copy=False)
+    # Increase atom radii by probe size ("rolling probe")
+    radii += probe_radius
+
+    return rust_sasa(array.coord, radii, sphere_points, sasa_filter, occlusion_filter)
+
+
+def _select_atoms(
+    array: AtomArray[N],
+    atom_filter: NDArray1[N, np.bool_] | None,
+    ignore_ions: bool,
+    vdw_radii: Literal["ProtOr", "Single"] | NDArray1[N, np.floating],
+) -> tuple[NDArray1[N, np.bool_], NDArray1[N, np.bool_], NDArray1[N, np.floating]]:
+    """
+    Select the atoms that are part of a surface calculation and get their VdW radii.
+
+    Parameters
+    ----------
+    array : AtomArray
+        The structure to calculate the surface for.
+    atom_filter : ndarray, dtype=bool or None
+        If given, the surface is only calculated for the filtered atoms.
+    ignore_ions : bool
+        If true, all monoatomic ions are excluded from the calculation.
+    vdw_radii : {'ProtOr', 'Single'} or ndarray, dtype=float
+        The set of VdW radii to be used or the radius for each atom.
+
+    Returns
+    -------
+    surface_filter : ndarray, dtype=bool
+        The atoms the surface is calculated for.
+    occlusion_filter : ndarray, dtype=bool
+        The atoms that are able to occlude the surface of other atoms.
+        `surface_filter` is a subset of this filter.
+    radii : ndarray, dtype=float
+        The VdW radius of each atom.
+        The value is only defined for atoms in `occlusion_filter`.
+    """
     if atom_filter is not None:
-        # Filter for all atoms to calculate SASA for
-        sasa_filter = np.array(atom_filter, dtype=bool)
+        # Filter for all atoms to calculate the surface for
+        surface_filter = np.array(atom_filter, dtype=bool)
     else:
-        sasa_filter = np.ones(len(array), dtype=bool)
+        surface_filter = np.ones(len(array), dtype=bool)
     # Only include atoms within finite coordinates
-    sasa_filter &= np.isfinite(array.coord).all(axis=-1)
+    surface_filter &= np.isfinite(array.coord).all(axis=-1)
     # Filter for all atoms that are considered for occlusion calculation
-    # sasa_filter is subfilter of occlusion_filter
+    # surface_filter is subfilter of occlusion_filter
     occlusion_filter = np.ones(len(array), dtype=bool)
     # Remove water residues, since it is the solvent
     filter = ~filter_solvent(array)
-    sasa_filter = sasa_filter & filter
+    surface_filter = surface_filter & filter
     occlusion_filter = occlusion_filter & filter
     if ignore_ions:
         filter = ~filter_monoatomic_ions(array)
-        sasa_filter = sasa_filter & filter
+        surface_filter = surface_filter & filter
         occlusion_filter = occlusion_filter & filter
-
-    if callable(point_distr):
-        sphere_points = point_distr(point_number)
-    elif point_distr == "Fibonacci":
-        sphere_points = _create_fibonacci_points(point_number)
-    else:
-        raise ValueError(f"'{point_distr}' is not a valid point distribution")
-    sphere_points = sphere_points.astype(np.float32, copy=False)
 
     if isinstance(vdw_radii, np.ndarray):
         radii = vdw_radii.astype(np.float32)
@@ -138,7 +172,7 @@ def sasa(
             )
     elif vdw_radii == "ProtOr":
         filter = filter_heavy(array)
-        sasa_filter = sasa_filter & filter
+        surface_filter = surface_filter & filter
         occlusion_filter = occlusion_filter & filter
         # 1.8 is default radius
         radii = _map_radii(
@@ -149,10 +183,24 @@ def sasa(
         radii = _map_radii(vdw_radius_single, 1.8, occlusion_filter, array.element)
     else:
         raise KeyError(f"'{vdw_radii}' is not a valid radii set")
-    # Increase atom radii by probe size ("rolling probe")
-    radii += probe_radius
 
-    return rust_sasa(array.coord, radii, sphere_points, sasa_filter, occlusion_filter)
+    return surface_filter, occlusion_filter, radii  # pyright: ignore[reportReturnType]
+
+
+def _get_point_distribution(
+    point_distr: (
+        Literal["Fibonacci"] | Callable[[int], NDArray2[int, XYZ, np.floating]]
+    ),
+) -> Callable[[int], NDArray2[int, XYZ, np.floating]]:
+    """
+    Get the function that distributes a given number of points on a unit sphere.
+    """
+    if callable(point_distr):
+        return point_distr
+    elif point_distr == "Fibonacci":
+        return _create_fibonacci_points  # pyright: ignore[reportReturnType]
+    else:
+        raise ValueError(f"'{point_distr}' is not a valid point distribution")
 
 
 def _map_radii(

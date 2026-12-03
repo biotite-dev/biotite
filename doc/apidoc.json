@@ -387,6 +387,9 @@
         ],
         "General analysis" : [
             "sasa",
+            "solvent_accessible_surface",
+            "solvent_excluded_surface",
+            "shape_complementarity",
             "hbond",
             "hbond_frequency",
             "partial_charges",
