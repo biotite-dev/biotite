@@ -394,6 +394,52 @@ def test_align_vectors(input_atoms, as_list, use_support, random_seed):
     assert np.allclose(struc.coord(restored), struc.coord(input_atoms), atol=1e-5)
 
 
+@pytest.mark.parametrize(
+    "direction",
+    [
+        [1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0],
+        [1.0, 2.0, -3.0],
+    ],
+)
+def test_align_vectors_opposite(direction):
+    """
+    Ensure ``align_vectors`` correctly handles opposite direction vectors.
+    """
+    v1 = np.array(direction, dtype=float)
+    v2 = -v1
+    transform = struc.align_vectors(v1, v2)
+    aligned = transform.apply(v1)
+    expected = v2 / np.linalg.norm(v2) * np.linalg.norm(v1)
+    assert np.allclose(aligned, expected, atol=1e-5)
+    # Rotation matrix must be proper SO(3)
+    assert np.allclose(
+        transform.rotation[0] @ transform.rotation[0].T, np.eye(3), atol=1e-5
+    )
+    assert np.isclose(np.linalg.det(transform.rotation[0]), 1.0, atol=1e-5)
+
+
+@pytest.mark.parametrize("deviation", [1e-3, 1e-2, 1e-1])
+def test_align_vectors_nearly_opposite(deviation):
+    """
+    Ensure ``align_vectors`` returns a proper rotation that maps the
+    origin direction onto the target direction, if the directions are
+    nearly, but not exactly opposite.
+    """
+    rng = np.random.default_rng(0)
+    for _ in range(20):
+        v1 = rng.normal(size=3)
+        v1 /= np.linalg.norm(v1)
+        perpendicular = np.cross(v1, rng.normal(size=3))
+        perpendicular /= np.linalg.norm(perpendicular)
+        v2 = -np.cos(deviation) * v1 + np.sin(deviation) * perpendicular
+        rotation = struc.align_vectors(v1, v2).rotation[0].astype(float)
+        assert np.allclose(rotation @ rotation.T, np.eye(3), atol=1e-5)
+        assert np.isclose(np.linalg.det(rotation), 1.0, atol=1e-5)
+        assert np.allclose(rotation @ v1, v2, atol=1e-5)
+
+
 def test_align_vectors_non_vector_inputs():
     """
     Ensure input vectors to ``struct.align_vectors`` have the correct shape.
