@@ -437,7 +437,6 @@ def angle(
     -----
     The cosine is clipped to the interval [-1, 1] to account for
     floating-point rounding for collinear atoms.
-
     """
     v1 = displacement(atoms1, atoms2, box)
     v2 = displacement(atoms3, atoms2, box)
