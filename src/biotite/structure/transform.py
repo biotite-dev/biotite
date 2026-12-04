@@ -769,6 +769,12 @@ def align_vectors(
         Use :meth:`RigidTransformation.apply()` to transform atoms or
         coordinates the same way.
 
+    Notes
+    -----
+    If the directions are opposite within rounding errors, the
+    transformation is a rotation by 180 degrees around an arbitrary axis
+    perpendicular to the origin direction.
+
     Examples
     --------
     Align two different residues at their CA-CB bond, i.e. the CA and CB
@@ -826,8 +832,11 @@ def align_vectors(
         A       2  LEU HD22   H        -6.255    7.544   -2.657
         A       2  LEU HD23   H        -5.592    8.445   -1.281
     """
-    origin_direction = np.asarray(origin_direction, dtype=np.float32).squeeze()
-    target_direction = np.asarray(target_direction, dtype=np.float32).squeeze()
+    # Use double precision for the directions:
+    # The formula below divides by '1 + cos_a', which loses precision
+    # in single precision for nearly opposite directions
+    origin_direction = np.asarray(origin_direction, dtype=np.float64).squeeze()
+    target_direction = np.asarray(target_direction, dtype=np.float64).squeeze()
     # check that original and target direction are vectors of shape (3,)
     if origin_direction.shape != (3,):
         raise ValueError(
@@ -866,8 +875,9 @@ def align_vectors(
     # Formula is taken from
     # https://math.stackexchange.com/questions/180418/calculate-rotation-matrix-to-align-vector-a-to-vector-b-in-3d/476311#476311
     cos_a = float(vector_dot(origin_direction, target_direction))
-    if cos_a <= -1.0 + 1e-6:
-        # Opposite directions: 180 degree rotation around any perpendicular axis
+    if cos_a <= -1.0 + 1e-8:
+        # Opposite directions within rounding errors:
+        # 180 degree rotation around any perpendicular axis
         if abs(origin_direction[0]) < 0.6:
             perp = np.array([1.0, 0.0, 0.0], dtype=float)
         else:
@@ -879,6 +889,7 @@ def align_vectors(
         vx, vy, vz = np.cross(origin_direction, target_direction)
         v_c = np.array([[0, -vz, vy], [vz, 0, -vx], [-vy, vx, 0]], dtype=float)
         rot_matrix = np.identity(3) + v_c + (v_c @ v_c) / (1 + cos_a)
+
     # The origin position is moved to (0,0,0), then the rotation is applied
     # and finally the coordinates are moved to the target position
     translation = target_position - rot_matrix @ origin_position
