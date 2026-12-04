@@ -24,6 +24,14 @@ def chains():
 
 
 @pytest.mark.benchmark
+def benchmark_sasa(atoms):
+    """
+    Compute the SASA of each atom in a structure.
+    """
+    struc.sasa(atoms, vdw_radii="Single")
+
+
+@pytest.mark.benchmark
 @pytest.mark.parametrize(
     "surface_function",
     [struc.solvent_accessible_surface, struc.solvent_excluded_surface],
