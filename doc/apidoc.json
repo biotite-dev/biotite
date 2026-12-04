@@ -385,11 +385,13 @@
             "lddt",
             "tm_score"
         ],
-        "General analysis" : [
+        "Surfaces" : [
             "sasa",
             "solvent_accessible_surface",
             "solvent_excluded_surface",
-            "shape_complementarity",
+            "shape_complementarity"
+        ],
+        "General analysis" : [
             "hbond",
             "hbond_frequency",
             "partial_charges",

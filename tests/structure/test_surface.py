@@ -174,6 +174,8 @@ def test_shape_complementarity_consistency(pdb_id):
     ref_sc = ref_data["sc"][pdb_id]["value"]
 
     atoms = _load_structure(pdb_id)
+    # The reference values were computed without hydrogen atoms
+    atoms = atoms[struc.filter_heavy(atoms)]
     chains = [
         atoms[np.isin(atoms.chain_id, chain_ids)]
         for chain_ids in ref_data["sc"][pdb_id]["chains"]
@@ -189,7 +191,7 @@ def test_shape_complementarity_consistency(pdb_id):
     )
     test_sc = struc.shape_complementarity(*chains, vdw_radii=radii)
 
-    assert test_sc == pytest.approx(ref_sc, abs=0.03)
+    assert test_sc == pytest.approx(ref_sc, abs=0.02)
 
 
 @pytest.mark.parametrize("seed", range(5))
