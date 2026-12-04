@@ -668,7 +668,7 @@ class CIFBlock(_Component, MutableMapping[str, CIFCategory]):
 
 class CIFFile(_Component, File, MutableMapping[str, CIFBlock]):
     """
-    This class represents a CIF file.
+    This class represents a PDBx/mmCIF file with ``_category.column`` data names.
 
     The categories of the file can be accessed and modified like a
     dictionary.
@@ -842,6 +842,10 @@ class CIFFile(_Component, File, MutableMapping[str, CIFBlock]):
             # -> must be deserialized first
             try:
                 block = CIFBlock.deserialize(block)
+            except DeserializationError as error:
+                raise DeserializationError(
+                    f"Failed to deserialize PDBx/mmCIF block '{key}': {error}"
+                ) from error
             except Exception:
                 raise DeserializationError(f"Failed to deserialize block '{key}'")
             block.name = key
