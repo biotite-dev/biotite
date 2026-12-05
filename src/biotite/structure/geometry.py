@@ -1105,6 +1105,10 @@ def _call_non_index_function(
     if periodic:
         if box is None:
             if isinstance(atoms, (AtomArray, AtomArrayStack)):
+                if atoms.box is None:
+                    raise ValueError(
+                        "If `atoms` have no box, the box must be set explicitly"
+                    )
                 box = atoms.box
             else:
                 raise ValueError(
