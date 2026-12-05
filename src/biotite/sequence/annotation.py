@@ -799,6 +799,11 @@ class AnnotatedSequence(Copyable):
             )
 
         elif isinstance(index, numbers.Integral):
+            if index < self._seqstart:
+                raise IndexError(
+                    f"The index ({index}) is lower "
+                    f"than the start of the sequence ({self._seqstart})"
+                )
             return self._sequence[index - self._seqstart]
 
         else:
@@ -839,6 +844,11 @@ class AnnotatedSequence(Copyable):
             # Item is a Sequence
             self._sequence[seq_start:seq_stop] = item
         elif isinstance(index, numbers.Integral):
+            if index < self._seqstart:
+                raise IndexError(
+                    f"The index ({index}) is lower "
+                    f"than the start of the sequence ({self._seqstart})"
+                )
             # Item is a symbol
             self._sequence[index - self._seqstart] = item
         else:
