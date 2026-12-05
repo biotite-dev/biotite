@@ -564,7 +564,7 @@ class SequenceProfile(Generic[S]):
     def __getitem__(self, index: Any) -> SequenceProfile:
         if isinstance(index, Integral):
             # Do not allow collapsing dimensions
-            index = slice(index, index + 1)
+            index = [index]
         return SequenceProfile(self.symbols[index], self.gaps[index], self.alphabet)
 
     def __len__(self) -> int:
