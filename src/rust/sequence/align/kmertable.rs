@@ -1245,7 +1245,15 @@ fn to_include_mask(mask: Option<&Bound<'_, PyAny>>, length: usize) -> PyResult<V
         None => Ok(vec![true; length]),
         Some(mask) => {
             let array: Bound<'_, PyArray1<bool>> = mask.extract()?;
-            Ok(array.readonly().as_slice()?.to_vec())
+            let mask = array.readonly().as_slice()?.to_vec();
+            if mask.len() != length {
+                return Err(PyIndexError::new_err(format!(
+                    "Mask has length {}, but there are {} k-mers",
+                    mask.len(),
+                    length
+                )));
+            }
+            Ok(mask)
         }
     }
 }
