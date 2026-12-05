@@ -734,7 +734,7 @@ class AtomArray(_AtomArrayBase, Sequence[Atom], Generic[N]):
         """Represent AtomArray as a string for debugging."""
         atoms = ""
         for i in range(0, min(self.array_length(), _AtomArrayBase._max_atoms_printed)):
-            atoms = textwrap.indent(self.get_atom(i).__repr__(), "\t") + ",\n"
+            atoms += textwrap.indent(self.get_atom(i).__repr__(), "\t") + ",\n"
         if self.array_length() > _AtomArrayBase._max_atoms_printed:
             atoms = atoms + "\t...,\n"
         return f"array([\n{atoms}])"
@@ -1001,7 +1001,7 @@ class AtomArrayStack(_AtomArrayBase, Sequence[AtomArray], Generic[M, N]):
         """Represent AtomArrayStack as a string for debugging."""
         arrays = ""
         for i in range(0, min(self.stack_depth(), _AtomArrayBase._max_models_printed)):
-            arrays = textwrap.indent(self.get_array(i).__repr__(), "\t") + ",\n"
+            arrays += textwrap.indent(self.get_array(i).__repr__(), "\t") + ",\n"
         if self.stack_depth() > _AtomArrayBase._max_models_printed:
             arrays = arrays + "\t...,\n"
         return f"stack([\n{arrays}])"
