@@ -375,7 +375,8 @@ def filter_linear_bond_continuity(
     """
     dist = np.linalg.vector_norm(np.diff(array.coord, axis=0), axis=1)
     mask = (dist >= min_len) & (dist <= max_len)
-    return np.append(mask, True)  # pyright: ignore[reportReturnType]
+    # Slice to handle empty arrays, which have no trailing atom
+    return np.append(mask, True)[: array.array_length()]  # pyright: ignore[reportReturnType]
 
 
 def _polymer_type_mask(array: AtomArray, pol_type: str) -> NDArray1[Any, np.bool_]:
