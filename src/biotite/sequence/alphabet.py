@@ -32,7 +32,7 @@ class Alphabet(Generic[S]):
     as symbol.
 
     The encoding of a symbol into a symbol code is
-    done in the following way: Find the first index in the symbol list,
+    done in the following way: Find the index in the symbol list,
     where the list element equals the symbol. This index is the
     symbol code. If the symbol is not found in the list, an
     :class:`AlphabetError` is raised.
@@ -56,6 +56,7 @@ class Alphabet(Generic[S]):
         The symbols, that are allowed in this alphabet. The
         corresponding code for a symbol, is the index of that symbol
         in this list.
+        Each symbol must appear only once.
 
     Notes
     -----
@@ -113,6 +114,8 @@ class Alphabet(Generic[S]):
             raise ValueError("Symbol list is empty")
         self._symbol_dict = {}
         for i, symbol in enumerate(self._symbols):
+            if symbol in self._symbol_dict:
+                raise ValueError(f"Symbol {repr(symbol)} is duplicate")
             self._symbol_dict[symbol] = i
 
     def __repr__(self) -> str:
@@ -309,6 +312,7 @@ class LetterAlphabet(Alphabet[str]):
         The symbols, that are allowed in this alphabet. The
         corresponding code for a symbol, is the index of that symbol
         in this list.
+        Each symbol must appear only once.
     """
 
     PRINTABLES = (string.digits + string.ascii_letters + string.punctuation).encode(
@@ -329,6 +333,8 @@ class LetterAlphabet(Alphabet[str]):
                 raise ValueError(
                     f"Symbol {repr(symbol)} is not printable or whitespace"
                 )
+            if symbol in symbols_bytes:
+                raise ValueError(f"Symbol {repr(symbol)} is duplicate")
             symbols_bytes.append(symbol)
         # Direct 'astype' conversion is not allowed by numpy
         # -> frombuffer()
