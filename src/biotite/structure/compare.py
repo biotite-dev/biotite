@@ -171,10 +171,8 @@ def rmspd(
     --------
     rmsd : The *root mean square fluctuation*.
     """
-    reference = coord(reference)
-    subject = coord(subject)
     # Compute index pairs in reference structure -> pair_ij for j < i.
-    reflen = reference.shape[-2]
+    reflen = coord(reference).shape[-2]
     index_i = np.repeat(np.arange(reflen), reflen)
     index_j = np.tile(np.arange(reflen), reflen)
     pairs = np.stack([index_i, index_j]).T
