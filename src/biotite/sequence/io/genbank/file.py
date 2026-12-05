@@ -554,5 +554,5 @@ class MultiFile(TextFile):
                 file_content = "\n".join(self.lines[start_i : i + 1])
                 file = GenBankFile.read(io.StringIO(file_content))
                 # Reset file start index
-                start_i = i
+                start_i = i + 1
                 yield file
