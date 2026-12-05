@@ -95,6 +95,7 @@ PDBX_BOND_TYPE_TO_TYPE_ID = {
     BondType.AROMATIC_SINGLE: "covale",
     BondType.AROMATIC_DOUBLE: "covale",
     BondType.AROMATIC_TRIPLE: "covale",
+    BondType.AROMATIC: "covale",
     BondType.COORDINATION: "metalc",
 }
 PDBX_BOND_TYPE_TO_ORDER = {
@@ -1364,7 +1365,10 @@ def _set_inter_residue_bonds(
     struct_conn["pdbx_value_order"] = Column(
         map_unique(PDBX_BOND_TYPE_TO_ORDER.__getitem__, bond_array[:, 2]),
         np.where(
-            np.isin(bond_array[:, 2], (BondType.ANY, BondType.COORDINATION)),
+            np.isin(
+                bond_array[:, 2],
+                (BondType.ANY, BondType.AROMATIC, BondType.COORDINATION),
+            ),
             MaskValue.MISSING,
             MaskValue.PRESENT,
         ),
