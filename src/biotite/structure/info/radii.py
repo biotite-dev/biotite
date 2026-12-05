@@ -172,7 +172,9 @@ def vdw_radius_protor(res_name: str, atom_name: str) -> float | None:
     1.88
     """
     res_name = res_name.upper()
-    if atom_name[0] == "H":
+    element = _elements_in_residue(res_name).get(atom_name)
+    # The atom name is ambiguous (e.g. 'HG' for mercury) -> prefer the CCD element
+    if element in ("H", "D") or (element is None and atom_name[0] == "H"):
         raise ValueError(
             f"Calculating the ProtOr radius for the hydrogen atom "
             f"'{atom_name}' is not meaningful"
