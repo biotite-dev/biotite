@@ -303,7 +303,14 @@ class FeatureEncoder(_BaseEncoder):
         j = partner_index[i]
         out = numpy.zeros((mask.shape[0], 10), dtype=numpy.bool_)
         out[1:-1, :] |= (
-            mask[i - 1] | mask[i] | mask[i + 1] | mask[j - 1] | mask[j] | mask[j + 1]
+            mask[i - 1]
+            | mask[i]
+            | mask[i + 1]
+            | mask[j - 1]
+            | mask[j]
+            | mask[j + 1]
+            # A residue is only its own partner, if there is no valid partner
+            | (j == i)
         ).reshape(mask.shape[0] - 2, 1)
         out[0] = out[-1] = True
         return out
