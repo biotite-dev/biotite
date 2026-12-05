@@ -878,6 +878,15 @@ class CIFFile(_Component, File, MutableMapping[str, CIFBlock]):
         return True
 
 
+# Lookup tables for ASCII code points:
+# Characters an unquoted value must not start with...
+_IS_RESERVED_CHAR = np.zeros(128, dtype=bool)
+_IS_RESERVED_CHAR[[ord(char) for char in "_#$[];"]] = True
+# ...and the first characters of the reserved words
+_IS_RESERVED_WORD_CHAR = np.zeros(128, dtype=bool)
+_IS_RESERVED_WORD_CHAR[[ord(char) for char in "dgls"]] = True
+
+
 def _escape(array: NDArray1[Any, np.str_]) -> NDArray1[Any, np.str_]:
     """
     Escape special characters in values to make them compatible with CIF.
@@ -889,7 +898,25 @@ def _escape(array: NDArray1[Any, np.str_]) -> NDArray1[Any, np.str_]:
         np.strings.find(array, "\t") != -1
     )
     is_empty = np.strings.str_len(array) == 0
-    starts_with_underscore = np.strings.startswith(array, "_")
+    # Unquoted values must not start with reserved characters or be reserved words
+    # Looking up the code point of the first character is much faster than
+    # multiple 'startswith()' calls
+    first_char = (
+        np.ascontiguousarray(array)
+        .view(np.uint32)
+        .reshape(len(array), array.dtype.itemsize // UNICODE_CHAR_SIZE)[:, 0]
+    )
+    first_char = np.minimum(first_char, len(_IS_RESERVED_CHAR) - 1)
+    is_reserved = _IS_RESERVED_CHAR[first_char]
+    # Reserved words are rare: only check values starting with their first character
+    word_indices = np.nonzero(_IS_RESERVED_WORD_CHAR[first_char])[0]
+    if len(word_indices) > 0:
+        candidates = array[word_indices]
+        is_reserved[word_indices] = (
+            np.isin(candidates, ["loop_", "stop_", "global_"])
+            | np.strings.startswith(candidates, "data_")
+            | np.strings.startswith(candidates, "save_")
+        )
 
     # A value with linebreaks or with both quote types must be represented
     # as multiline value, as neither quote type can be used for escaping
@@ -897,16 +924,12 @@ def _escape(array: NDArray1[Any, np.str_]) -> NDArray1[Any, np.str_]:
     empty_mask = ~multiline_mask & is_empty
     # Values with an embedded single quote are escaped with double quotes,
     # all other values that require escaping use single quotes
-    double_quote_mask = (
-        ~multiline_mask & ~is_empty & ~starts_with_underscore & has_single_quote
-    )
+    double_quote_mask = ~multiline_mask & ~is_empty & has_single_quote
     single_quote_mask = (
         ~multiline_mask
         & ~is_empty
-        & (
-            starts_with_underscore
-            | (~has_single_quote & (has_double_quote | has_whitespace))
-        )
+        & ~has_single_quote
+        & (is_reserved | has_double_quote | has_whitespace)
     )
 
     # Quoting adds two characters
