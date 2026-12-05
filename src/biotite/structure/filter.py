@@ -510,10 +510,9 @@ def filter_intersection(
     n_atoms = array.array_length()
     keys = np.zeros(n_atoms + intersect.array_length(), dtype=np.int64)
     for name in categories:
-        annotation = array.get_annotation(name)
-        # Implicitly expect that the annotation array dtypes are the same for both
+        # The concatenation uses a dtype that can represent the values of both arrays
         values = np.concatenate(
-            [annotation, intersect.get_annotation(name).astype(annotation.dtype)]
+            [array.get_annotation(name), intersect.get_annotation(name)]
         )
         _, codes = np.unique(values, return_inverse=True, equal_nan=False)
         # Compress the keys again, to avoid an integer overflow
