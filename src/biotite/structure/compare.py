@@ -522,9 +522,12 @@ def lddt(
         if isinstance(
             aggregation, (np.ndarray, collections.abc.Sequence)
         ) and not isinstance(aggregation, str):
+            aggregation = np.asarray(aggregation)
             return _average_over_indices(
                 fraction_preserved_bins,
-                bins=np.asarray(aggregation)[contacts[:, 0]],
+                bins=aggregation[contacts[:, 0]],
+                # Bins without any contacts should still appear in the output
+                n_bins=np.max(aggregation) + 1,
             )
         elif aggregation == "chain":
             return _average_over_indices(
@@ -718,7 +721,7 @@ def _unique_contacts(
 def _average_over_indices(
     values: np.ndarray,
     bins: NDArray1[int, np.integer],
-    n_bins: int | None = None,
+    n_bins: int,
 ) -> np.ndarray:
     """
     For each unique index in `bins`, average the corresponding values in `values`.
@@ -735,19 +738,14 @@ def _average_over_indices(
     n_bins : int
         The total number of bins.
         This is necessary as the some bin in `bins`may be empty.
-        By default the number of bins is determined from `bins`.
 
     Returns
     -------
     averaged : ndarray, shape=(..., k)
         The averaged values.
-        *k* is the maximum value in `bins` + 1.
+        *k* is equal to `n_bins`.
     """
-    if n_bins is None:
-        n_elements_per_bin = np.bincount(bins)
-        n_bins = len(n_elements_per_bin)
-    else:
-        n_elements_per_bin = np.bincount(bins, minlength=n_bins)
+    n_elements_per_bin = np.bincount(bins, minlength=n_bins)
     # The last dimension is replaced by the number of bins
     # Broadcasting in 'np.add.at()' requires the replaced dimension to be the first
     aggregated = np.zeros((n_bins, *values.shape[:-1]), dtype=values.dtype)
