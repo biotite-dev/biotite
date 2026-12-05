@@ -132,6 +132,7 @@ def get_locus(gb_file: GenBankFile) -> GenBankLocus:
         "HTC",  # unfinished high-throughput cDNA sequencing
         "ENV",  # environmental sampling sequences
         "CON",
+        "TSA",  # transcriptome shotgun assembly sequences
     )
 
     # NOTE: Remember that fields[2] is the unit for length,
