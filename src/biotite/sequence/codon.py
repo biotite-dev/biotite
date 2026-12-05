@@ -87,7 +87,7 @@ class CodonTable(object):
         # Internally store codons as single unique numbers
         start_codon_codes: NDArray2[Any, Any, np.integer] = np.array(
             [_NUC_ALPH.encode_multiple(start) for start in starts], dtype=int
-        )
+        ).reshape(-1, 3)
         self._starts = CodonTable._to_number(start_codon_codes)
         # Use -1 as error code
         # The array uses the number representation of codons as index
@@ -339,7 +339,7 @@ class CodonTable(object):
         new_table = copy.deepcopy(self)
         start_codon_codes: NDArray2[Any, Any, np.integer] = np.array(
             [_NUC_ALPH.encode_multiple(start) for start in starts], dtype=int
-        )
+        ).reshape(-1, 3)
         new_table._starts = CodonTable._to_number(start_codon_codes)
         return new_table
 
