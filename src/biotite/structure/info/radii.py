@@ -233,7 +233,11 @@ def _calculate_protor_radii(res_name: str) -> dict[str, float | None]:
                 group[2] += 1
             groups[main_atom] = group
     # Get radii based on ProtOr groups
-    radii = {atom: _PROTOR_RADII.get(tuple(group)) for atom, group in groups.items()}
+    # Atoms without any bond (e.g. monoatomic ions) have no ProtOr group
+    radii: dict[str, float | None] = dict.fromkeys(elements)
+    radii.update(
+        {atom: _PROTOR_RADII.get(tuple(group)) for atom, group in groups.items()}
+    )
     return radii
 
 
