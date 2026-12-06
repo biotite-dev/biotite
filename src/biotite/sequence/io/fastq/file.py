@@ -38,6 +38,10 @@ class FastqFile(TextFile, MutableMapping[str, tuple[str, np.ndarray]]):
     to get and set the corresponding sequence and quality.
     ``del`` removes an entry in the file.
 
+    Zero-length reads are not supported:
+    They can neither be added to a file, nor can a file containing them
+    be read.
+
     Parameters
     ----------
     offset : int or FastqFile.Offset
@@ -206,6 +210,8 @@ class FastqFile(TextFile, MutableMapping[str, tuple[str, np.ndarray]]):
 
     def __setitem__(self, identifier: str, item: tuple[str, np.ndarray]) -> None:
         sequence, scores = item
+        if len(sequence) == 0:
+            raise ValueError("Zero-length reads are not supported")
         if len(sequence) != len(scores):
             raise ValueError(
                 f"Sequence has length {len(sequence)}, "
@@ -302,6 +308,11 @@ class FastqFile(TextFile, MutableMapping[str, tuple[str, np.ndarray]]):
                 score_len = 0
             elif in_sequence:
                 if line[0] == "+":
+                    if seq_len == 0:
+                        raise InvalidFileError(
+                            f"The read in line {seq_start_i} has zero length, "
+                            f"but zero-length reads are not supported"
+                        )
                     # End of sequence start of scores
                     in_sequence = False
                     in_scores = True
@@ -422,6 +433,8 @@ class FastqFile(TextFile, MutableMapping[str, tuple[str, np.ndarray]]):
 
             elif in_sequence:
                 if line[0] == "+":
+                    if seq_len == 0:
+                        raise InvalidFileError("Zero-length reads are not supported")
                     # End of sequence start of scores
                     in_sequence = False
                     in_scores = True
@@ -502,6 +515,8 @@ class FastqFile(TextFile, MutableMapping[str, tuple[str, np.ndarray]]):
         def line_generator() -> Iterator[str]:
             for item in items:
                 identifier, (sequence, scores) = item
+                if len(sequence) == 0:
+                    raise ValueError("Zero-length reads are not supported")
                 if len(sequence) != len(scores):
                     raise ValueError(
                         f"Sequence has length {len(sequence)}, "
