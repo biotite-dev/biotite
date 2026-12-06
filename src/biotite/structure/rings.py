@@ -75,12 +75,12 @@ def find_aromatic_rings(
     >>> nad = residue("NAD")
     >>> rings = find_aromatic_rings(nad)
     >>> print(rings)
-    [array([41, 37, 36, 35, 43, 42]), array([19, 18, 16, 15, 21, 20]), array([12, 13, 14, 15, 21])]
+    [array([13, 14, 15, 21, 12]), array([20, 19, 18, 16, 15, 21]), array([43, 42, 41, 37, 36, 35])]
     >>> for atom_indices in rings:
     ...     print(np.sort(nad.atom_name[atom_indices]))
-    ['C2N' 'C3N' 'C4N' 'C5N' 'C6N' 'N1N']
-    ['C2A' 'C4A' 'C5A' 'C6A' 'N1A' 'N3A']
     ['C4A' 'C5A' 'C8A' 'N7A' 'N9A']
+    ['C2A' 'C4A' 'C5A' 'C6A' 'N1A' 'N3A']
+    ['C2N' 'C3N' 'C4N' 'C5N' 'C6N' 'N1N']
     """
     if atoms.bonds is None:
         raise BadStructureError("Structure must have an associated BondList")
@@ -101,7 +101,7 @@ def find_aromatic_rings(
     ]
     aromatic_bond_graph = nx.from_edgelist(aromatic_bond_array.tolist())
     # Find the cycles with minimum size -> cycle basis
-    rings = nx.cycle_basis(aromatic_bond_graph)
+    rings = nx.minimum_cycle_basis(aromatic_bond_graph)
     return [np.array(ring, dtype=int) for ring in rings]
 
 
@@ -188,11 +188,11 @@ def find_stacking_interactions(
     ...         dna_helix.res_id[ring_atom_indices_2[0]],
     ...         PiStacking(stacking_type).name
     ...     )
-    5 6 PARALLEL
-    5 6 PARALLEL
-    5 6 PARALLEL
-    5 6 PARALLEL
-    5 6 PARALLEL
+    6 5 PARALLEL
+    6 5 PARALLEL
+    6 5 PARALLEL
+    6 5 PARALLEL
+    6 5 PARALLEL
     """
     rings = find_aromatic_rings(atoms)
     if len(rings) == 0:
@@ -328,8 +328,8 @@ def find_pi_cation_interactions(
     ...         structure.res_name[ring_indices[0]],
     ...         structure.res_name[cation_index]
     ...     )
-    TYR ACH
     TRP ACH
+    TYR ACH
     """
     if atoms.bonds is None:
         raise BadStructureError("Structure must have an associated BondList")
