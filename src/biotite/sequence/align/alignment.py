@@ -279,7 +279,9 @@ class Alignment(object):
                 )
             return Alignment(
                 Alignment._index_sequences(self.sequences, seq_index),
-                self.trace[index],
+                # Index both dimensions separately to avoid NumPy's
+                # pairwise combination of index arrays
+                self.trace[column_index][:, seq_index],
                 self.score,
             )
         else:
