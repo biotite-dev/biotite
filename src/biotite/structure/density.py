@@ -109,6 +109,8 @@ def density(
 
     # We need a weight value per coordinate, but input might be per atom
     if weights is not None:
+        if selection is not None:
+            weights = weights[..., selection]
         if is_stack and len(weights.shape) < 2:
             weights = np.tile(weights, len(selected_coords))
         weights = weights.reshape(coords.shape[0])
