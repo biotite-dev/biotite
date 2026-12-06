@@ -396,7 +396,7 @@ class PDBQTFile(TextFile):
             Setting the root atom is useful for specifying the *anchor*
             in flexible side chains.
             This parameter has no effect, if `rotatable_bonds` is
-            ``None``.
+            ``None`` or ``'rigid'``.
             By default, the first atom is also the root atom.
         include_torsdof : bool, optional
             By default, a ``TORSDOF`` (torsional degrees of freedom)
@@ -473,10 +473,17 @@ class PDBQTFile(TextFile):
             # Add bonds of the rigid root to rotatable bonds,
             # as they probably have been filtered out,
             # as the root is probably a terminal atom
-            for atom, bond_type in zip(*atoms.bonds.get_bonds(root_index)):
-                rotatable_bonds_list.add_bond(
-                    root_index, atom.item(), BondType(bond_type)
-                )
+            # A rigid molecule has no rotatable bonds at all
+            if isinstance(rotatable_bonds, BondList) or rotatable_bonds == "all":
+                for atom, bond_type in zip(*atoms.bonds.get_bonds(root_index)):
+                    atom = atom.item()
+                    # A bond in a ring is not rotatable: Breaking it
+                    # would not split the molecule into two branches
+                    bonds_without_bond = atoms.bonds.copy()
+                    bonds_without_bond.remove_bond(root_index, atom)
+                    if atom in find_connected(bonds_without_bond, root_index):
+                        continue
+                    rotatable_bonds_list.add_bond(root_index, atom, BondType(bond_type))
 
         # Break rotatable bonds
         # for simple branch determination in '_write_atoms()'
