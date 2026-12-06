@@ -279,8 +279,8 @@ def solvent_excluded_surface(
     Calculate points on the *Solvent Excluded Surface* (SES) of a molecule.
 
     The SES, also called *molecular surface* or *Connolly surface*, is the
-    boundary of the volume a spherical solvent probe cannot enter
-    :footcite:`Richards1977`.
+    surface the inward-facing side of a spherical solvent probe traces, while
+    the probe rolls over the molecule :footcite:`Richards1977`.
     It consists of three types of patches, depending on the number of atoms the
     probe touches simultaneously :footcite:`Connolly1983`:
 
@@ -295,7 +295,8 @@ def solvent_excluded_surface(
       The patch is the spherical triangle on the probe surface between
       the three atoms.
 
-    Toroidal and concave patches are jointly called *reentrant* surface.
+    Toroidal and concave patches are jointly called *reentrant* surface
+    :footcite:`Richards1977`.
 
     Parameters
     ----------
@@ -520,10 +521,12 @@ def shape_complementarity(
     5. :math:`S_c` is the average of the medians of
        :math:`S_{A \rightarrow B}` and :math:`S_{B \rightarrow A}`.
 
-    The result depends on the chosen VdW radii:
-    Larger radii close gaps between the surfaces and thus increase :math:`S_c`.
+    Although :math:`S_c` is relatively insensitive to the precise atom radii
+    :footcite:`Lawrence1993`, it is not independent of them:
+    Smaller radii widen the gap between the surfaces, which usually decreases
+    :math:`S_c`.
     Therefore, values obtained with different sets of radii, e.g. from
-    different programs, are not directly comparable.
+    different programs, may deviate from each other.
 
     References
     ----------
