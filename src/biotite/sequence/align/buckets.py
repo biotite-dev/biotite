@@ -57,7 +57,7 @@ def bucket_number(n_kmers: int, load_factor: float = 0.8) -> int:
     index = np.searchsorted(primes, number, side="left")
     if index == len(primes):
         raise ValueError("Number of buckets too large")
-    return primes[index]
+    return primes[index].item()
 
 
 @functools.cache
@@ -68,6 +68,7 @@ def _get_primes() -> NDArray1[Any, np.integer]:
                 int(line)
                 for line in file.read().splitlines()
                 if len(line) != 0 and line[0] != "#"
-            ]
+            ],
+            dtype=np.int64,
         )
     return _primes
