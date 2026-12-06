@@ -539,7 +539,6 @@ class SubstitutionMatrix(Generic[S1, S2]):
         symbols2 = [e for e in lines[0].split()]
         # Converting via 'int()' is much faster than NumPy's string conversion
         scores = np.array([[int(e) for e in line.split()[1:]] for line in lines[1:]])
-        scores = np.transpose(scores)
 
         matrix_dict = {}
         for i in range(len(symbols1)):
