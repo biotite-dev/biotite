@@ -139,11 +139,10 @@ fn chunked_argcummin<D: Direction>(values: &[i64], chunk_size: usize) -> Vec<u32
     let mut current_min_i: u32 = 0;
     let mut current_min = i64::MAX;
     for seq_i in D::order(values.len()) {
-        if D::is_chunk_start(seq_i, chunk_size) {
-            current_min = i64::MAX;
-        }
         let value = values[seq_i];
-        if D::is_new_min(value, current_min) {
+        // At a chunk start the minimum is reset to the current value,
+        // as `i64::MAX` is a valid sort key and hence cannot act as sentinel
+        if D::is_chunk_start(seq_i, chunk_size) || D::is_new_min(value, current_min) {
             current_min_i = seq_i as u32;
             current_min = value;
         }
