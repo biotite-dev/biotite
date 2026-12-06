@@ -730,6 +730,8 @@ def get_atom_name_indices(
         A      20  SER CB     C         1.972   11.071    1.284
     <BLANKLINE>
     """
+    if not atoms.array_length():
+        return np.empty((0, len(atom_names)), dtype=int)
     residue_indices = get_all_residue_positions(atoms)
     indices = np.full(
         (residue_indices[-1] + 1, len(atom_names)), fill_value=-1, dtype=int
