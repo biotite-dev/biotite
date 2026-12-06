@@ -219,8 +219,9 @@ def hbond(
             (2, 2),  # overlaping part, combination is necessary
         ]
 
-        all_comb_triplets = []
-        all_comb_mask = []
+        # Start with empty results, in case no combination contains any atoms
+        all_comb_triplets = [np.zeros((0, 3), dtype=int)]
+        all_comb_mask = [np.zeros((atoms_stack.stack_depth(), 0), dtype=bool)]
         for selection_index1, selection_index2 in selection_combinations:
             donor_mask = selections[selection_index1]
             acceptor_mask = selections[selection_index2]
