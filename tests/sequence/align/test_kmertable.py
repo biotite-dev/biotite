@@ -483,8 +483,22 @@ def test_bucket_number(n_kmers, load_factor):
     min_n_buckets = int(n_kmers / load_factor)
     test_n_buckets = align.bucket_number(n_kmers, load_factor)
 
+    assert isinstance(test_n_buckets, int)
     assert test_n_buckets >= min_n_buckets
     assert test_n_buckets <= min_n_buckets * 1.05
+
+
+def test_bucket_number_accepted_by_table_and_bounds():
+    n_buckets = align.bucket_number(1_000)
+    assert type(n_buckets) is int
+    assert n_buckets == 1283
+    table = align.BucketKmerTable.from_sequences(
+        6, [seq.NucleotideSequence("ACGTACGT")], n_buckets=n_buckets
+    )
+    assert table.n_buckets == n_buckets
+
+    with pytest.raises(ValueError, match="Number of buckets too large"):
+        align.bucket_number(10**19, load_factor=1.0)
 
 
 def _identity_rule(alphabet):
