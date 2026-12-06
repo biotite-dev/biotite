@@ -259,3 +259,55 @@ def test_set_print_limits(array, stack):
         )
     finally:
         struc.set_print_limits()
+
+
+@pytest.mark.parametrize("with_bonds", [False, True])
+def test_multidimensional_index_array(array, with_bonds):
+    """
+    Indexing an :class:`AtomArray` with a multidimensional index array
+    raises an :class:`IndexError`, consistent with the error raised for
+    multidimensional tuple indices.
+
+    Previously this either created an :class:`AtomArray` with
+    two-dimensional coordinates and annotations or raised an unhelpful
+    ``TypeError`` from :class:`BondList`, depending on whether bonds were
+    present.
+    """
+    if with_bonds:
+        array.bonds = struc.BondList(array.array_length())
+    with pytest.raises(IndexError, match="multidimensional"):
+        array[np.array([[0, 1], [2, 3]])]
+
+
+def test_multidimensional_index_list(array):
+    """
+    A nested list is rejected in the same way as a multidimensional
+    :class:`ndarray`.
+    """
+    with pytest.raises(IndexError, match="multidimensional"):
+        array[[[0, 1], [2, 3]]]
+
+
+def test_multidimensional_index_stack(stack):
+    """
+    A multidimensional index array is rejected for an
+    :class:`AtomArrayStack`, both in the model and in the atom dimension.
+    """
+    index = np.array([[0, 1], [2, 0]])
+    with pytest.raises(IndexError, match="multidimensional"):
+        stack[index]
+    with pytest.raises(IndexError, match="multidimensional"):
+        stack[:, index]
+
+
+def test_onedimensional_index_unaffected(array, stack):
+    """
+    Ordinary one-dimensional indexing is not affected by the rejection of
+    multidimensional indices.
+    """
+    assert array[np.array([0, 2, 4])].element.tolist() == ["N", "O", "SE"]
+    assert array[[0, 2, 4]].element.tolist() == ["N", "O", "SE"]
+    assert array[array.chain_id == "A"].array_length() == 2
+    assert array[1:3].array_length() == 2
+    assert stack[np.array([0, 2])].stack_depth() == 2
+    assert stack[:, np.array([0, 2, 4])].array_length() == 3
