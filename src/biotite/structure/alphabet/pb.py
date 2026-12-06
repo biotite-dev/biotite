@@ -71,7 +71,7 @@ class ProteinBlocksSequence(Sequence):
         if isinstance(sequence, str):
             sequence = sequence.lower()
         else:
-            sequence = [symbol.upper() for symbol in sequence]
+            sequence = [symbol.lower() for symbol in sequence]
         super().__init__(sequence)
 
     def get_alphabet(self) -> LetterAlphabet:
