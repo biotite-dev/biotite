@@ -93,17 +93,8 @@ def test_array_conversion(path, model, hybrid36, include_bonds):
         else:
             raise
 
-    if hybrid36 and (array1.res_id < 0).any():
-        with pytest.raises(
-            ValueError,
-            match="Only positive integers can be converted into hybrid-36 notation",
-        ):
-            pdb_file = pdb.PDBFile()
-            pdb.set_structure(pdb_file, array1, hybrid36=hybrid36)
-        return
-    else:
-        pdb_file = pdb.PDBFile()
-        pdb.set_structure(pdb_file, array1, hybrid36=hybrid36)
+    pdb_file = pdb.PDBFile()
+    pdb.set_structure(pdb_file, array1, hybrid36=hybrid36)
 
     array2 = pdb.get_structure(pdb_file, model=model, include_bonds=include_bonds)
 
