@@ -12,6 +12,36 @@ def test_distance():
     assert struc.distance(coord1, coord2) == pytest.approx(np.sqrt(2))
 
 
+@pytest.mark.parametrize("indexed", [False, True])
+def test_distance_masked_coordinates(indexed):
+    coords = np.ma.array(
+        [[0, 0, 0], [3, 4, 12], [1, 2, 3]],
+        dtype=np.float32,
+        mask=[[False, False, False], [False, False, True], [True, True, True]],
+    )
+    pairs = np.array([[0, 1], [0, 2]])
+    if indexed:
+        result = struc.index_distance(coords, pairs)
+    else:
+        result = struc.distance(coords[pairs[:, 0]], coords[pairs[:, 1]])
+    np.testing.assert_array_equal(np.ma.getmaskarray(result), [False, True])
+    np.testing.assert_array_equal(result.compressed(), [5.0])
+
+
+@pytest.mark.parametrize("indexed", [False, True])
+def test_distance_ndarray_subclass(indexed):
+    class Coordinates(np.ndarray):
+        def __array_function__(self, func, types, args, kwargs):
+            return NotImplemented
+
+    coords = np.array([[0, 0, 0], [3, 4, 0]], dtype=np.float32).view(Coordinates)
+    if indexed:
+        result = struc.index_distance(coords, np.array([[0, 1]]))
+    else:
+        result = struc.distance(coords[:1], coords[1:])
+    np.testing.assert_array_equal(np.asarray(result), [5.0])
+
+
 def test_centroid():
     coord = struc.coord([[1, 1, 1], [0, -1, -1], [-1, 0, 0]])
     assert struc.centroid(coord).tolist() == [0, 0, 0]

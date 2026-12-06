@@ -337,6 +337,14 @@ def distance(
     index_distance : The same calculation, but using atom indices.
     """
     diff = displacement(atoms1, atoms2, box)
+    if (
+        type(diff) is np.ndarray
+        and diff.ndim in (2, 3)
+        and diff.shape[-1] == 3
+        and diff.strides[0] <= diff.strides[-2]
+    ):
+        # Group each component while preserving the order of the output axes.
+        diff = np.asfortranarray(diff)
     return np.sqrt(vector_dot(diff, diff))
 
 
