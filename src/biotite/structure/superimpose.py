@@ -477,20 +477,24 @@ def _find_matching_anchors(
         common_alph = common_alphabet([fixed_seq.alphabet, mobile_seq.alphabet])
         if common_alph is None:
             raise ValueError("Cannot superimpose peptides with nucleic acids")
+        # The matrix is chosen for each chain separately,
+        # as the chains may have different molecule types
         if substitution_matrix is None:
             if isinstance(fixed_seq, ProteinSequence):
-                substitution_matrix = SubstitutionMatrix.std_protein_matrix()
+                chain_matrix = SubstitutionMatrix.std_protein_matrix()
             else:
-                substitution_matrix = SubstitutionMatrix.std_nucleotide_matrix()
+                chain_matrix = SubstitutionMatrix.std_nucleotide_matrix()
         elif isinstance(substitution_matrix, str):
-            substitution_matrix = SubstitutionMatrix(
+            chain_matrix = SubstitutionMatrix(
                 common_alph, common_alph, substitution_matrix
             )
+        else:
+            chain_matrix = substitution_matrix
 
         alignment = align_optimal(
             fixed_seq,
             mobile_seq,
-            substitution_matrix,
+            chain_matrix,
             gap_penalty,
             terminal_penalty=terminal_penalty,
             max_number=1,
@@ -498,7 +502,7 @@ def _find_matching_anchors(
         # Cannot anchor gaps
         alignment = remove_gaps(alignment)
         ali_codes = get_codes(alignment)
-        score_matrix = substitution_matrix.score_matrix()
+        score_matrix = chain_matrix.score_matrix()
         # Anchors must be similar amino acids
         anchors = alignment.trace[score_matrix[ali_codes[0], ali_codes[1]] > 0]
 
