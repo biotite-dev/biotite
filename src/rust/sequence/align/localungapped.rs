@@ -26,6 +26,7 @@ use numpy::{
 use pyo3::exceptions::{PyIndexError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::PyList;
+use std::sync::Mutex;
 
 /// A reusable local ungapped seed extension (*X-Drop*).
 ///
@@ -68,6 +69,11 @@ use pyo3::types::PyList;
 #[pyclass]
 pub struct SeedExtension {
     scoring: Scoring,
+    /// The alphabets of the substitution matrix, if one was given.
+    alphabets: Option<(Py<PyAny>, Py<PyAny>)>,
+    /// The sequence alphabets that passed the most recent compatibility check.
+    /// This avoids comparing the symbols again in each `align()` call.
+    checked_alphabets: Mutex<Option<(Py<PyAny>, Py<PyAny>)>>,
     threshold: Score,
     upstream: bool,
     downstream: bool,
@@ -77,7 +83,17 @@ pub struct SeedExtension {
 impl SeedExtension {
     #[new]
     #[pyo3(signature = (matrix, threshold, direction = "both"))]
-    fn new(matrix: Scoring, threshold: Score, direction: &str) -> PyResult<Self> {
+    fn new(matrix: &Bound<'_, PyAny>, threshold: Score, direction: &str) -> PyResult<Self> {
+        let scoring: Scoring = matrix.extract()?;
+        // Keep the matrix alphabets to check them against the sequences in `align()`
+        let alphabets = if matrix.hasattr("get_alphabet1")? {
+            Some((
+                matrix.call_method0("get_alphabet1")?.unbind(),
+                matrix.call_method0("get_alphabet2")?.unbind(),
+            ))
+        } else {
+            None
+        };
         if threshold < 0 {
             return Err(PyValueError::new_err(
                 "The threshold value must be a non-negative integer",
@@ -94,7 +110,9 @@ impl SeedExtension {
             }
         };
         Ok(SeedExtension {
-            scoring: matrix,
+            scoring,
+            alphabets,
+            checked_alphabets: Mutex::new(None),
             threshold,
             upstream,
             downstream,
@@ -136,6 +154,35 @@ impl SeedExtension {
         let j: i64 = seed.get_item(1)?.extract()?;
         if i < 0 || j < 0 {
             return Err(PyIndexError::new_err("Seed must contain positive indices"));
+        }
+        if let Some((alphabet1, alphabet2)) = &self.alphabets {
+            let seq_alphabet1 = seq1.getattr("alphabet")?;
+            let seq_alphabet2 = seq2.getattr("alphabet")?;
+            // The lock only guards the cache field:
+            // holding it during the Python calls below could deadlock with the GIL
+            let is_checked = self
+                .checked_alphabets
+                .lock()
+                .unwrap()
+                .as_ref()
+                .is_some_and(|(a1, a2)| a1.is(&seq_alphabet1) && a2.is(&seq_alphabet2));
+            if !is_checked {
+                for (alphabet, seq_alphabet) in
+                    [(alphabet1, &seq_alphabet1), (alphabet2, &seq_alphabet2)]
+                {
+                    if !alphabet
+                        .bind(py)
+                        .call_method1("extends", (seq_alphabet,))?
+                        .extract::<bool>()?
+                    {
+                        return Err(PyValueError::new_err(
+                            "The sequences' alphabets do not fit the matrix",
+                        ));
+                    }
+                }
+                *self.checked_alphabets.lock().unwrap() =
+                    Some((seq_alphabet1.unbind(), seq_alphabet2.unbind()));
+            }
         }
         let (i, j) = (i as usize, j as usize);
         let len1 = seq1.len()?;
