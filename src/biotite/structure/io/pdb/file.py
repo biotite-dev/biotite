@@ -207,7 +207,7 @@ class PDBFile(RustPDBFile):
             if line.startswith("CRYST1"):
                 try:
                     # Extract space group and Z value
-                    space_group = str(line[_SPACE])
+                    space_group = line[_SPACE].strip()
                     z_val = int(line[_Z])
                 except ValueError:
                     # File contains invalid 'CRYST1' record
