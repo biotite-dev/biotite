@@ -71,6 +71,22 @@ def test_to_3di(path):
         assert str(test) == str(ref), f"3Di sequence of chain {chain_id} does not match"
 
 
+@pytest.mark.parametrize("length", [1, 2, 3])
+def test_short_chain(length):
+    """
+    In a chain with at most three residues no residue has a valid partner residue.
+    Hence, expect only undefined symbols for a structure truncated to such a length.
+    """
+    pdbx_file = pdbx.BinaryCIFFile.read(data_dir("structure") / "pdb" / "1l2y.bcif")
+    atoms = pdbx.get_structure(pdbx_file, model=1)
+    atoms = atoms[atoms.res_id <= length]
+
+    test_sequences, _ = strucalph.to_3di(atoms)
+
+    assert len(test_sequences) == 1
+    assert str(test_sequences[0]) == strucalph.I3DSequence.undefined_symbol * length
+
+
 def test_missing_residues():
     """
     Like, `test_to_protein_blocks()`, but in some residues backbone atoms are missing.
