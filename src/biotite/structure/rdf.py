@@ -197,6 +197,9 @@ def rdf(
         center_arr = center_arr.reshape((1, 1) + center_arr.shape)
     elif center_arr.ndim == 2:
         center_arr = center_arr.reshape((1,) + center_arr.shape)
+    if center_arr.shape[0] == 1:
+        # The same centers are used for each model
+        center_arr = np.repeat(center_arr, atom_coord.shape[0], axis=0)
 
     if (
         box_arr.shape[0] != center_arr.shape[0]
