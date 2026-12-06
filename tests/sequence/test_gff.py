@@ -201,6 +201,71 @@ def test_percent_encoding():
     assert file2[0] == record
 
 
+def _record(**kwargs):
+    """
+    Create a :class:`GFFRecord` with default values for the mandatory fields.
+    """
+    return gff.GFFRecord(
+        **{"seqid": "chr1", "source": "test", "type": "exon", "start": 1, "end": 10}
+        | kwargs
+    )
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        pytest.param(_record(), id="no_optional_fields"),
+        pytest.param(
+            _record(score=1.5, strand=seq.Location.Strand.REVERSE, phase=2),
+            id="all_optional_fields",
+        ),
+        pytest.param(_record(attributes={"ID": "exon1"}), id="single_value"),
+        pytest.param(_record(attributes={"Note": ""}), id="empty_value"),
+        pytest.param(
+            _record(attributes={"ID": "exon1", "Parent": ["mRNA1", "mRNA2"]}),
+            id="separator_comma",
+        ),
+        pytest.param(
+            _record(attributes={"Note": "alpha,beta"}),
+            id="literal_comma",
+        ),
+        pytest.param(
+            _record(attributes={"Note": ["alpha,beta", "gamma"]}),
+            id="literal_and_separator_comma",
+        ),
+        pytest.param(
+            _record(attributes={"start_range": [".", "98"]}),
+            id="range_values",
+        ),
+        pytest.param(
+            _record(attributes={"Note": "a;b=c&d%e", "k;e=y": ["x", "y"]}),
+            id="reserved_characters",
+        ),
+        pytest.param(
+            _record(seqid="123,456", source="a,b", type="c,d"),
+            id="comma_outside_attributes",
+        ),
+    ],
+)
+def test_record_roundtrip(record):
+    """
+    Writing a record into a file and reading the file again should give the
+    same record.
+    This includes attributes with multiple values, i.e. the distinction between
+    commas separating values and commas being part of a value.
+    """
+    ref_file = gff.GFFFile()
+    ref_file.append(record)
+    buffer = StringIO()
+    ref_file.write(buffer)
+
+    buffer.seek(0)
+    test_file = gff.GFFFile.read(buffer)
+
+    assert len(test_file) == 1
+    assert test_file[0] == record
+
+
 def test_error():
     """
     Assert that certain exceptions are raised
