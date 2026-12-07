@@ -43,7 +43,9 @@ def tm_score(
     subject: AtomArray[Any],
     reference_indices: NDArray1[Any, np.integer],
     subject_indices: NDArray1[Any, np.integer],
-    reference_length: Literal["shorter", "longer", "reference", "subject"]
+    reference_length: Literal[
+        "shorter", "longer", "reference", "fixed", "subject", "mobile"
+    ]
     | int = "shorter",
 ) -> float:
     """
@@ -60,11 +62,12 @@ def tm_score(
         The indices of the atoms in the reference and subject, respectively,
         that correspond to each other.
         In consequence, the length of both arrays must be equal.
-    reference_length : int or {"shorter", "longer", "reference"}
+    reference_length : int or {"shorter", "longer", "reference", "fixed", "subject", "mobile"}
         The reference length used to normalize the TM-score.
         If "shorter", the number of residues in the smaller structure is used.
         If "longer", the number of residues in the larger structure is used.
-        If "reference", the number of residues in the reference structure is used.
+        If "reference" or "fixed", the number of residues in `reference` is used.
+        If "subject" or "mobile", the number of residues in `subject` is used.
         The length can also be provided directly as an integer.
 
     Returns
@@ -120,7 +123,9 @@ def superimpose_structural_homologs(
     structural_alphabet: Literal["3di", "pb"] = "3di",
     substitution_matrix: SubstitutionMatrix | None = None,
     max_iterations: int | float = float("inf"),
-    reference_length: Literal["shorter", "longer", "reference", "subject"]
+    reference_length: Literal[
+        "shorter", "longer", "reference", "fixed", "subject", "mobile"
+    ]
     | int = "shorter",
 ) -> tuple[
     RigidTransformation[int],
@@ -153,11 +158,12 @@ def superimpose_structural_homologs(
         alignment.
     max_iterations : int, optional
         The maximum number of iterations to perform in the last step.
-    reference_length : int or {"shorter", "longer", "reference"}
+    reference_length : int or {"shorter", "longer", "reference", "fixed", "subject", "mobile"}
         The reference length used to normalize the TM-score and to compute :math:`d_0`.
         If "shorter", the number of residues in the smaller structure is used.
         If "longer", the number of residues in the larger structure is used.
-        If "reference", the number of residues in the fixed structure is used.
+        If "reference" or "fixed", the number of residues in `fixed` is used.
+        If "subject" or "mobile", the number of residues in `mobile` is used.
         The length can also be provided directly as an integer.
 
     Returns
@@ -586,7 +592,10 @@ def _d0(reference_length: int) -> float:
 
 
 def _get_reference_length(
-    user_parameter: Literal["shorter", "longer", "reference", "subject"] | int,
+    user_parameter: Literal[
+        "shorter", "longer", "reference", "fixed", "subject", "mobile"
+    ]
+    | int,
     reference_length: int,
     subject_length: int,
 ) -> int:
@@ -595,7 +604,7 @@ def _get_reference_length(
 
     Parameters
     ----------
-    user_parameter : int or {"shorter", "longer", "reference"}
+    user_parameter : int or {"shorter", "longer", "reference", "fixed", "subject", "mobile"}
         The value given by the user via the `reference_length` parameter.
     reference_length, subject_length : int
         The lengths of the reference and subject structure, respectively.
@@ -605,8 +614,10 @@ def _get_reference_length(
             return min(reference_length, subject_length)
         case "longer":
             return max(reference_length, subject_length)
-        case "reference":
+        case "reference" | "fixed":
             return reference_length
+        case "subject" | "mobile":
+            return subject_length
         case int(number):
             return number
         case _:

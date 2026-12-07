@@ -19,7 +19,10 @@ def without_tm_gap_penalty():
     biotite.structure.tm._TM_GAP_PENALTY = original_gap_penalty
 
 
-@pytest.mark.parametrize("reference_length", ["shorter", "longer", "reference", 20])
+@pytest.mark.parametrize(
+    "reference_length",
+    ["shorter", "longer", "reference", "fixed", "subject", "mobile", 20],
+)
 def test_tm_score_perfect(reference_length):
     """
     Check if the TM-score of a structure with itself as reference is 1.0.
