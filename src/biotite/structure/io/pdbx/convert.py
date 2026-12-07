@@ -1589,7 +1589,9 @@ def get_component(
         ):
             atom_i = np.where(array.atom_name == atom1)[0][0]
             atom_j = np.where(array.atom_name == atom2)[0][0]
-            bond_type = COMP_BOND_ORDER_TO_TYPE[order.upper(), aromatic_flag.upper()]
+            bond_type = COMP_BOND_ORDER_TO_TYPE.get(
+                (order.upper(), aromatic_flag.upper()), BondType.ANY
+            )
             bonds.add_bond(atom_i, atom_j, bond_type)
         array.bonds = bonds
 
