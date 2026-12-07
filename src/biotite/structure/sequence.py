@@ -40,6 +40,9 @@ def to_sequence(
         The same is true for amino acids in nucleotide chains and vice
         versa.
         By default, an exception is raised.
+        Independent of this parameter, nucleotides whose one-letter code is not
+        part of the :class:`NucleotideSequence` alphabet (e.g. inosine),
+        are always replaced by `"N"`.
 
     Returns
     -------
@@ -111,6 +114,13 @@ def to_sequence(
             one_letter_symbols[hetero_mask] = "N"
             # Replace uracil
             one_letter_symbols[one_letter_symbols == "U"] = "T"
+            # Nucleotides with a one-letter code outside the alphabet, e.g. inosine
+            one_letter_symbols[
+                ~np.isin(
+                    one_letter_symbols,
+                    NucleotideSequence.alphabet_ambiguous.get_symbols(),
+                )
+            ] = "N"
             sequences.append(NucleotideSequence("".join(one_letter_symbols)))
 
     # Remove exclusive stop
