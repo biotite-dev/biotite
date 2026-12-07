@@ -257,9 +257,11 @@ class Alphabet(Generic[S]):
             have length 1 and are printable.
         """
         for symbol in self:
-            if not isinstance(symbol, (str, bytes)) or len(symbol) > 1:
+            if not isinstance(symbol, (str, bytes)) or len(symbol) != 1:
                 return False
             if isinstance(symbol, str):
+                if not symbol.isascii():
+                    return False
                 symbol = symbol.encode("ASCII")
             if symbol not in LetterAlphabet.PRINTABLES:
                 return False
