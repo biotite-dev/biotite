@@ -187,7 +187,8 @@ def get_sequence(
     ``'polypeptide(D)'``, ``'polypeptide(L)'``,
     ``'polydeoxyribonucleotide'``, ``'polyribonucleotide'`` and
     ``'polydeoxyribonucleotide/polyribonucleotide hybrid'``.
-    Uracil is converted to Thymine.
+    Uracil is converted to Thymine, selenocysteine to cysteine and
+    pyrrolysine to lysine.
 
     Parameters
     ----------
@@ -2067,6 +2068,8 @@ def _convert_string_to_sequence(string: str, stype: str) -> Sequence | None:
     # sequence may be stored as multiline string
     string = string.replace("\n", "")
     if stype in _proteinseq_type_list:
+        # 'ProteinSequence' supports neither selenocysteine nor pyrrolysine
+        string = string.replace("U", "C").replace("O", "K")
         return ProteinSequence(string)
     elif stype in _nucleotideseq_type_list:
         string = string.replace("U", "T")
