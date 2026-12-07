@@ -907,9 +907,9 @@ def set_structure(
     This will save the coordinates, the mandatory annotation categories
     and the optional annotation categories
     ``b_factor``, ``occupancy``, ``charge`` and ``entity_id``.
-    If the atom array (stack) contains the annotation ``'atom_id'``,
-    these values will be used for atom numbering instead of continuous
-    numbering.
+    The atoms are always numbered continuously, to ensure unique
+    ``atom_site.id`` values across all models, i.e. a potential
+    ``'atom_id'`` annotation is ignored.
     Furthermore, if the structure has an associated :class:`BondList`,
     intra-residue bonds will be written into the ``chem_comp_bond``
     category, accompanied by the residues in the ``chem_comp`` category
