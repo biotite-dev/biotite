@@ -61,6 +61,16 @@ def riboswitch_structure():
                 ("CD2", "CE2", "CZ2", "CH2", "CZ3", "CE3"),
             ],
         ),
+        # Four fused aromatic rings
+        (
+            "8P0",
+            [
+                ("C01", "C02", "C03", "C12", "C13", "C14"),
+                ("C03", "C04", "C05", "C06", "C11", "C12"),
+                ("C06", "C07", "C08", "C09", "C10", "C11"),
+                ("C10", "C11", "C12", "C13", "C15", "C16"),
+            ],
+        ),
         # Disconnected aromatic rings
         (
             "BP5",
