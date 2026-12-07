@@ -24,7 +24,7 @@ __all__ = [
 ]
 
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from typing import Any
 import numpy as np
 from biotite.structure.atoms import AtomArray, AtomArrayStack
@@ -450,7 +450,7 @@ def filter_polymer(
 def filter_intersection(
     array: AtomArray[N] | AtomArrayStack[M, N],
     intersect: AtomArray,
-    categories: Iterable[str] | None = None,
+    categories: list[str] | None = None,
 ) -> NDArray1[N, np.bool_]:
     """
     Filter all atoms of one array that exist also in another array.
@@ -465,7 +465,7 @@ def filter_intersection(
         The array to be filtered.
     intersect : AtomArray
         Atoms in `array` that also exists in `intersect` are filtered.
-    categories : iterable of str
+    categories : list of str, optional
         If specified, the given annotation categories are checked for equality in both
         arrays.
         By default, all common annotation categories are checked.
