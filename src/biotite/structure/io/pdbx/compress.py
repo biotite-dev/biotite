@@ -209,10 +209,18 @@ def _find_best_integer_compression(array: NDArray1[Any, np.integer]) -> list[Enc
     best_encoding_sequence: list[Encoding] | None = None
     smallest_size: float = float("inf")
 
+    if array.max() > np.iinfo(np.int32).max:
+        # The other encodings operate on 32-bit signed integers
+        return [ByteArrayEncoding()]
+
     for use_delta in [False, True]:
         if use_delta:
             encoding = DeltaEncoding()
-            array_after_delta = encoding.encode(array)
+            try:
+                array_after_delta = encoding.encode(array)
+            except ValueError:
+                # The differences do not fit into 32-bit signed integers
+                continue
             encodings_after_delta = [encoding]
         else:
             encodings_after_delta = []
