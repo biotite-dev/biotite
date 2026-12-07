@@ -65,6 +65,8 @@ The doctests fulfill two purposes:
 They are automatically executed by ``pytest`` via the
 ``tests/test_doctests.py`` module and give users reading the API reference
 easily understandable examples how a function/class works.
+If a doctest creates *Matplotlib* figures, the API reference displays them below
+the example.
 
 Testing visualizations
 ----------------------
