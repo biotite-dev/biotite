@@ -202,7 +202,7 @@ class CIFColumn:
             The item in the data.
         """
         if self._mask is None:
-            return self._data.array.item()
+            return self._data.array.astype(str, copy=False).item()
         mask = self._mask.array.item()
         if mask == MaskValue.PRESENT:
             item = self._data.array.item()
