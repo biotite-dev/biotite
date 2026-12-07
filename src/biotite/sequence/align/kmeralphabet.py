@@ -40,6 +40,8 @@ class KmerAlphabet(Alphabet[tuple[S, ...]]):
     k : int
         An integer greater than 1 that defines the length of the
         *k-mers*.
+        The number of possible *k-mers* must not exceed the range of a
+        signed 64-bit integer.
     spacing : None or str or list or ndarray, dtype=int, shape=(k,)
         If provided, spaced *k-mers* are used instead of continuous
         ones :footcite:`Ma2002`.
@@ -150,6 +152,10 @@ class KmerAlphabet(Alphabet[tuple[S, ...]]):
         self._k = k
 
         base_alph_len = len(self._base_alph)
+        if base_alph_len**k > np.iinfo(np.int64).max:
+            raise ValueError(
+                f"{base_alph_len}^{k} k-mers exceed the range of 64-bit k-mer codes"
+            )
         self._radix_multiplier = np.array(
             [base_alph_len**n for n in reversed(range(0, self._k))], dtype=np.int64
         )
