@@ -58,8 +58,6 @@ def dot_bracket_from_structure(
     .. footbibliography::
     """
     base_pair_indices = base_pairs(nucleic_acid_strand)
-    if len(base_pair_indices) == 0:
-        return [""]
     residue_positions = get_residue_positions(
         nucleic_acid_strand, base_pair_indices.ravel()
     )
