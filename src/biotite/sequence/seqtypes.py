@@ -810,6 +810,14 @@ class PositionalSequence(Sequence[Any]):
             len(original_sequence), dtype=Sequence.dtype(len(self._alphabet))
         )
 
+    def __copy_create__(self) -> Self:
+        # The constructor cannot be used here,
+        # as a subsequence still requires the alphabet of the entire sequence
+        clone = type(self).__new__(type(self))
+        clone._orig_alphabet = self._orig_alphabet
+        clone._alphabet = self._alphabet
+        return clone
+
     def reconstruct(self) -> GeneralSequence:
         """
         Reconstruct the original sequence from the positional sequence.
@@ -823,7 +831,7 @@ class PositionalSequence(Sequence[Any]):
             sequence are equal to the original sequence.
         """
         original_sequence = GeneralSequence(self._orig_alphabet)
-        original_sequence.code = np.array([sym.original_code for sym in self._alphabet])
+        original_sequence.code = np.array([sym.original_code for sym in self.symbols])
         return original_sequence
 
     def get_alphabet(self) -> Alphabet[PositionalSequence.Symbol]:
@@ -854,6 +862,9 @@ class PurePositionalSequence(Sequence[int]):
     def __init__(self, length: int) -> None:
         self._alphabet: Alphabet[int] = Alphabet(range(length))
         self.code = np.arange(length, dtype=Sequence.dtype(length))
+
+    def __copy_create__(self) -> Self:
+        return type(self)(len(self._alphabet))
 
     def get_alphabet(self) -> Alphabet[int]:
         return self._alphabet
