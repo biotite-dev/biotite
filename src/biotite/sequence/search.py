@@ -19,7 +19,7 @@ def find_subsequence(
         The sequence to find the subsequence in.
     query : Sequence
         The potential subsequence. Its alphabet must extend the
-        `sequence` alphabet.
+        `sequence` alphabet or vice versa.
 
     Returns
     -------
@@ -30,7 +30,8 @@ def find_subsequence(
     Raises
     ------
     ValueError
-        If the `query` alphabet does not extend the `sequence` alphabet.
+        If neither the `query` alphabet extends the `sequence` alphabet
+        nor vice versa.
 
     Examples
     --------
@@ -40,8 +41,10 @@ def find_subsequence(
     >>> print(find_subsequence(main_seq, sub_seq))
     [2 6]
     """
-    if not sequence.get_alphabet().extends(query.get_alphabet()):
-        raise ValueError("The sequences alphabets are not equal")
+    seq_alph = sequence.get_alphabet()
+    query_alph = query.get_alphabet()
+    if not (seq_alph.extends(query_alph) or query_alph.extends(seq_alph)):
+        raise ValueError("The sequences alphabets are not compatible")
     n_frames = max(len(sequence) - len(query) + 1, 0)
     is_match = np.ones(n_frames, dtype=bool)
     # Compare each query position with all sequence frames at once
