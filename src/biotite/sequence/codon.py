@@ -153,7 +153,7 @@ class CodonTable(object):
                 return aa
             else:
                 raise ValueError(f"'{item}' is an invalid index")
-        elif isinstance(item, int):
+        elif isinstance(item, (int, Integral)):
             # Code for amino acid -> return possible codon codes
             codon_numbers = np.where(self._codons == item)[0]
             codon_codes = tuple(
