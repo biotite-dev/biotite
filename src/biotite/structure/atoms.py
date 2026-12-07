@@ -1121,7 +1121,7 @@ class AtomArrayStack(_AtomArrayBase, Sequence[AtomArray], Generic[M, N]):
                 if isinstance(index[1], numbers.Integral):
                     # Prevent reduction in dimensionality
                     # in second dimension
-                    new_stack = self._subarray(slice(index[1], index[1] + 1))
+                    new_stack = self._subarray(np.array([index[1]]))
                 else:
                     new_stack = self._subarray(index[1])
                 if index[0] is not Ellipsis:
