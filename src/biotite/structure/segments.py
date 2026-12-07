@@ -118,30 +118,15 @@ def apply_segment_wise(
         value_shape = () if axis is None else np.delete(data.shape, axis)
         return np.zeros((0, *value_shape), dtype=data.dtype)
 
-    # The result array
-    processed_data = None
+    values = []
     for i in range(len(starts) - 1):
         segment = data[starts[i] : starts[i + 1]]
         if axis is None:
-            value = function(segment)
+            values.append(function(segment))
         else:
-            value = function(segment, axis=axis)
-        # Identify the shape of the resulting array by evaluation
-        # of the function return value for the first segment
-        if processed_data is None:
-            if isinstance(value, np.ndarray):
-                # Maximum length of the processed data
-                # is length of segment of size 1 -> length of all IDs
-                # (equal to atom array length)
-                processed_data = np.zeros(
-                    (len(starts) - 1,) + value.shape, dtype=value.dtype
-                )
-            else:
-                # Scalar value -> one dimensional result array
-                processed_data = np.zeros(len(starts) - 1, dtype=type(value))
-        # Write values into result arrays
-        processed_data[i] = value
-    return processed_data  # pyright: ignore[reportReturnType]
+            values.append(function(segment, axis=axis))
+    # Determine the dtype from all values, e.g. to avoid truncation of strings
+    return np.array(values)
 
 
 def spread_segment_wise(
