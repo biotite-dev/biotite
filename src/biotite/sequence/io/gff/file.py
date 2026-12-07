@@ -289,8 +289,8 @@ class GFFFile(TextFile):
             raise InvalidFileError(f"Expected 9 columns, but got {len(s)}")
         seqid, source, type, start, end, score, strand, phase, attrib = s
 
-        seqid = unquote(seqid)
-        source = unquote(source)
+        seqid = None if seqid == "." else unquote(seqid)
+        source = None if source == "." else unquote(source)
         type = unquote(type)
         start = int(start)
         end = int(end)
