@@ -14,7 +14,9 @@ const ASCII_LAST_LETTER_LOWER: u8 = 122;
 /// Parameters
 /// ----------
 /// number
-///     A positive integer to be converted into a string.
+///     The integer to be converted into a string.
+///     Negative values are only supported, if their decimal representation
+///     including the sign fits into `length` characters.
 /// length
 ///     The desired length of the string representation.
 ///     The resulting hybrid-36 string depends on the length the string
@@ -26,15 +28,18 @@ const ASCII_LAST_LETTER_LOWER: u8 = 122;
 ///     The hybrid-36 string representation.
 #[pyfunction]
 pub fn encode_hybrid36(mut number: i64, length: u32) -> PyResult<String> {
-    if number < 0 {
-        return Err(exceptions::PyValueError::new_err(
-            "Only positive integers can be converted into hybrid-36 notation",
-        ));
-    }
     if length < 1 {
         return Err(exceptions::PyValueError::new_err(
             "String length must be at least 1",
         ));
+    }
+    // Negative values are only available in decimal representation,
+    // where one character is required for the sign
+    if number <= -(10i64.pow(length - 1)) {
+        return Err(exceptions::PyValueError::new_err(format!(
+            "Value {} is too small for hybrid-36 encoding at a string length of {}",
+            number, length
+        )));
     }
 
     if number < 10i64.pow(length) {
@@ -74,7 +79,7 @@ pub fn encode_hybrid36(mut number: i64, length: u32) -> PyResult<String> {
 /// Parameters
 /// ----------
 /// string : str
-///     A hybrid-36 string representing a positive integer.
+///     A hybrid-36 string representing an integer.
 ///
 /// Returns
 /// -------
