@@ -130,9 +130,9 @@ def _convert_seq_str(
     if len(seq_str) == 0:
         raise InvalidFileError("The file's 'ORIGIN' field is empty")
     if format == "gb":
-        return NucleotideSequence(seq_str.replace("U", "T").replace("X", "N"))
+        return NucleotideSequence(seq_str.upper().replace("U", "T").replace("X", "N"))
     elif format == "gp":
-        return ProteinSequence(seq_str.replace("U", "C").replace("O", "K"))
+        return ProteinSequence(seq_str.upper().replace("U", "C").replace("O", "K"))
     else:
         raise ValueError(f"Unknown format '{format}'")
 
