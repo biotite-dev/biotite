@@ -1,13 +1,10 @@
 __author__ = "Patrick Kunzmann"
 
 import doctest
-import tempfile
 from importlib import import_module
-from pathlib import Path
 import numpy as np
 import pytest
-import biotite.structure.io.pdbx as pdbx
-from tests.util import cannot_connect_to, is_not_installed
+from tests.util import cannot_connect_to, doctest_globals, is_not_installed
 
 NCBI_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/"
 RCSB_URL = "https://www.rcsb.org/"
@@ -25,58 +22,46 @@ REQUIRED_MODULES = {
 
 # Keep test parameters in separate variable to generate IDs from them
 TEST_PARAMETERS = [
-    pytest.param("biotite", []),
-    pytest.param("biotite.sequence", ["biotite.sequence.align"]),
-    pytest.param("biotite.sequence.align", ["biotite.sequence"]),
-    pytest.param("biotite.sequence.phylo", ["biotite.sequence"]),
-    pytest.param("biotite.sequence.graphics", ["biotite.sequence"]),
-    pytest.param("biotite.sequence.io", ["biotite.sequence"]),
-    pytest.param("biotite.sequence.io.fasta", ["biotite.sequence"]),
-    pytest.param("biotite.sequence.io.fastq", ["biotite.sequence"]),
+    pytest.param("biotite"),
+    pytest.param("biotite.sequence"),
+    pytest.param("biotite.sequence.align"),
+    pytest.param("biotite.sequence.phylo"),
+    pytest.param("biotite.sequence.graphics"),
+    pytest.param("biotite.sequence.io"),
+    pytest.param("biotite.sequence.io.fasta"),
+    pytest.param("biotite.sequence.io.fastq"),
     pytest.param(
         "biotite.sequence.io.genbank",
-        ["biotite.sequence", "biotite.database.entrez"],
         marks=pytest.mark.skipif(
             cannot_connect_to(NCBI_URL), reason="NCBI Entrez is not available"
         ),
     ),
     pytest.param(
-        "biotite.sequence.io.gff",
-        ["biotite.sequence", "biotite.sequence.io.fasta"],
-        marks=pytest.mark.filterwarnings("ignore:"),
+        "biotite.sequence.io.gff", marks=pytest.mark.filterwarnings("ignore:")
     ),
-    pytest.param(
-        "biotite.structure", ["biotite.structure.io", "biotite.structure.info"]
-    ),
-    pytest.param("biotite.structure.graphics", ["biotite.structure"]),
-    pytest.param("biotite.structure.io", ["biotite.structure"]),
-    pytest.param("biotite.structure.io.pdb", ["biotite.structure", "biotite"]),
-    pytest.param("biotite.structure.io.pdbx", ["biotite.structure"]),
-    pytest.param(
-        "biotite.structure.io.pdbqt", ["biotite.structure", "biotite.structure.info"]
-    ),
-    pytest.param(
-        "biotite.structure.io.mol", ["biotite.structure", "biotite.structure.info"]
-    ),
-    pytest.param("biotite.structure.info", ["biotite.structure"]),
-    pytest.param("biotite.structure.alphabet", ["biotite.structure"]),
+    pytest.param("biotite.structure"),
+    pytest.param("biotite.structure.graphics"),
+    pytest.param("biotite.structure.io"),
+    pytest.param("biotite.structure.io.pdb"),
+    pytest.param("biotite.structure.io.pdbx"),
+    pytest.param("biotite.structure.io.pdbqt"),
+    pytest.param("biotite.structure.io.mol"),
+    pytest.param("biotite.structure.info"),
+    pytest.param("biotite.structure.alphabet"),
     pytest.param(
         "biotite.database.entrez",
-        [],
         marks=pytest.mark.skipif(
             cannot_connect_to(NCBI_URL), reason="NCBI Entrez is not available"
         ),
     ),
     pytest.param(
         "biotite.database.rcsb",
-        [],
         marks=pytest.mark.skipif(
             cannot_connect_to(RCSB_URL), reason="RCSB PDB is not available"
         ),
     ),
     pytest.param(
         "biotite.database.afdb",
-        [],
         marks=[
             pytest.mark.skipif(
                 cannot_connect_to(AFDB_URL), reason="AlphaFold DB is not available"
@@ -87,14 +72,12 @@ TEST_PARAMETERS = [
     ),
     pytest.param(
         "biotite.database.uniprot",
-        [],
         marks=pytest.mark.skipif(
             cannot_connect_to(UNIPROT_URL), reason="UniProt is not available"
         ),
     ),
     pytest.param(
         "biotite.database.pubchem",
-        ["biotite.structure.info"],
         marks=[
             pytest.mark.skipif(
                 cannot_connect_to(PUBCHEM_URL), reason="PubChem is not available"
@@ -104,14 +87,12 @@ TEST_PARAMETERS = [
     ),
     pytest.param(
         "biotite.application",
-        ["biotite.application.clustalo", "biotite.sequence"],
         marks=pytest.mark.skipif(
             is_not_installed("clustalo"), reason="Software is not installed"
         ),
     ),
     pytest.param(
         "biotite.application.muscle",
-        ["biotite.sequence"],
         marks=[
             pytest.mark.skipif(
                 is_not_installed("muscle"), reason="Software is not installed"
@@ -121,40 +102,30 @@ TEST_PARAMETERS = [
     ),
     pytest.param(
         "biotite.application.clustalo",
-        ["biotite.sequence"],
         marks=pytest.mark.skipif(
             is_not_installed("clustalo"), reason="Software is not installed"
         ),
     ),
     pytest.param(
         "biotite.application.mafft",
-        ["biotite.sequence"],
         marks=pytest.mark.skipif(
             is_not_installed("mafft"), reason="Software is not installed"
         ),
     ),
     pytest.param(
         "biotite.application.sra",
-        ["biotite.sequence"],
         marks=pytest.mark.skipif(
             is_not_installed("fasterq-dump"), reason="Software is not installed"
         ),
     ),
     pytest.param(
         "biotite.application.tantan",
-        ["biotite.sequence"],
         marks=pytest.mark.skipif(
             is_not_installed("tantan"), reason="Software is not installed"
         ),
     ),
     pytest.param(
         "biotite.application.viennarna",
-        [
-            "biotite.sequence",
-            "biotite.sequence.align",
-            "biotite.structure",
-            "biotite.structure.io.pdbx",
-        ],
         marks=pytest.mark.skipif(
             is_not_installed("RNAfold") | is_not_installed("RNAplot"),
             reason="Software is not installed",
@@ -162,7 +133,6 @@ TEST_PARAMETERS = [
     ),
     pytest.param(
         "biotite.application.mmseqs",
-        ["biotite.sequence", "biotite.sequence.align", "biotite.sequence.io.fasta"],
         marks=pytest.mark.skipif(
             is_not_installed("mmseqs") | is_not_installed("foldseek"),
             reason="Software is not installed",
@@ -170,31 +140,26 @@ TEST_PARAMETERS = [
     ),
     pytest.param(
         "biotite.application.dssp",
-        ["biotite.structure"],
         marks=pytest.mark.skipif(
             is_not_installed("mkdssp"), reason="Software is not installed"
         ),
     ),
     pytest.param(
         "biotite.application.autodock",
-        ["biotite.structure", "biotite.structure.info"],
         marks=pytest.mark.skipif(
             is_not_installed("vina"), reason="Software is not installed"
         ),
     ),
-    pytest.param(
-        "biotite.interface.rdkit",
-        ["biotite.structure", "biotite.structure.info"],
-    ),
+    pytest.param("biotite.interface.rdkit"),
 ]
 
 
 @pytest.mark.parametrize(
-    ["package_name", "context_package_names"],
+    "package_name",
     TEST_PARAMETERS,
     ids=[param.values[0] for param in TEST_PARAMETERS],
 )
-def test_doctest(package_name, context_package_names):
+def test_doctest(package_name):
     """
     Run all doctest strings in all Biotite subpackages.
     """
@@ -202,30 +167,7 @@ def test_doctest(package_name, context_package_names):
     if required_module is not None:
         pytest.importorskip(required_module)
 
-    # Collect all attributes of this package and its subpackages
-    # as globals for the doctests
-    globs = {}
-    # The package itself is also used as context
-    for name in context_package_names + [package_name]:
-        context_package = import_module(name)
-        globs.update(
-            {attr: getattr(context_package, attr) for attr in dir(context_package)}
-        )
-
-    # Add fixed names for certain paths
-    globs["path_to_directory"] = tempfile.gettempdir()
-    globs["path_to_structure_data"] = Path(".") / "tests" / "structure" / "data"
-    globs["path_to_structures"] = globs["path_to_structure_data"] / "pdb"
-    globs["path_to_sequences"] = Path(".") / "tests" / "sequence" / "data"
-    # Add frequently used modules
-    globs["np"] = np
-    # Add frequently used objects
-    atoms = pdbx.get_structure(
-        pdbx.BinaryCIFFile.read(globs["path_to_structures"] / "1l2y.bcif"),
-        include_bonds=True,
-    )
-    globs["atom_array_stack"] = atoms
-    globs["atom_array"] = globs["atom_array_stack"][0]
+    globs = doctest_globals(package_name)
 
     # Adjust NumPy print formatting
     np.set_printoptions(precision=3, floatmode="maxprec_equal")

@@ -16,8 +16,11 @@ PACKAGE_PATH = join(dirname(DOC_PATH), "src")
 # Include biotite/doc in PYTHONPATH
 # in order to import modules for API doc generation etc.
 sys.path.insert(0, DOC_PATH)
+# The figures of doctests require the doctest environment from the tests
+sys.path.append(dirname(DOC_PATH))
 import apidoc
 import bibliography
+import doctestplot
 import preamble
 import scraper
 import switcher
@@ -214,3 +217,4 @@ sphinx_gallery_conf = {
 
 def setup(app):
     app.connect("autodoc-skip-member", apidoc.skip_nonrelevant)
+    app.connect("autodoc-process-docstring", doctestplot.plot_doctest)

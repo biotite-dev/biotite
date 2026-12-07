@@ -6,8 +6,8 @@ pub mod celllist;
 pub mod charges;
 pub mod connect;
 pub mod io;
-pub mod sasa;
 pub mod superimpose;
+pub mod surface;
 pub mod util;
 
 pub fn module<'py>(parent_module: &Bound<'py, PyModule>) -> PyResult<Bound<'py, PyModule>> {
@@ -26,8 +26,16 @@ pub fn module<'py>(parent_module: &Bound<'py, PyModule>) -> PyResult<Bound<'py, 
     module.add_function(wrap_pyfunction!(connect::find_connected, &module)?)?;
     module.add_function(wrap_pyfunction!(connect::infer_bond_types, &module)?)?;
     module.add_function(wrap_pyfunction!(connect::molecule_labels, &module)?)?;
-    module.add_function(wrap_pyfunction!(sasa::sasa, &module)?)?;
     module.add_function(wrap_pyfunction!(superimpose::superimpose, &module)?)?;
+    module.add_function(wrap_pyfunction!(surface::sasa, &module)?)?;
+    module.add_function(wrap_pyfunction!(
+        surface::solvent_accessible_surface,
+        &module
+    )?)?;
+    module.add_function(wrap_pyfunction!(
+        surface::solvent_excluded_surface,
+        &module
+    )?)?;
     add_subpackage(&module, &io::module(&module)?, "biotite.rust.structure.io")?;
     Ok(module)
 }
