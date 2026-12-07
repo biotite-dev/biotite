@@ -319,6 +319,8 @@ class IntervalQuantizationEncoding(Encoding):
     """
     Lossy encoding that sorts floating point values into bins.
     Each bin is represented by an integer.
+    Each value is assigned to the nearest bin, values outside of the
+    interval are assigned to the first or last bin, respectively.
 
     Attributes
     ----------
@@ -344,10 +346,10 @@ class IntervalQuantizationEncoding(Encoding):
     >>> # The encoding is lossy, as different values are mapped to the same bin
     >>> encoded = encoding.encode(data)
     >>> print(encoded)
-    [2 3 3 4 4 4]
+    [2 2 3 3 4 4]
     >>> decoded = encoding.decode(encoded)
     >>> print(decoded)
-    [11.0 11.5 11.5 12.0 12.0 12.0]
+    [11.0 11.0 11.5 11.5 12.0 12.0]
     """
 
     min: float
@@ -364,9 +366,14 @@ class IntervalQuantizationEncoding(Encoding):
         if self.src_type is None:
             self.src_type = TypeCode.from_dtype(data.dtype)
 
-        steps = np.linspace(self.min, self.max, self.num_steps, dtype=data.dtype)
-        indices = np.searchsorted(steps, data, side="left")
-        return _safe_cast(indices, np.int32)
+        # Round to the nearest step, values outside the interval are clamped
+        step_size = (self.max - self.min) / (self.num_steps - 1)
+        indices = np.clip(
+            np.round((data - self.min) / step_size),  # pyright: ignore[reportOperatorIssue]
+            0,
+            self.num_steps - 1,
+        )
+        return _safe_cast(indices, np.int32, allow_decimal_loss=True)
 
     def decode(self, data: NDArray1[K, np.generic] | bytes) -> NDArray1[K, np.generic]:
         if isinstance(data, bytes):
