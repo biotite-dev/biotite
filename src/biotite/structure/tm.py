@@ -53,11 +53,9 @@ def tm_score(
 
     Parameters
     ----------
-    reference, subject : AtomArray or ndarray, dtype=float
+    reference, subject : AtomArray
         The protein structures to be compared.
         The number of their atoms may differ from each other.
-        Alternatively, coordinates can be provided directly as
-        :class:`ndarray`.
     reference_indices, subject_indices : ndarray, dtype=int, shape=(n,)
         The indices of the atoms in the reference and subject, respectively,
         that correspond to each other.
