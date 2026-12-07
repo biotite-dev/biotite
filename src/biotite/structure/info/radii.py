@@ -126,9 +126,6 @@ We cannot use the CRC values directly as they are not permissively licensed.
 
 # fmt: on
 
-# A dictionary that caches radii for each residue
-_protor_radii = {}
-
 
 def vdw_radius_protor(res_name: str, atom_name: str) -> float | None:
     """
@@ -179,19 +176,13 @@ def vdw_radius_protor(res_name: str, atom_name: str) -> float | None:
             f"Calculating the ProtOr radius for the hydrogen atom "
             f"'{atom_name}' is not meaningful"
         )
-    if res_name in _protor_radii:
-        # Use cached radii for the residue, if already calculated
-        if atom_name not in _protor_radii[res_name]:
-            raise KeyError(
-                f"Residue '{res_name}' does not contain an atom named '{atom_name}'"
-            )
-        return _protor_radii[res_name].get(atom_name)
-    else:
-        # Otherwise calculate radii for the given residue and cache
-        _protor_radii[res_name] = _calculate_protor_radii(res_name)
-        # Recursive call, but this time the radii for the given residue
-        # are cached
-        return vdw_radius_protor(res_name, atom_name)
+    # The radii are cached by `_calculate_protor_radii()`
+    radii = _calculate_protor_radii(res_name)
+    if atom_name not in radii:
+        raise KeyError(
+            f"Residue '{res_name}' does not contain an atom named '{atom_name}'"
+        )
+    return radii[atom_name]
 
 
 @functools.cache
