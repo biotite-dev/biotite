@@ -803,21 +803,21 @@ def _check_pdb_compatibility(
     if (np.strings.str_len(array.atom_name) > 4).any():
         raise BadStructureError("Some atom names exceed 4 characters")
     for i, coord_name in enumerate(["x", "y", "z"]):
-        n_coord_digits = number_of_integer_digits(array.coord[..., i])
+        n_coord_digits = number_of_integer_digits(np.round(array.coord[..., i], 3))
         if n_coord_digits > 4:
             raise BadStructureError(
                 f"4 pre-decimal columns for {coord_name}-coordinates are "
                 f"available, but array would require {n_coord_digits}"
             )
     if "b_factor" in annot_categories:
-        n_b_factor_digits = number_of_integer_digits(array.b_factor)
+        n_b_factor_digits = number_of_integer_digits(np.round(array.b_factor, 2))
         if n_b_factor_digits > 3:
             raise BadStructureError(
                 "3 pre-decimal columns for B-factor are available, "
                 f"but array would require {n_b_factor_digits}"
             )
     if "occupancy" in annot_categories:
-        n_occupancy_digits = number_of_integer_digits(array.occupancy)
+        n_occupancy_digits = number_of_integer_digits(np.round(array.occupancy, 2))
         if n_occupancy_digits > 3:
             raise BadStructureError(
                 "3 pre-decimal columns for occupancy are available, "
