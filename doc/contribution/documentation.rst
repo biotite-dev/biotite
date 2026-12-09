@@ -181,7 +181,7 @@ Setting NCBI API key
 The example gallery as well as the tutorial use :mod:`biotite.database.entrez`
 to fetch sequence data.
 Hence, these scripts may raise a ``RequestError`` due to
-a hight number of requests to the NCBI Entrez database.
+a high number of requests to the NCBI Entrez database.
 This can be fixed by exporting the ``NCBI_API_KEY`` environment variable,
 containing an
 `NCBI API key <https://ncbiinsights.ncbi.nlm.nih.gov/2017/11/02/new-api-keys-for-the-e-utilities/>`_.
