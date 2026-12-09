@@ -122,6 +122,18 @@ def rdf(
     Since the RDF depends on the average particle density of the system,
     this function strictly requires an box.
 
+    If `periodic` is ``True``, the distance of an atom to a center is
+    calculated using the minimum image convention, i.e. only the closest
+    periodic image of an atom is considered.
+    This means that the RDF is only meaningful up to distances where
+    each atom actually has its closest image in the interval: for
+    distances larger than half the shortest box vector, bins are
+    progressively depleted, since the more distant images of an atom
+    are never counted.
+    Calculating the RDF for larger distances requires an approach that
+    explicitly enumerates periodic images, which is not implemented
+    yet.
+
     Examples
     --------
     Calculate the oxygen-oxygen radial distribution function of water.
@@ -241,52 +253,34 @@ def rdf(
     n_atoms = atom_coord.shape[1]
 
     if use_cell_list is None:
+        # A cell list query visits the atoms in the cell of the center
+        # and the adjacent cells, i.e. roughly the atoms in a cube with
+        # an edge length of three times the cell size
+        swept_volume = (3 * threshold_dist) ** 3
         if periodic:
-            # The brute-force approach uses the minimum-image convention,
-            # which can only find the closest periodic image of an atom
-            # If the interval is larger than the box inradius, more
-            # distant images may come within the interval, which only
-            # the periodic cell list can find
-            volumes = box_volume(box_arr)
-            # The box vectors are the rows of the box matrices
-            # The inradius of a parallelepiped is 3V/S,
-            # where S is the total surface area
-            face_areas = np.linalg.norm(
-                np.cross(box_arr[:, [1, 2, 0]], box_arr[:, [2, 0, 1]], axis=-1),
-                axis=-1,
-            ).sum(axis=-1)
-            inradius = (3 * volumes / face_areas).min()
-            if threshold_dist >= inradius:
-                use_cell_list = True
-        if not use_cell_list:
-            # A cell list query visits the atoms in the cell of the center
-            # and the adjacent cells, i.e. roughly the atoms in a cube with
-            # an edge length of three times the cell size
-            swept_volume = (3 * threshold_dist) ** 3
-            if periodic:
-                visited_fraction = min(1.0, swept_volume / box_volume(box_arr).mean())
-            else:
-                # Without periodicity the coordinates are not bound to a
-                # box, hence the extent of the system is estimated from
-                # the bounding box of the coordinates
-                coord_min = atom_coord.min(axis=1)
-                coord_max = atom_coord.max(axis=1)
-                bbox_volume = np.prod(
-                    np.maximum(coord_max - coord_min, threshold_dist), axis=-1
-                ).mean()
-                visited_fraction = min(1.0, swept_volume / bbox_volume)
-            # Creating the cell list requires one pass over all atoms and
-            # the distances to the visited atoms are evaluated via fancy
-            # indexing, which is more expensive than the contiguous
-            # evaluation of the brute-force approach
-            # Hence, the cell list pays off, if only a small fraction of
-            # the atoms is visited per center and if there is a
-            # sufficient number of centers to amortize the creation
-            use_cell_list = (
-                n_atoms
-                + _CELL_LIST_COST_FACTOR * (n_centers * n_atoms * visited_fraction)
-                < n_centers * n_atoms
-            )
+            # In the periodic case the coordinates are bound to the box
+            visited_fraction = min(1.0, swept_volume / box_volume(box_arr).mean())
+        else:
+            # Without periodicity the coordinates are not bound to a
+            # box, hence the extent of the system is estimated from
+            # the bounding box of the coordinates
+            coord_min = atom_coord.min(axis=1)
+            coord_max = atom_coord.max(axis=1)
+            bbox_volume = np.prod(
+                np.maximum(coord_max - coord_min, threshold_dist), axis=-1
+            ).mean()
+            visited_fraction = min(1.0, swept_volume / bbox_volume)
+        # Creating the cell list requires one pass over all atoms and
+        # the distances to the visited atoms are evaluated via fancy
+        # indexing, which is more expensive than the contiguous
+        # evaluation of the brute-force approach
+        # Hence, the cell list pays off, if only a small fraction of
+        # the atoms is visited per center and if there is a
+        # sufficient number of centers to amortize the creation
+        use_cell_list = (
+            n_atoms + _CELL_LIST_COST_FACTOR * (n_centers * n_atoms * visited_fraction)
+            < n_centers * n_atoms
+        )
 
     disp = []
     for i in range(atoms_stack.stack_depth()):
@@ -300,28 +294,16 @@ def rdf(
                 center_arr[i], result_format=CellList.Result.PAIRS
             )
             dist_box = box_arr[i] if periodic else None
-            # Each atom may appear multiple times in the query result,
-            # if multiple periodic images of the atom lie in the
-            # adjacent cells of a center
-            # In this case the minimum-image convention would calculate
-            # the same displacement for each image, leading to spurious
-            # counts, hence the image duplicates are removed
             # Histogram counting is order-independent, hence the pairs
             # can be used in the order they are returned
             if periodic:
-                # Periodic images of an atom may appear multiple times
-                # in the query result with different atom indices
-                # The minimum-image convention would calculate the same
-                # displacement for each image, leading to spurious
-                # counts, hence the duplicates are removed after
-                # mapping the image indices back to the original atoms
-                # Each original atom is then counted at most once per
-                # center, at its minimum-image distance: a farther
-                # periodic copy of the same atom is dropped in favor of
-                # the nearer one, so the histogram does not undercount
-                # atoms at large distances but attributes each to its
-                # closest image
-                near_atom_pairs[:, 1] %= n_atoms
+                # The query result already maps periodic image copies
+                # back to the original atom indices, but an atom may
+                # appear multiple times in the result, if multiple of
+                # its images lie in the adjacent cells of a center
+                # Each image would contribute the same minimum-image
+                # displacement, leading to spurious counts, hence the
+                # duplicates are removed
                 unique_pairs = np.unique(near_atom_pairs, axis=0)
                 disp.append(
                     displacement(
