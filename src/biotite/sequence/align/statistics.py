@@ -46,9 +46,9 @@ class EValueEstimator:
     -----
     The calculated E-value is a rough estimation that gets more
     accurate the more sequences are used in the sampling process.
-    Note that the accuracy for alignment of short sequences, where the
-    average length of a sampled alignment makes up a significant part of
-    the complete sampled sequence :footcite:`Altschul1996`.
+    Note that the accuracy is lower for alignments of short sequences,
+    where the average length of an alignment makes up a significant part
+    of the complete sequence :footcite:`Altschul1996`.
 
     References
     ----------

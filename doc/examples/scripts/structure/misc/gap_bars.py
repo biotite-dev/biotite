@@ -7,7 +7,7 @@ of DNA-PKcs. The top bar indicates the missing residues in a recent
 crystal structure (PDB: 5LUQ), the bottom bar indicates missing
 residues in a recent cryo-EM structure (PDB: 5W1R).
 
-* *Green*:  Space-resolved residues
+* *Green*:  Fully resolved residues
 * *Yellow*: Residues with merely polyalanine annotation
 * *Red*:    Unresolved residues
 """
