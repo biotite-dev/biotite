@@ -1,4 +1,6 @@
 import json
+import sys
+from contextlib import contextmanager
 import numpy as np
 import pytest
 import biotite.structure.io.gro as gro
@@ -183,3 +185,79 @@ def test_rdf_normalized():
 
     bins, g_r = rdf(oxygen.coord, oxygen, interval=interval, bins=n_bins, periodic=True)
     assert np.allclose(g_r[-10:], np.ones(10), atol=0.1)
+
+
+def test_rdf_use_cell_list_equivalence():
+    """
+    The RDF result must not depend on whether a cell list is used for
+    finding the considered atom pairs.
+    """
+    stack = gro.GROFile.read(TEST_FILE).get_structure()
+    oxygen = stack[:, stack.atom_name == "OW"]
+
+    for periodic in (False, True):
+        for interval in ((0, 5), (0, 13)):
+            bins_cl, g_r_cl = rdf(
+                oxygen.coord,
+                oxygen,
+                interval=interval,
+                bins=50,
+                periodic=periodic,
+                use_cell_list=True,
+            )
+            bins_bf, g_r_bf = rdf(
+                oxygen.coord,
+                oxygen,
+                interval=interval,
+                bins=50,
+                periodic=periodic,
+                use_cell_list=False,
+            )
+            assert np.array_equal(bins_cl, bins_bf)
+            assert np.array_equal(g_r_cl, g_r_bf)
+
+
+def test_rdf_use_cell_list_heuristic():
+    """
+    For a small number of centers the RDF is calculated without a cell
+    list, for a large number of centers a cell list is used (#307).
+    """
+    stack = gro.GROFile.read(TEST_FILE).get_structure()
+    oxygen = stack[:, stack.atom_name == "OW"]
+
+    # A single center is not worth the cell list creation
+    with record_cell_list_usage() as usages:
+        rdf(oxygen[:, 0].coord, oxygen, interval=(0, 5), bins=50)
+    assert usages == []
+
+    # Using all atoms as centers amortizes the cell list creation
+    with record_cell_list_usage() as usages:
+        rdf(oxygen.coord, oxygen, interval=(0, 5), bins=50)
+    assert usages == [True] * oxygen.stack_depth()
+
+
+@contextmanager
+def record_cell_list_usage():
+    """
+    Record the creation of each :class:`CellList` within the wrapped
+    code.
+    """
+    usages = []
+    rdf_module = sys.modules["biotite.structure.rdf"]
+    original = rdf_module.CellList
+
+    class Recording:
+        Result = original.Result
+
+        def __init__(self, *args, **kwargs):
+            usages.append(True)
+            self._inner = original(*args, **kwargs)
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+    rdf_module.CellList = Recording
+    try:
+        yield usages
+    finally:
+        rdf_module.CellList = original
