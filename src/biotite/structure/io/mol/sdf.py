@@ -463,7 +463,7 @@ class SDRecord:
 
         Returns
         -------
-        record : CIFBlock
+        record : SDRecord
             The parsed record.
         """
         lines = text.splitlines()
@@ -584,7 +584,7 @@ class SDFile(File, MutableMapping[str, SDRecord]):
 
     Attributes
     ----------
-    record : CIFBlock
+    record : SDRecord
         The sole record of the file.
         If the file contains multiple records, an exception is raised.
 

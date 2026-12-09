@@ -94,4 +94,4 @@ def sanitize_database_name(db_name: str) -> str:
         # Is already E-utility database name
         return db_name
     else:
-        raise ValueError("Database '{db_name}' does not exist")
+        raise ValueError(f"Database '{db_name}' does not exist")

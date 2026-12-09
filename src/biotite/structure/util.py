@@ -1,5 +1,5 @@
 """
-Utility functions for internal use in `Bio.Structure` package.
+Utility functions for internal use in the `biotite.structure` package.
 """
 
 __name__ = "biotite.structure"

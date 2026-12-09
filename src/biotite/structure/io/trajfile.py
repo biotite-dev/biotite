@@ -82,7 +82,7 @@ class TrajectoryFile(File, metaclass=abc.ABCMeta):
             indices are read from each frame.
         chunk_size : int, optional
             If this parameter is set, the trajectory is read in chunks:
-            Only the frames specified by this parameter are read at once.
+            Only the number of frames specified by this parameter is read at once.
             The resulting chunks of frames are automatically
             concatenated, after all chunks are collected.
             Use this parameter, if a :class:`MemoryError` is raised
@@ -228,7 +228,7 @@ class TrajectoryFile(File, metaclass=abc.ABCMeta):
             If this parameter is set, only the atoms at the given
             indices are read from each frame.
         stack_size : int, optional
-            If this parameter is set, the given *m* frames are read at once.
+            If this parameter is set, the given number of frames *m* is read at once.
             As a result, an additional dimension is added to the return
             values.
             If the number of frames is not a multiple of `stack_size`,

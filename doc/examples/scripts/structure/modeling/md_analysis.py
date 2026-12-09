@@ -1,6 +1,6 @@
 r"""
 Basic analysis of an MD simulation
-=================================
+==================================
 
 In this example, we will analyze a trajectory of a *Gromacs* MD
 simulation:

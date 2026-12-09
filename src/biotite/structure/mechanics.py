@@ -86,7 +86,7 @@ def mass_center(
 
     Returns
     -------
-    radius : ndarray, dtype=float
+    center : ndarray, dtype=float
         Array containing the coordinates of the center of mass.
         If `array` is an :class:`AtomArray`, this will be a length 3
         :class:`ndarray`; if it is an :class:`AtomArrayStack` with *n* models,
