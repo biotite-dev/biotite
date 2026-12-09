@@ -56,3 +56,25 @@ div.sphx-glr-download-link-note {
 .sphx-glr-thumbcontainer a.internal {
     font-weight: 400;
 }
+
+
+/* Interactive molecular views */
+div.molview {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin: 1.5em auto;
+    border: 1px solid var(--pst-color-border);
+    border-radius: 0.25rem;
+    overflow: hidden;
+}
+
+/* The canvas is purely controlled via the mouse */
+div.molview .msp-viewport-top-left-controls {
+    display: none;
+}
+
+/* Remove the margins the theme adds to the mouseover label */
+div.molview .msp-highlight-toast-wrapper div {
+    margin: 0;
+}

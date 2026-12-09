@@ -35,8 +35,9 @@ The file containing the eigenvectors can be downloaded via this
 
 import numpy as np
 from numpy import newaxis
+import biotite
 import biotite.database.rcsb as rcsb
-import biotite.interface.pymol as pymol_interface
+import biotite.interface.molviewspec as mvs
 import biotite.structure as struc
 import biotite.structure.io.pdbx as pdbx
 
@@ -49,6 +50,8 @@ PDB_ID = "1MUG"
 MODE = -1
 # The amount of frames (models) per oscillation
 FRAMES = 60
+# The speed of the animation
+FRAMES_PER_SECOND = 30
 # The maximum oscillation amplitude for an atom
 # (The length of the ANM's eigenvectors make only sense when compared
 # relative to each other, the absolute values have no significance)
@@ -106,32 +109,11 @@ for i in range(len(residue_starts) - 1):
 # An atom array stack containing all frames
 oscillating_structure = struc.from_template(protein_chain, oscillation)
 
-# Visualization with PyMOL
-pymol_object = pymol_interface.PyMOLObject.from_structure(oscillating_structure)
-pymol_object.color("biotite_lightgreen", oscillating_structure.chain_id == "A")
-# Set custom view
-pymol_interface.cmd.set_view(
-    (
-        0.605540633,
-        0.363677770,
-        -0.707855821,
-        -0.416691631,
-        0.902691007,
-        0.107316799,
-        0.678002179,
-        0.229972601,
-        0.698157668,
-        0.000000000,
-        0.000000000,
-        -115.912551880,
-        32.098876953,
-        31.005725861,
-        78.377349854,
-        89.280677795,
-        142.544403076,
-        -20.000000000,
-    )
+# Visualization with Mol*:
+# Each model of the stack becomes a snapshot of the animation
+view = mvs.MolView(
+    oscillating_structure, PDB_ID, snapshot_duration=1 / FRAMES_PER_SECOND
 )
-# Prepare output video frames
-pymol_interface.cmd.mset()
-pymol_interface.play((600, 600))
+view.add_representation(mvs.Cartoon(colors=[mvs.Color(biotite.colors["lightgreen"])]))
+# Set custom view
+view.camera = mvs.Focus(direction=(0.71, -0.11, -0.70), up=(0.36, 0.90, 0.23))

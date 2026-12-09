@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import biotite
 import biotite.database.rcsb as rcsb
-import biotite.interface.pymol as pymol_interface
+import biotite.interface.molviewspec as mvs
 import biotite.sequence as seq
 import biotite.sequence.align as align
 import biotite.sequence.graphics as graphics
@@ -378,19 +378,20 @@ transform = struc.superimpose(query_anchors, target_anchors)
 # Apply this transformation to full structure
 target_chain = transform.apply(target_chain)
 
-# Visualization with PyMOL
-pymol_interface.cmd.set("cartoon_rect_length", 1.0)
-pymol_interface.cmd.set("depth_cue", 0)
-pymol_interface.cmd.set("cartoon_cylindrical_helices", 1)
-pymol_interface.cmd.set("cartoon_helix_radius", 1.5)
-pymol_query = pymol_interface.PyMOLObject.from_structure(query_chain)
-pymol_target = pymol_interface.PyMOLObject.from_structure(target_chain)
-pymol_query.show_as("cartoon")
-pymol_target.show_as("cartoon")
-pymol_query.color("biotite_lightgreen")
-pymol_target.color("biotite_lightorange")
-pymol_query.orient()
-pymol_interface.show((1500, 1000))
+# Visualization with Mol*:
+# Both chains are combined into a single structure to show them in the same view
+superimposed = query_chain + target_chain
+is_query = np.arange(superimposed.array_length()) < query_chain.array_length()
+view = mvs.MolView(superimposed, f"{QUERY_ID}_{TARGET_ID}")
+view.add_representation(
+    mvs.Cartoon(
+        colors=[
+            mvs.Color(biotite.colors["lightgreen"], is_query),
+            mvs.Color(biotite.colors["lightorange"], ~is_query),
+        ],
+        tubular_helices=True,
+    )
+)
 # sphinx_gallery_thumbnail_number = 3
 
 ########################################################################################

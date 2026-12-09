@@ -11,8 +11,10 @@ This script superimposes the structure of a streptavidin monomer into an avidin 
 # Code source: Patrick Kunzmann
 # License: BSD 3 clause
 
+import numpy as np
+import biotite
 import biotite.database.rcsb as rcsb
-import biotite.interface.pymol as pymol_interface
+import biotite.interface.molviewspec as mvs
 import biotite.structure as struc
 import biotite.structure.io.pdbx as pdbx
 
@@ -33,12 +35,19 @@ streptavidin = _extract_monomer(
 transform, _, _ = struc.superimpose_homologs(avidin, streptavidin)
 streptavidin = transform.apply(streptavidin)
 
-# Visualization with PyMOL
-pymol_avidin = pymol_interface.PyMOLObject.from_structure(avidin)
-pymol_streptavidin = pymol_interface.PyMOLObject.from_structure(streptavidin)
-pymol_avidin.color("biotite_lightgreen")
-pymol_streptavidin.color("biotite_lightorange")
-pymol_avidin.show_as("cartoon")
-pymol_streptavidin.show_as("cartoon")
-pymol_avidin.orient()
-pymol_interface.show((1500, 1000))
+# Visualization with Mol*:
+# Both monomers are combined into a single structure to show them in the same view
+# Hence, they need distinct chain IDs to be distinguished from each other
+avidin.chain_id[:] = "A"
+streptavidin.chain_id[:] = "B"
+superimposed = avidin + streptavidin
+is_avidin = np.arange(superimposed.array_length()) < avidin.array_length()
+view = mvs.MolView(superimposed, "avidin_streptavidin")
+view.add_representation(
+    mvs.Cartoon(
+        colors=[
+            mvs.Color(biotite.colors["lightgreen"], is_avidin),
+            mvs.Color(biotite.colors["lightorange"], ~is_avidin),
+        ]
+    )
+)

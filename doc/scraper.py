@@ -1,10 +1,14 @@
 import shutil
 from os.path import dirname, join, splitext
-from IPython.display import Image
+import molview
 from sphinx_gallery.py_source_parser import extract_file_config
 from sphinx_gallery.scrapers import figure_rst
+from biotite.interface.molviewspec import MolView
 
 STATIC_IMAGE_COMMAND = "static_image"
+
+# The views that were already shown for each example script
+_shown_views = {}
 
 
 def static_image_scraper(block, block_vars, gallery_conf):
@@ -38,17 +42,22 @@ def static_image_scraper(block, block_vars, gallery_conf):
     return figure_rst(image_destinations, gallery_conf["src_dir"])
 
 
-def pymol_scraper(block, block_vars, gallery_conf):
-    image_path_iterator = block_vars["image_path_iterator"]
-    image_paths = []
-
-    for object in block_vars["example_globals"].values():
-        if isinstance(object, Image) and object.metadata["source"] == "PyMOL":
-            image_path = next(image_path_iterator)
-            with open(image_path, "wb") as image_file:
-                image_file.write(object.data)
-            image_paths.append(image_path)
-    return figure_rst(
-        image_paths,
-        gallery_conf["src_dir"],
-    )
+def molview_scraper(block, block_vars, gallery_conf):
+    """
+    Show each new or changed :class:`MolView` object in an example script as
+    interactive canvas and save it as image, to make it available as thumbnail.
+    """
+    shown_views = _shown_views.setdefault(block_vars["src_file"], set())
+    rst = ""
+    for obj in block_vars["example_globals"].values():
+        if not isinstance(obj, MolView):
+            continue
+        html, mvsj = molview.embed_molview(obj)
+        fit = 'data-fit="true"' in html
+        if html in shown_views:
+            continue
+        shown_views.add(html)
+        with open(next(block_vars["image_path_iterator"]), "wb") as image_file:
+            image_file.write(molview.render_png(mvsj, fit))
+        rst += f"\n\n.. raw:: html\n\n    {html}\n\n"
+    return rst

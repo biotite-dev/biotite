@@ -31,7 +31,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import requests
 import biotite
-import biotite.interface.pymol as pymol_interface
+import biotite.interface.molviewspec as mvs
 import biotite.structure as struc
 
 QCARCHIVE_URL = "https://api.qcarchive.molssi.org/api/v1/"
@@ -44,6 +44,8 @@ MOLECULE_ID = 3954680
 RECORD_ID = 6357374
 # QCArchive reports coordinates in atomic units
 BOHR_TO_ANGSTROM = 0.529177210903
+# The displacement of the formal charge signs from their atoms in the visualization
+CHARGE_LABEL_OFFSET = np.array([0.5, 0.5, 0.0])
 
 
 ########################################################################
@@ -89,37 +91,28 @@ for i in np.where(molecule.charge != 0)[0]:
     print(f"    {molecule.atom_name[i]}: {molecule.charge[i]:+d}")
 
 ########################################################################
-# For the visualization the molecule is rendered with *PyMOL*.
-# The heavy atoms are labeled with their names to be able to identify them in the
-# following analysis, and the formal charges are indicated by ``+``/``-`` signs.
+# The molecule is visualized with *Mol\**.
+# The formal charges are indicated by ``+``/``-`` signs.
+# Hover over an atom to see its name, to be able to identify it in the following
+# analysis.
 
-pymol_obj = pymol_interface.PyMOLObject.from_structure(molecule)
-pymol_obj.show("sticks")
-pymol_obj.color("white", molecule.element == "H")
-# Lighter carbon atoms give a better contrast to the labels
-pymol_obj.color((0.7, 0.7, 0.7), molecule.element == "C")
-pymol_interface.cmd.set("stick_radius", 0.15)
-# Draw double bonds as two parallel sticks
-pymol_interface.cmd.set("valence", 1)
-pymol_interface.cmd.set("valence_size", 0.1)
-# Label the heavy atoms with their names
-for i in np.where(molecule.element != "H")[0]:
-    pymol_obj.label(i, molecule.atom_name[i])
-pymol_interface.cmd.set("label_size", 14)
-# Offset the labels from their atoms, so that they do not hide each other
-pymol_interface.cmd.set("label_position", (1.5, -1.5, 4))
-# As an atom can only have a single label, the formal charges are indicated by
-# labeled pseudoatoms at the positions of the charged atoms
+# Orient the molecule, so that the camera looks onto the plane of the ring system
+molecule = struc.orient_principal_components(molecule).apply(molecule)
+view = mvs.MolView(molecule, "ciprofloxacin")
+view.add_representation(
+    mvs.BallAndStick(colors=mvs.element_colors(molecule), size_factor=0.7)
+)
+# The formal charges are indicated by signs placed next to the charged atoms
 for i in np.where(molecule.charge != 0)[0]:
-    pymol_interface.cmd.pseudoatom(
-        "charges",
-        pos=molecule.coord[i].tolist(),
-        label="+" if molecule.charge[i] > 0 else "-",
+    view.add_primitive(
+        mvs.Text(
+            position=molecule.coord[i] + CHARGE_LABEL_OFFSET,
+            text="+" if molecule.charge[i] > 0 else "-",
+            size=1.0,
+            offset=1.0,
+            color="black",
+        )
     )
-pymol_interface.cmd.set("label_size", 35, "charges")
-pymol_interface.cmd.set("label_position", (0.4, 0.4, 4), "charges")
-pymol_interface.cmd.orient()
-pymol_interface.show((1500, 1000))
 
 ########################################################################
 # How well do the assigned integer bond orders reflect the electronic structure?

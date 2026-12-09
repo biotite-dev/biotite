@@ -24,7 +24,7 @@ known peptide bond geometry taken from a reference structure.
 import itertools
 import numpy as np
 from numpy.linalg import norm
-import biotite.interface.pymol as pymol_interface
+import biotite.interface.molviewspec as mvs
 import biotite.sequence as seq
 import biotite.structure as struc
 import biotite.structure.info as info
@@ -148,9 +148,8 @@ for i, res_name in enumerate(res_names):
         chain.coord[[o_i, h_i]] = transformation.apply(peptide_coord[3:])
 
 
-# Visualization with PyMOL
-pymol_object = pymol_interface.PyMOLObject.from_structure(chain)
-pymol_object.show_as("sticks")
-pymol_object.orient()
-pymol_object.zoom(buffer=-7.5)
-pymol_interface.show((1500, 600))
+# Visualization with Mol*
+# Align the peptide with the x-axis to fit it into the view
+chain = struc.orient_principal_components(chain).apply(chain)
+view = mvs.MolView(chain, "peptide")
+view.add_representation(mvs.BallAndStick(colors=mvs.element_colors(chain)))
