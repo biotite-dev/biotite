@@ -110,6 +110,9 @@ exclude = [
     'sdf.Metadata\.Key',
     'header.Header',
     'throttle.ThrottleStatus',
+    'model\.(Label|AtomLabels|Tooltip|Camera|Focus|Canvas)$',
+    'primitives\.[A-Z][A-Za-z]+$',
+    'representation\.[A-Z][A-Za-z]+$',
     # Numpydoc does not accept the parameters of inherited constructors
     "query.DepositGrouping",
     "query.UniprotGrouping",
@@ -237,6 +240,8 @@ sphinx-design = ">=0.5"
 sphinx-gallery = "==0.18.0"
 sphinx-notfound-page = ">=1.0"
 numpydoc = "==1.8.0"
+# Headless browser to render images of molecular views
+playwright-python = ">=1.40"
 # Extra packages used in the example gallery
 pandas = ">=1.5.2"
 pydot = ">=1.4"
@@ -341,9 +346,13 @@ depends-on = ["install"]
 default-environment = "doc"
 description = "Build documentation without the example gallery"
 
+[tool.pixi.feature.doc.tasks._install-browser]
+cmd = "playwright install chromium-headless-shell"
+default-environment = "doc"
+
 [tool.pixi.feature.doc.tasks.doc-full]
 cmd = "sphinx-build -a doc build/doc"
-depends-on = ["install"]
+depends-on = ["install", "_install-browser"]
 default-environment = "doc"
 description = "Build documentation including the example gallery"
 
