@@ -84,7 +84,7 @@ def test_hbond_same_res(stack):
 @pytest.mark.parametrize("stack", [False, True], indirect=["stack"])
 def test_hbond_total_count(stack):
     """
-    With the standart Baker & Hubbard criterion,
+    With the standard Baker & Hubbard criterion,
     1l2y should have 28 hydrogen bonds with a frequency > 0.1
     (comparison with results obtained from MDTraj)
     """
@@ -99,7 +99,7 @@ def test_hbond_total_count(stack):
 @pytest.mark.parametrize("stack", [False, True], indirect=["stack"])
 def test_hbond_with_selections(stack):
     """
-    When selection1 and selection2 is defined, no hydrogen bonds outside
+    When selection1 and selection2 are defined, no hydrogen bonds outside
     of this boundary should be found. Also, hbond should respect the
     selection type.
     """
@@ -170,7 +170,7 @@ def test_hbond_periodicity(translation_vector):
     stack = gro.GROFile.read(data_dir("structure") / "waterbox.gro").get_structure()
     array = stack[0]
     ref_hbonds = struc.hbond(array, periodic=True)
-    # Put H-bond triplets into as stack for faster comparison with
+    # Put H-bond triplets into a set for faster comparison with
     # set for moved atoms
     ref_hbonds = set([tuple(triplet) for triplet in ref_hbonds])
     # Move system and put back into box

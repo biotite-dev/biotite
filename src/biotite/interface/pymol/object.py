@@ -90,7 +90,7 @@ class NonexistentObjectError(Exception):
 
 class ModifiedObjectError(Exception):
     """
-    Indicates that a atoms were added to or removed from the *PyMOL*
+    Indicates that atoms were added to or removed from the *PyMOL*
     object after the corresponding :class:`PyMOLObject` was created.
     """
 
@@ -128,7 +128,7 @@ class PyMOLObject:
     :meth:`from_structure()` method.
 
     This class conveniently provides thin wrappers around *PyMOL* commands that
-    allows *NumPy*-style atom indices to select atoms instead of *PyMOL* selection
+    allow *NumPy*-style atom indices to select atoms instead of *PyMOL* selection
     expressions.
     The following *PyMOL* commands are supported:
 
@@ -159,7 +159,7 @@ class PyMOLObject:
 
     Instances of this class become invalid, when atoms are added to or
     are deleted from the underlying *PyMOL* object.
-    Calling methods of such an an invalidated object raises an
+    Calling methods of such an invalidated object raises an
     :exc:`ModifiedObjectError`.
     Likewise, calling methods of an object, of which the underlying
     *PyMOL* object does not exist anymore, raises an
@@ -443,7 +443,7 @@ class PyMOLObject:
             )
 
         if isinstance(index, numbers.Integral):
-            # PyMOLs indexing starts at 1
+            # PyMOL's indexing starts at 1
             return f"%{self._name} and index {index}"
 
         elif isinstance(index, np.ndarray) and index.dtype == bool:
@@ -471,7 +471,7 @@ class PyMOLObject:
         # -> the first change is always from False to True
         if mask[0]:
             changes = np.concatenate(([0], changes))
-        # If the last element is True, insert append length of mask
+        # If the last element is True, append the length of mask
         # as exclusive stop index
         # -> the last change is always from True to False
         if mask[-1]:
@@ -484,7 +484,7 @@ class PyMOLObject:
         if len(intervals) > 0:
             # Convert interval into selection string
             # Two things to note:
-            # - PyMOLs indexing starts at 1-> 'start+1'
+            # - PyMOL's indexing starts at 1-> 'start+1'
             # - Stop in 'intervals' is exclusive -> 'stop+1-1' -> 'stop'
             index_selection = " or ".join(
                 [f"index {start + 1}-{stop}" for start, stop in intervals]
@@ -497,7 +497,7 @@ class PyMOLObject:
     def _into_selection(self, selection: _Selection, not_none: bool = False) -> str:
         """
         Turn a boolean mask into a *PyMOL* selection expression or
-        restrict an selection expression to the current *PyMOL* object.
+        restrict a selection expression to the current *PyMOL* object.
         """
         if selection is None:
             return f"%{self._name}"
@@ -590,7 +590,7 @@ class PyMOLObject:
             By default, the command is applied on all atoms of this
             *PyMOL* object.
         state : int, optional
-            The state to apply the command on.
+            The state to apply the command to.
             By default, the command is applied on all states of this
             *PyMOL* object.
         origin : bool, optional
@@ -633,7 +633,7 @@ class PyMOLObject:
             By default, the command is applied on all atoms of this
             *PyMOL* object.
         state : int, optional
-            The state to apply the command on.
+            The state to apply the command to.
             By default, the command is applied on all states of this
             *PyMOL* object.
         """
@@ -812,7 +812,7 @@ class PyMOLObject:
 
         show_label : bool, optional
             Whether to show the distance as label.
-        width, length, gap : float optional
+        width, length, gap : float, optional
             The width and length of each dash and the gap length between
             the dashes.
         """
@@ -846,7 +846,7 @@ class PyMOLObject:
             By default, the command is applied on all atoms of this
             *PyMOL* object.
         state : int, optional
-            The state to apply the command on.
+            The state to apply the command to.
             By default, the command is applied on all states of this
             *PyMOL* object.
         """
@@ -972,7 +972,7 @@ class PyMOLObject:
             By default, the command is applied on all atoms of this
             *PyMOL* object.
         state : int, optional
-            The state to apply the command on.
+            The state to apply the command to.
             By default, the command is applied on all states of this
             *PyMOL* object.
         """
@@ -997,7 +997,7 @@ class PyMOLObject:
             By default, the command is applied on all atoms of this
             *PyMOL* object.
         state : int, optional
-            The state to apply the command on.
+            The state to apply the command to.
             By default, the command is applied on all states of this
             *PyMOL* object.
         """
@@ -1066,7 +1066,7 @@ class PyMOLObject:
             By default, the command is applied on all atoms of this
             *PyMOL* object.
         state : int, optional
-            The state to apply the command on.
+            The state to apply the command to.
             By default, the command is applied on all states of this
             *PyMOL* object.
         """
@@ -1113,7 +1113,7 @@ class PyMOLObject:
             *PyMOL* object and `selection2` applies to the same atoms as
             `selection1`.
         state : int, optional
-            The state to apply the command on.
+            The state to apply the command to.
             By default, the command is applied on all states of this
             *PyMOL* object.
         """
@@ -1286,7 +1286,7 @@ class PyMOLObject:
             By default, the command is applied on all atoms of this
             *PyMOL* object.
         state : int, optional
-            The state to apply the command on.
+            The state to apply the command to.
             By default, the command is applied on all states of this
             *PyMOL* object.
         """
@@ -1330,7 +1330,7 @@ class PyMOLObject:
             *PyMOL* object and `selection2` applies to the same atoms as
             `selection1`.
         state : int, optional
-            The state to apply the command on.
+            The state to apply the command to.
             By default, the command is applied on all states of this
             *PyMOL* object.
         """
@@ -1370,11 +1370,11 @@ class PyMOLObject:
         buffer : float, optional
             An additional distance to the calculated camera position.
         state : int, optional
-            The state to apply the command on.
+            The state to apply the command to.
             By default, the command is applied on all states of this
             *PyMOL* object.
         complete : bool, optional
-            If set to true, it is insured that no atoms centers are
+            If set to true, it is ensured that no atom centers are
             clipped.
         """
         state = 0 if state is None else state

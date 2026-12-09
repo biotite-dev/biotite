@@ -96,7 +96,7 @@ class SimpleQuery(Query):
     combination via 'AND', 'OR' or 'NOT'. A query consists of a search
     term and an optional field.
 
-    A list of available search fields with description can be found
+    A list of available search fields with descriptions can be found
     `here <https://www.ncbi.nlm.nih.gov/books/NBK49540/>`_.
 
     Parameters
@@ -213,7 +213,7 @@ def search(query: Query, db_name: str, number: int = 20) -> list[str]:
     ----------
     query : Query
         The search query.
-    db_name : str:
+    db_name : str
         E-utility or common database name.
     number : Query
         The maximum number of UIDs that are obtained.
@@ -234,7 +234,7 @@ def search(query: Query, db_name: str, number: int = 20) -> list[str]:
 
     Notes
     -----
-    A list of available search fields with description can be found
+    A list of available search fields with descriptions can be found
     `here <https://www.ncbi.nlm.nih.gov/books/NBK49540/>`_.
 
     Examples

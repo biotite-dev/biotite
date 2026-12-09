@@ -3,7 +3,7 @@ LDDT for predicted structure evaluation
 =======================================
 
 This example evaluates the quality of a predicted structure from *AlphaFold DB* compared
-to the experimental structure of a protein of interest by the means of the lDDT score.
+to the experimental structure of a protein of interest by means of the lDDT score.
 Furthermore, the measured lDDT score is compared to the pLDDT score predicted by the
 model.
 """
@@ -21,7 +21,7 @@ import biotite.sequence.align as align
 import biotite.structure as struc
 import biotite.structure.io.pdbx as pdbx
 
-# Uniprot ID of the protein of interest (in this case human beta-galactosidase)
+# UniProt ID of the protein of interest (in this case human beta-galactosidase)
 UNIPROT_ID = "P16278"
 
 
@@ -44,7 +44,7 @@ reference = reference[struc.filter_amino_acids(reference)]
 
 ## Get the predicted structure from AlphaFold DB
 pdbx_file = pdbx.BinaryCIFFile.read(afdb.fetch(UNIPROT_ID, "bcif"))
-# Use 'label_<x>' fields to make sure the residue ID is the the same as given in the
+# Use 'label_<x>' fields to make sure the residue ID is the same as given in the
 # `ma_qa_metric_local` category, where the pLDDT is obtained from
 model = pdbx.get_structure(pdbx_file, model=1)
 

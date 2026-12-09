@@ -3,9 +3,9 @@ Identification of a binding site by sequence conservation
 =========================================================
 
 In this example we identify the ribosomal binding site on mRNA, also
-called *Shine-Dalgarno* sequence, in *Escherichia coli*.
+called the *Shine-Dalgarno* sequence, in *Escherichia coli*.
 
-In the beginning of the translation the 16S rRNA of the ribosome
+At the beginning of the translation the 16S rRNA of the ribosome
 recognizes this purine-rich region on the mRNA, which typically lies a
 few bases upstream of the start codon.
 After binding the sequence, the ribosome starts scanning the mRNA in
@@ -86,7 +86,7 @@ profile = seq.SequenceProfile(
 ### Visualize the profile
 
 
-# Spend extra effort for correct sequence postion labels
+# Spend extra effort for correct sequence position labels
 def normalize_seq_pos(x):
     """
     Normalize sequence position, so that the position of the upstream bases is negative.

@@ -425,7 +425,7 @@ def _delete_charge_columns(file):
 
 def _delete_charge_property(file):
     """
-    Delete the charge properties from from a V2000 file to enforce
+    Delete the charge properties from a V2000 file to enforce
     usage of charge column in atom block.
     """
     file.seek(0)

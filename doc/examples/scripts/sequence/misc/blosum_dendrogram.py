@@ -25,7 +25,7 @@ print(matrix)
 # The original *BLOSUM62* contains symbols for ambiguous amino acids and
 # the stop signal.
 # As these are not actual amino acids, a new substitution matrix is
-# created, where these symbols are are removed.
+# created, where these symbols are removed.
 
 # Matrix should not contain ambiguous symbols or stop signal
 matrix = align.SubstitutionMatrix(
@@ -59,7 +59,7 @@ tree = phylo.upgma(distances)
 
 fig = plt.figure(figsize=(8.0, 5.0))
 ax = fig.add_subplot(111)
-# Use the 3-letter amino acid code aa label
+# Use the 3-letter amino acid code as labels
 labels = [
     seq.ProteinSequence.convert_letter_1to3(letter).capitalize()
     for letter in matrix.get_alphabet1()

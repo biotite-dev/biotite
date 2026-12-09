@@ -10,7 +10,7 @@ def array():
     Create an :class:`AtomArray` containing a lot of different
     molecules.
     The atoms that belong to a single molecule are not adjacent in the
-    :class:`AtomArray`, but a are shuffled in random positions of the
+    :class:`AtomArray`, but are shuffled in random positions of the
     :class:`AtomArray`.
     """
     MOL_NAMES = [
@@ -65,7 +65,7 @@ def test_get_molecule_indices(array, as_stack, as_bonds):
             molecule.array_length() == info.residue(molecule.res_name[0]).array_length()
         )
         seen_atoms += molecule.array_length()
-    # Assert that all molecules are fond
+    # Assert that all molecules are found
     assert seen_atoms == array.array_length()
 
 
@@ -99,7 +99,7 @@ def test_get_molecule_masks(array, as_stack, as_bonds):
 def test_molecule_iter(array, as_stack):
     """
     Test whether :func:`molecule_iter()` gives the same molecules as
-    pointed by :func:`get_molecule_indices()`.
+    pointed to by :func:`get_molecule_indices()`.
     """
     if as_stack:
         array = struc.stack([array])

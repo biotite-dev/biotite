@@ -92,7 +92,7 @@ def infer_elements(
 
     See Also
     --------
-    create_atoms_names : The opposite of this function.
+    create_atom_names : The opposite of this function.
 
     Examples
     --------

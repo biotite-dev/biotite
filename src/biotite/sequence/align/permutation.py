@@ -16,19 +16,19 @@ class Permutation(metaclass=abc.ABCMeta):
     """
     Provides an order for *k-mers*, usually used by *k-mer* subset
     selectors such as :class:`MinimizerSelector`.
-    The method how such order is computed depends on the concrete
+    The method by which such an order is computed depends on the concrete
     subclass of this abstract base class.
 
     Without a :class:`Permutation` subset selectors usually resort to
     the symbol order in the :class:`KmerAlphabet`.
     That order is often the lexicographical order, which is known to
-    yield suboptimal *k-mer* selection many cases
+    yield suboptimal *k-mer* selection in many cases
     :footcite:`Roberts2004`.
 
     Attributes
     ----------
-    min, max: int
-        The minimum and maximum value, the permutated value
+    min, max : int
+        The minimum and maximum value, the permuted value
         (i.e. the return value of :meth:`permute()`)
         can take.
         Must be overridden by subclasses.
@@ -49,12 +49,12 @@ class Permutation(metaclass=abc.ABCMeta):
         """
         permute(kmers)
 
-        Give the given *k-mers* a new order.
+        Give the *k-mers* a new order.
 
         Parameters
         ----------
         kmers : ndarray, dtype=np.int64
-            The *k-mers* to reorder given as *k-mer* code.
+            The *k-mers* to reorder, given as *k-mer* codes.
 
         Returns
         -------
@@ -75,8 +75,8 @@ class RandomPermutation(Permutation):
 
     Attributes
     ----------
-    min, max: int
-        The minimum and maximum value, the permutated value
+    min, max : int
+        The minimum and maximum value, the permuted value
         (i.e. the return value of :meth:`permute()`)
         can take.
 
@@ -173,8 +173,8 @@ class FrequencyPermutation(Permutation, Generic[S]):
 
     Attributes
     ----------
-    min, max: int
-        The minimum and maximum value, the permutated value
+    min, max : int
+        The minimum and maximum value, the permuted value
         (i.e. the return value of :meth:`permute()`)
         can take.
     kmer_alphabet : KmerAlphabet
@@ -186,7 +186,7 @@ class FrequencyPermutation(Permutation, Generic[S]):
 
     In actual sequences some sequence patterns appear in high quantity.
     When selecting a subset of *k-mers*, e.g. via
-    :class:`MinimizerSelector`, it is desireable to select the
+    :class:`MinimizerSelector`, it is desirable to select the
     low-frequency *informative* *k-mers* to avoid spurious matches.
     To achieve such selection this class can be used.
 

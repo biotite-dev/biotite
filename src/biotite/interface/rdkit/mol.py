@@ -103,12 +103,12 @@ def to_mol(
         the same name to the returned :class:`rdkit.Chem.rdchem.Mol`.
         These properties can be accessed with :meth:`rdkit.Chem.rdchem.Mol.GetProp()`.
         Note that standard annotations (e.g. ``'chain_id', 'atom_name', 'res_name'``)
-        are always included per default. These standard annotations can be accessed
+        are always included by default. These standard annotations can be accessed
         with :meth:`rdkit.Chem.rdchem.Atom.GetPDBResidueInfo()` for each atom in the
         returned :class:`rdkit.Chem.rdchem.Mol`.
     explicit_hydrogen : bool, optional
         If set to true, the conversion process expects that all hydrogen atoms are
-        explicit, i.e. each each hydrogen atom must be part of the :class:`AtomArray`.
+        explicit, i.e. each hydrogen atom must be part of the :class:`AtomArray`.
         If set to false, the conversion process treats all hydrogen atoms as implicit.
         By default, explicit hydrogen atoms are only assumed if any hydrogen atoms are
         present in `atoms`.
@@ -360,7 +360,7 @@ def from_mol(
     # rdkit stub types it as the looser `Iterable[Atom]`.
     rdkit_atoms = cast(Sequence[Chem.Atom], mol.GetAtoms())
     if rdkit_atoms is None:
-        raise BadStructureError("Could not obtains atoms from Mol")
+        raise BadStructureError("Could not obtain atoms from Mol")
 
     if conformer_id in (None, "2D", "3D"):
         conformers = [conf for conf in mol.GetConformers()]

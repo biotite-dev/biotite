@@ -1,7 +1,7 @@
 Logo
 ====
 
-The Biotite logo and icon was created by Patrick Kunzmann in 2017.
+The Biotite logo and icon were created by Patrick Kunzmann in 2017.
 
 .. image:: /static/assets/general/biotite_logo_m.png
 

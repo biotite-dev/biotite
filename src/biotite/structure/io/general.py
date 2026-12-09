@@ -25,7 +25,7 @@ def load_structure(
     **kwargs: Any,
 ) -> AtomArray[Any] | AtomArrayStack[Any, Any]:
     """
-    Load an :class:`AtomArray` or class`AtomArrayStack` from a structure
+    Load an :class:`AtomArray` or :class:`AtomArrayStack` from a structure
     file without the need to manually instantiate a :class:`File`
     object.
 
@@ -37,7 +37,7 @@ def load_structure(
     Parameters
     ----------
     file_path : str
-        The path to structure file.
+        The path to a structure file.
     template : AtomArray or AtomArrayStack or file-like object or str, optional
         Only required when reading a trajectory file.
     **kwargs
@@ -46,7 +46,7 @@ def load_structure(
         object.
         This does not affect files given via the `template` parameter.
         The only exception is the `atom_i`, which is applied to the template
-        as well if number of atoms do not match.
+        as well if the number of atoms does not match.
 
     Returns
     -------
@@ -143,7 +143,7 @@ def save_structure(
     **kwargs: Any,
 ) -> None:
     """
-    Save an :class:`AtomArray` or class`AtomArrayStack` to a structure
+    Save an :class:`AtomArray` or :class:`AtomArrayStack` to a structure
     file without the need to manually instantiate a :class:`File`
     object.
 
@@ -153,7 +153,7 @@ def save_structure(
     Parameters
     ----------
     file_path : str
-        The path to structure file.
+        The path to a structure file.
     array : AtomArray or AtomArrayStack
         The structure to be saved.
     **kwargs

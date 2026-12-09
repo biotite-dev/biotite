@@ -8,7 +8,7 @@ The purpose of this example is to demonstrate the capabilities of the
 *PubChem* interface.
 As a toy application, the following code should find and visualize
 the isomers of alkanes up to a certain carbon atom number.
-Although there are more sophisticated methods to obtain an exhausting
+Although there are more sophisticated methods to obtain an exhaustive
 isomer enumeration for an arbitrary number of carbon atoms, this script
 achieves the aim merely using *PubChem*:
 Isomers are found by searching for compounds with a given molecular
@@ -47,13 +47,13 @@ alkane_cids = np.array(alkane_cids)
 
 ########################################################################
 # Although all compounds with the same formula are technically isomers,
-# some extra filtering needs to performed to remove unexpected results:
+# some extra filtering needs to be performed to remove unexpected results:
 # Specifically a lot of isomers from *PubChem* refer to the same
 # molecule with different isotopes or (de)protonated versions.
 # To find quickly which CIDs match the requirements, the properties
 # referring to the presence of isotopes and charges are downloaded
 # using :func:`fetch_property()`.
-# The obtained property lists are put into an *NumPy* array with
+# The obtained property lists are put into a *NumPy* array with
 # appropriate data type and used for filtering.
 # Finally, also the IUPAC name for each remaining compound is retrieved
 # to review the results.

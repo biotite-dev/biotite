@@ -35,7 +35,7 @@ class SubstitutionMatrix(Generic[S1, S2]):
     by the symbol codes of the respective symbols in an *m*-length
     alphabet 1 and an *n*-length alphabet 2.
 
-    There are 3 ways to creates instances:
+    There are 3 ways to create instances:
 
     At first a 2-D :class:`ndarray` containing the scores can be
     directly provided.
@@ -43,7 +43,7 @@ class SubstitutionMatrix(Generic[S1, S2]):
     Secondly a dictionary can be provided, where the keys are pairing
     tuples and values are the corresponding scores.
     The pairing tuples consist of a symbol of alphabet 1 as first
-    element and a symbol of alphabet 2 as second element. Parings have
+    element and a symbol of alphabet 2 as second element. Pairings have
     to be provided for each possible combination.
 
     At last a valid matrix name can be given, which is loaded from the
@@ -217,7 +217,7 @@ class SubstitutionMatrix(Generic[S1, S2]):
             if not np.issubdtype(score_matrix.dtype, np.integer):
                 raise TypeError("Score matrix must be an integer ndarray")
             self._matrix = score_matrix.astype(np.int32)
-            # If the score matrix was converted from a a float matrix,
+            # If the score matrix was converted from a float matrix,
             # inf values would be converted to 2**31,
             # which is probably undesired and gives overflow issues in the alignment
             # functions
@@ -234,7 +234,7 @@ class SubstitutionMatrix(Generic[S1, S2]):
             self._fill_with_matrix_dict(matrix_dict)
         else:
             raise TypeError(
-                "Matrix must be either a dictionary, an 2-D ndarray or a string"
+                "Matrix must be either a dictionary, a 2-D ndarray or a string"
             )
         # This class is immutable and has a getter function for the
         # score matrix -> make the score matrix read-only

@@ -43,7 +43,7 @@ def test_loading_template_with_trj():
 
 def test_loading_with_extra_args():
     """
-    Check if :func:`load_structure()` witt optional arguments does not
+    Check if :func:`load_structure()` with optional arguments does not
     raise an exception and returns an object of appropriate type.
     """
     template = str(data_dir("structure") / "pdb" / "1l2y.pdb")

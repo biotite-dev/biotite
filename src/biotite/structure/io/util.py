@@ -58,7 +58,7 @@ def convert_unicode_to_uint32(
     -------
     array : ndarray, dtype=uint32
         The converted unicode string array.
-        Each element along the second dimension corresponds to an UTF-32 symbol.
+        Each element along the second dimension corresponds to a UTF-32 symbol.
     """
     dtype = array.dtype
     if not np.issubdtype(dtype, np.str_):
@@ -80,7 +80,7 @@ def convert_uint32_to_unicode(
     ----------
     array : ndarray, dtype=uint32, shape=(n, m)
         The uint32 array to be converted.
-        Each element along the second dimension corresponds to an UTF-32 symbol.
+        Each element along the second dimension corresponds to a UTF-32 symbol.
 
     Returns
     -------

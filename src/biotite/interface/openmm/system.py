@@ -47,7 +47,7 @@ def to_system(
     atoms : AtomArray or AtomArrayStack
         The structure to be converted.
         The box vectors are set from the ``box`` attribute.
-        If multiple models are given the box of the first model is selected.
+        If multiple models are given, the box of the first model is selected.
 
     Returns
     -------
@@ -252,7 +252,7 @@ def _generate_idx(
 def _check_box_requirements(box: NDArray2[XYZ, XYZ, np.floating]) -> bool:
     """
     Return True, if the given box fulfills *OpenMM*'s requirements for
-    boxes, else otherwise.
+    boxes, and False otherwise.
 
     The first vector must be on the x-axis
     and the second vector must be on the xy-plane.

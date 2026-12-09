@@ -56,7 +56,7 @@ plt.box(False)
 for residue_name, residue_id in zip(residue_names, residue_ids):
     ax.text(residue_id, 0, residue_name, ha="center", fontsize=8)
 
-# Compute the basepairs and pseudknot order (first result)
+# Compute the basepairs and pseudoknot order (first result)
 base_pairs = struc.base_pairs(nucleotides)
 pseudoknot_order = struc.pseudoknots(base_pairs)[0]
 

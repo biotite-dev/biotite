@@ -39,7 +39,7 @@ def get_structure(
         :class:`AtomArray` from the atoms corresponding to the given
         model number (starting at 1).
         Negative values are used to index models starting from the
-        last model insted of the first model.
+        last model instead of the first model.
         If this parameter is omitted, an :class:`AtomArrayStack`
         containing all models will be returned, even if the
         structure contains only one model.
@@ -80,7 +80,7 @@ def set_structure(
     atom_types : ndarray, shape=(n,), dtype="U1", optional
         Custom *AutoDock* atom types for each atom in `atoms`.
     rotatable_bonds : None or 'rigid' or 'all' or BondList, optional
-        This parameter describes, how rotatable bonds are handled,
+        This parameter describes how rotatable bonds are handled
         with respect to ``ROOT``, ``BRANCH`` and ``ENDBRANCH``
         lines.
 
@@ -115,8 +115,8 @@ def set_structure(
     Returns
     -------
     mask : ndarray, shape=(n,), dtype=bool
-        A boolean mask, that is ``False`` for each atom of the input
-        ``atoms``, that was removed due to being a nonpolar
+        A boolean mask that is ``False`` for each atom of the input
+        ``atoms`` that was removed due to being a nonpolar
         hydrogen.
     """
     return pdbqt_file.set_structure(

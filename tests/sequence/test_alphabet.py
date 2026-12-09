@@ -200,7 +200,7 @@ def test_alphabet_mapper(source_alph_symbols, target_alph_symbols):
 def test_common_alphabet(alphabets, common_alph):
     """
     Check if :func:`common_alphabet()` correctly identifies the common
-    alphabet in a simple known test cases
+    alphabet in a simple known test case
     """
     assert seq.common_alphabet(alphabets) == common_alph
 

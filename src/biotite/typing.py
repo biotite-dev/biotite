@@ -73,7 +73,7 @@ _C = TypeVar("_C", bound=int)
 _D = TypeVar("_D", bound=int)
 _ScalarT = TypeVar("_ScalarT", bound=np.generic)
 
-#: NumPy array type annotations for different number of dimensions
+#: NumPy array type annotations for arrays with different numbers of dimensions
 NDArray1: TypeAlias = np.ndarray[tuple[_A], np.dtype[_ScalarT]]
 NDArray2: TypeAlias = np.ndarray[tuple[_A, _B], np.dtype[_ScalarT]]
 NDArray3: TypeAlias = np.ndarray[tuple[_A, _B, _C], np.dtype[_ScalarT]]

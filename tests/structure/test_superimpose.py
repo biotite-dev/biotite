@@ -69,7 +69,7 @@ def test_superimposition_array(path, coord_only):
     """
     Take a structure and rotate and translate a copy of it, so that they
     are not superimposed anymore.
-    Then superimpose these structure onto each other and expect an
+    Then superimpose these structures onto each other and expect an
     almost perfect match.
     """
     fixed = pdbx.get_structure(pdbx.BinaryCIFFile.read(path), model=1)

@@ -8,7 +8,7 @@ Test structures
 - 4ZXB: Multiple entries in _pdbx_struct_assembly_gen for the same assembly_id
 - 1NCB: Multiple entries in _pdbx_struct_assembly_gen for the same assembly_id and chains
 - 1GYA: Large multi-model structure
-- 2AXD: Multi-model structure with different number of atoms per model
+- 2AXD: Multi-model structure with different numbers of atoms per model
 - 1IGY: Multi-chain structure
 - 1L2Y: Very small and very simple multi-model structure
 - 1O1Z: Structure contains negative residue IDs

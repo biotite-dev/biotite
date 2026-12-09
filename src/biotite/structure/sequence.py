@@ -34,7 +34,7 @@ def to_sequence(
         May contain multiple chains.
         Each chain must be either a peptide or a nucleic acid.
     allow_hetero : bool, optional
-        If true, residues inside a amino acid or nucleotide chain,
+        If true, residues inside an amino acid or nucleotide chain,
         that have no one-letter code, are replaced by the respective
         '*any*' symbol (`"X"` or `"N"`, respectively).
         The same is true for amino acids in nucleotide chains and vice

@@ -83,7 +83,7 @@ def align_local_gapped(
         By default a match scores ``1`` and a mismatch scores ``-1``.
     gap_penalty : int or tuple(int, int), optional
         If an integer is provided, the value will be interpreted as
-        linear gap penalty.
+        a linear gap penalty.
         If a tuple is provided, an affine gap penalty is used
         :footcite:`Gotoh1982`.
         The first integer in the tuple is the gap opening penalty,
@@ -187,7 +187,7 @@ def align_local_gapped(
     if max_table_size is None:
         max_table_size = np.iinfo(np.int64).max
     elif max_table_size <= 0:
-        raise ValueError("Maximum table size must be a positve value")
+        raise ValueError("Maximum table size must be a positive value")
 
     seq1_start, seq2_start = seed
     if seq1_start < 0 or seq2_start < 0:

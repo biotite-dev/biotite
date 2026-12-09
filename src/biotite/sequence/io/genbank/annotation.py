@@ -31,7 +31,7 @@ def get_annotation(
     gb_file : GenBankFile
         The GenBank file to read the *FEATURES* field from.
     include_only : iterable object of str, optional
-        List of names of feature keys, which should included
+        List of names of feature keys, which should be included
         in the annotation. By default all features are included.
 
     Returns
@@ -256,7 +256,7 @@ def set_annotation(gb_file: GenBankFile, annotation: Annotation) -> None:
 
 def _convert_to_loc_string(locs: Iterable[Location]) -> str:
     """
-    Create GenBank comptabile location strings from a list of :class:`Location`
+    Create GenBank-compatible location strings from a list of :class:`Location`
     objects.
     """
     locs = list(locs)

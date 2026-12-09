@@ -109,6 +109,7 @@ def get_structure(
         contains only one model.
     altloc : {'first', 'occupancy', 'all'}
         This parameter defines how *altloc* IDs are handled:
+
             - ``'first'`` - Use atoms that have the first *altloc* ID
               appearing in a residue.
             - ``'occupancy'`` - Use atoms that have the *altloc* ID
@@ -259,6 +260,7 @@ def get_assembly(
         structure contains only one model.
     altloc : {'first', 'occupancy', 'all'}
         This parameter defines how *altloc* IDs are handled:
+
             - ``'first'`` - Use atoms that have the first
                 *altloc* ID appearing in a residue.
             - ``'occupancy'`` - Use atoms that have the *altloc* ID
@@ -360,6 +362,7 @@ def get_unit_cell(
         structure contains only one model.
     altloc : {'first', 'occupancy', 'all'}
         This parameter defines how *altloc* IDs are handled:
+
             - ``'first'`` - Use atoms that have the first
                 *altloc* ID appearing in a residue.
             - ``'occupancy'`` - Use atoms that have the *altloc* ID

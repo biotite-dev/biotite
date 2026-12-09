@@ -389,7 +389,7 @@ plt.show()
 ########################################################################
 # With a correlation of :math:`R^2 = 0.998` we can assume that we can
 # use the linear relation :math:`u = (\ln Kmn) / \lambda`.
-# This allows use to sample :math:`K` and :math:`\lambda` at a single
+# This allows us to sample :math:`K` and :math:`\lambda` at a single
 # sequence length and use these parameters for all other local
 # alignments with the same gap penalty, substitution matrix and
 # background frequencies.

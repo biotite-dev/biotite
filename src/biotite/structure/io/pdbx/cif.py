@@ -331,7 +331,7 @@ class CIFCategory(_Component, MutableMapping[str, CIFColumn]):
 
     Notes
     -----
-    When a column containing strings with line breaks are added, these
+    When a column containing strings with line breaks is added, these
     strings are written as multiline strings to the CIF file.
 
     Examples
@@ -604,7 +604,7 @@ class CIFBlock(_Component, MutableMapping[str, CIFCategory]):
     def serialize(self) -> str:
         if self._name is None:
             raise SerializationError("Block name is required")
-        # The block starts with the black name line followed by a comment line
+        # The block starts with the block name line followed by a comment line
         text_blocks = ["data_" + self._name + "\n#\n"]
         for category_name, category in self._categories.items():
             if isinstance(category, str):
@@ -693,7 +693,7 @@ class CIFFile(_Component, File, MutableMapping[str, CIFBlock]):
 
     Notes
     -----
-    The content of CIF files are lazily deserialized:
+    The contents of CIF files are lazily deserialized:
     When reading the file only the line positions of all blocks are
     indexed.
     The time consuming deserialization of a block/category is only

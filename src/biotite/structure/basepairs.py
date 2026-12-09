@@ -83,18 +83,18 @@ def _get_std_adenine() -> tuple[
 
 def _get_std_cytosine() -> tuple[AtomArray[Any], tuple[np.ndarray, np.ndarray]]:
     """
-     Get standard base variables for cytosine.
+    Get standard base variables for cytosine.
 
-     Returns
-     -------
+    Returns
+    -------
     standard_base : AtomArray
-         Standard coordinates nomenclature of the cytosine base as
-         :class:`AtomArray` with nomenclature of PDB File Format V3
-     coordinates : tuple (ndarray, ndarray, dtype=float)
-         :class:`ndarray` containing the center according to the SCHNaP-
-         paper referenced in the function ``base_pairs``,
-         :class:`ndarray` containing the coordinates of the pyrimidine
-         ring center
+        Standard coordinates nomenclature of the cytosine base as
+        :class:`AtomArray` with nomenclature of PDB File Format V3
+    coordinates : tuple (ndarray, ndarray, dtype=float)
+        :class:`ndarray` containing the center according to the SCHNaP-
+        paper referenced in the function ``base_pairs``,
+        :class:`ndarray` containing the coordinates of the pyrimidine
+        ring center
     """
     atom1 = Atom([-1.285, 4.542, 0.000], atom_name="N1", res_name="C")
     atom2 = Atom([-1.472, 3.158, 0.000], atom_name="C2", res_name="C")
@@ -130,7 +130,7 @@ def _get_std_guanine() -> tuple[
         :class:`AtomArray` with nomenclature of PDB File Format V3
     coordinates : tuple (ndarray, ndarray, ndarray, dtype=float)
         :class:`ndarray` containing the center according to the SCHNaP-
-        paper referenced in the function ''base_pairs'',
+        paper referenced in the function ``base_pairs``,
         :class:`ndarray` containing the coordinates of the pyrimidine
         ring center, :class:`ndarray` containing the coordinates of the
         imidazole ring center
@@ -339,7 +339,7 @@ def base_pairs_edge(
         The ``ndarray`` has the same dimensions as ``base_pairs``. Each
         cell corresponds to the interacting edge of the referenced base
         in ``base_pairs``. The edge type is stored as integer that is
-        interpreted as member of the the :class:`Edge` enum.
+        interpreted as member of the :class:`Edge` enum.
 
     See Also
     --------
@@ -363,7 +363,7 @@ def base_pairs_edge(
 
     Examples
     --------
-    Compute the interacting base edges for the dna helix with the PDB
+    Compute the interacting base edges for the DNA helix with the PDB
     id 1QXB:
 
     >>> from os.path import join
@@ -521,7 +521,7 @@ def base_pairs_glycosidic_bond(
         in ``base_pairs``.
         Each row is equivalent to the respective base pair. The
         glycosidic bond orientation is stored as integer that is
-        interpreted as member of the the :class:`GlycosidicBond` class.
+        interpreted as member of the :class:`GlycosidicBond` class.
 
     See Also
     --------
@@ -541,7 +541,7 @@ def base_pairs_glycosidic_bond(
 
     Examples
     --------
-    Compute the glycosidic bond orientations for the dna helix with the
+    Compute the glycosidic bond orientations for the DNA helix with the
     PDB ID 1QXB:
 
     >>> from os.path import join
@@ -662,7 +662,7 @@ def base_stacking(
     atom_array : AtomArray
         The :class:`AtomArray` to find stacked bases in.
     min_atoms_per_base : integer, optional
-        The number of atoms a nucleotides' base must have to be
+        The number of atoms a nucleotide's base must have to be
         considered a candidate for a stacking interaction.
 
     Returns
@@ -776,7 +776,7 @@ def base_stacking(
         stacked = _check_base_stacking(aromatic_ring_centers, normal_vectors)
 
         # If a stacking interaction is found, append the first indices
-        # of the bases´'residues to the output.
+        # of the base residues to the output.
         if stacked:
             stacked_bases.append((base1_index, base2_index))
 
@@ -792,9 +792,9 @@ def base_pairs(
     Use DSSR criteria to find the base pairs in an :class:`AtomArray`.
 
     The algorithm is able to identify canonical and non-canonical
-    base pairs. between the 5 common bases Adenine, Guanine, Thymine,
+    base pairs between the 5 common bases Adenine, Guanine, Thymine,
     Cytosine, and Uracil bound to Deoxyribose and Ribose.
-    Each Base is mapped to the 5 common bases Adenine, Guanine, Thymine,
+    Each base is mapped to the 5 common bases Adenine, Guanine, Thymine,
     Cytosine, and Uracil in a standard reference frame described in
     :footcite:`Olson2001` using :func:`map_nucleotide()`.
 
@@ -815,7 +815,7 @@ def base_pairs(
     atom_array : AtomArray
         The :class:`AtomArray` to find base pairs in.
     min_atoms_per_base : integer, optional
-        The number of atoms a nucleotides' base must have to be
+        The number of atoms a nucleotide's base must have to be
         considered a candidate for a base pair.
     unique : bool, optional
         If ``True``, each base is assumed to be only paired with one
@@ -834,7 +834,7 @@ def base_pairs(
     :footcite:`Olson2001` were modified such that only the base atoms
     are implemented.
     Sugar atoms (specifically C1') were disregarded, as nucleosides such
-    as PSU do not posess the usual N-glycosidic linkage, thus leading to
+    as PSU do not possess the usual N-glycosidic linkage, thus leading to
     inaccurate results.
 
     The vertical separation is implemented as the scalar
@@ -856,7 +856,7 @@ def base_pairs(
     base normal vectors.
 
     For structures without hydrogens the accuracy of the algorithm is
-    limited as the hydrogen bonds can be only checked be checked for
+    limited as the hydrogen bonds can only be checked for
     plausibility.
     A hydrogen bond is considered as plausible if a cutoff of 3.6 Å
     between N/O atom pairs, where at least one atom is a base atom, is
@@ -998,7 +998,7 @@ def _check_dssr_criteria(
     basepair : tuple (AtomArray, AtomArray)
         The two bases to check the criteria for as :class:`AtomArray`.
     min_atoms_per_base : int
-        The number of atoms a nucleotides' base must have to be
+        The number of atoms a nucleotide's base must have to be
         considered a candidate for a base pair.
     unique : bool
         If ``True``, the shortest hydrogen bond length between the bases
@@ -1042,7 +1042,7 @@ def _check_dssr_criteria(
         transformed_std_vectors[1][3:],  # pyright: ignore[reportOptionalSubscript]
     ]
 
-    # Criterion 1: Distance between orgins <=15 Å
+    # Criterion 1: Distance between origins <=15 Å
     if not (distance(origins[0], origins[1]) <= 15):
         return -1
 
@@ -1060,7 +1060,7 @@ def _check_dssr_criteria(
 
     # The scalar projection of the distance vector between the two
     # origins onto the averaged normal vectors is the vertical
-    # seperation
+    # separation
     if not abs(np.dot(origin_distance_vector, mean_normal_vector)) <= 2.5:
         return -1
 
@@ -1281,7 +1281,7 @@ def map_nucleotide(
         The number of atoms the residue must have in common with the
         reference.
     rmsd_cutoff : float, optional
-        The maximum RSMD that is allowed for a mapping to occur.
+        The maximum RMSD that is allowed for a mapping to occur.
 
     Returns
     -------
@@ -1417,7 +1417,7 @@ def _get_proximate_residues(
     Parameters
     ----------
     atom_array : AtomArray, shape=(n,)
-        The :class:`AtomArray`` to find basepair candidates in.
+        The :class:`AtomArray` to find basepair candidates in.
     boolean_mask : ndarray, dtype=bool, shape=(n,)
         The selection of atoms.
     cutoff : integer
@@ -1430,7 +1430,7 @@ def _get_proximate_residues(
     -------
     pairs : ndarray, dtype=int, shape=(n,2)
         Contains the basepair candidates. Each row is equivalent to one
-        potential basepair. bases are represented as the first indices
+        potential basepair. Bases are represented as the first indices
         of their corresponding residues.
     count : ndarray, dtype=int, shape=(n,)
         The number of atom pairs between the residues within the

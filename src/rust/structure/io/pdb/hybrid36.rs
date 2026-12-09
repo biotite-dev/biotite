@@ -74,7 +74,7 @@ pub fn encode_hybrid36(mut number: i64, length: u32) -> PyResult<String> {
     )))
 }
 
-/// Convert a hybrid-36 string into a integer value.
+/// Convert a hybrid-36 string into an integer value.
 ///
 /// Parameters
 /// ----------
@@ -123,8 +123,6 @@ pub fn decode_hybrid36(hybrid36: &str) -> PyResult<i64> {
     }
 }
 
-/// --
-///
 /// Give the maximum integer value that can be represented by a
 /// hybrid-36 string of the given length.
 ///
@@ -183,7 +181,7 @@ fn encode_base36(mut number: i64, length: u32, ascii_letter_offset: u8) -> Strin
     String::from_utf8(ascii_array).expect("Invalid UTF-8 sequence")
 }
 
-/// Convert a base-36 string into a integer value.
+/// Convert a base-36 string into an integer value.
 ///
 /// Parameters
 /// ----------

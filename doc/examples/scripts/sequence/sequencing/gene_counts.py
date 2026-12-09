@@ -72,8 +72,8 @@ fastq_path = reads_result.file_paths[0]
 
 ########################################################################
 # To quantify the expression from the RNA-seq data, we need a reference,
-# to which the reads can be aligned to.
-# Since RNA-seq reads are at hand a fitting reference are the transcript
+# to which the reads can be aligned.
+# Since RNA-seq reads are at hand a fitting reference is the set of transcript
 # sequences (cDNA) of the genome from the species, the RNA-seq data was
 # recorded from.
 #
@@ -119,7 +119,7 @@ for header, seq_string in fasta.FastaFile.read_iter(StringIO(fasta_content)):
         try:
             # Use the unambiguous alphabet (ACGT) to increase the length
             # of k-mers later on:
-            # The k-mer code in restricted to int64, so a larger number
+            # The k-mer code is restricted to int64, so a larger number
             # of base alphabet codes decreases the *k* that fits into
             # the integer type
             sequences.append(seq.NucleotideSequence(seq_string, ambiguous=False))
@@ -162,8 +162,8 @@ for symbol in gene_symbols[:20]:
 # For fast matching the minimizers of all cDNA sequences are indexed
 # into a :class:`BucketKmerTable`, the memory-efficient twin of the
 # :class:`KmerTable`:
-# While a `:class:`KmerTable` would require $4^k \approx$ 1 billion
-# buckets (one for each k-mer), the class:`BucketKmerTable` limits the
+# While a :class:`KmerTable` would require $4^k \approx$ 1 billion
+# buckets (one for each k-mer), the :class:`BucketKmerTable` limits the
 # number of buckets, but requires a bit more computation time for its
 # construction and matching.
 
@@ -201,7 +201,7 @@ def map_read(read_string, kmer_table, gene_sequences, substitution_matrix):
     try:
         read = seq.NucleotideSequence(read_string, ambiguous=False)
     except seq.AlphabetError:
-        # There are a few reads that may contain unambiguous symbols
+        # There are a few reads that may contain ambiguous symbols
         # For the same reason as explained above, these are ignored
         return
 
@@ -269,7 +269,7 @@ def read_iter(fastq_path):
     for i, (_, (read_string, quality)) in enumerate(
         fastq.FastqFile.read_iter(fastq_path, offset=fastq.FastqFile.Offset.SANGER)
     ):
-        # For the purpose of this example only a faction of the reads
+        # For the purpose of this example only a fraction of the reads
         # are processed to save computation time
         if i >= EXCERPT:
             break
@@ -303,7 +303,7 @@ with multiprocessing.get_context("fork").Pool(processes=N_PROCESS) as p:
 # Now the genes are counted:
 # For each read, the count of the gene corresponding to the aligned cDNA
 # is incremented.
-# These counts can be used as input for further analysis transcriptomics
+# These counts can be used as input for further transcriptomics analysis
 # pipelines.
 # For the scope of this example simply the most abundant genes are
 # displayed.

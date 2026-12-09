@@ -5,7 +5,7 @@ Docking a ligand to a receptor
 This example shows how to use *AutoDock Vina* :footcite:`Trott2010`
 from within *Biotite* for docking a ligand molecule to a known receptor
 structure.
-As example, we examine the famous streptavidin-biotin interaction.
+As an example, we examine the famous streptavidin-biotin interaction.
 
 At first we download a high resolution structure of the complex.
 The resolution is important here:
@@ -97,7 +97,7 @@ docked_ligand = docked_ligand[..., ~np.isnan(docked_ligand.coord[0]).any(axis=-1
 # For comparison of the docked pose with the experimentally determined
 # reference conformation, the atom order of both must be exactly the
 # same
-# Therefore, all atoms, that are additional in one of both models,
+# Therefore, all atoms that are present in only one of the models,
 # e.g. carboxy or nonpolar hydrogen atoms, are removed...
 docked_ligand = docked_ligand[
     ..., np.isin(docked_ligand.atom_name, ref_ligand.atom_name)
@@ -140,13 +140,13 @@ plt.show()
 # determined conformation of biotin in the binding pocket with the
 # minimum-energy docked conformation, which is also the conformation
 # with the lowest RMSD in this case.
-# The docked conformation is shown as ball-and-stick model, the original
+# The docked conformation is shown as a ball-and-stick model, the original
 # experimentally determined biotin conformation is shown in transparent
 # blue.
 
 
 # Get the best fitting model,
-# i.e the model with the lowest RMSD to the reference conformation
+# i.e. the model with the lowest RMSD to the reference conformation
 docked_ligand = docked_ligand[np.argmin(rmsd)]
 
 # Vina only keeps polar hydrogens in the modeled structure

@@ -73,8 +73,8 @@ def plot_nucleotide_secondary_structure(
         each individual bond.
     bond_linestyle : str or iterable, optional
         The *Matplotlib* compatible linestyle of each bond. Provide a
-        single value to set the linewidth for all bonds or an iterable
-        to set the linewidth for each individual bond. By default, solid
+        single value to set the linestyle for all bonds or an iterable
+        to set the linestyle for each individual bond. By default, solid
         lines are used for non-pseudoknotted bonds and dashed lines are
         used for pseudoknotted bonds.
     bond_color : str or ndarray, shape(n,) or shape(n,3) or shape(n,4), optional
@@ -93,12 +93,12 @@ def plot_nucleotide_secondary_structure(
         the parameters for all labels or an iterable to set the
         parameters for each individual label.
         The default is ``{'size': 'small'}``.
-    base_box : dict or iterable, optional)
+    base_box : dict or iterable, optional
         The *Matplotlib* compatible properties of the ``FancyBboxPatch``
         surrounding the base labels. Provide a single dictionary to
-        set the properties of all base lables or an iterable to set the
+        set the properties of all base labels or an iterable to set the
         properties for each individual label.
-        The default is ``{'pad'=0, 'color'='white'}``.
+        The default is ``{'pad': 0, 'color': 'white'}``.
     annotation_positions : iterable, optional
         The positions of the bases to be numbered. By default every
         second base is annotated. Please note that while the positions

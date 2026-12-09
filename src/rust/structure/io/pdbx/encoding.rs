@@ -5,7 +5,7 @@ use pyo3::exceptions;
 use pyo3::prelude::*;
 use std::convert::{TryFrom, TryInto};
 
-/// Convenience wrapper around ``dispatch_dtype!``` for the six BinaryCIF integer types.
+/// Convenience wrapper around ``dispatch_dtype!`` for the six BinaryCIF integer types.
 macro_rules! dispatch_integer_dtype {
     ($py:expr, $dtype:expr, $func:ident $args:tt) => {
         dispatch_dtype!($py, $dtype, [i8, i16, i32, u8, u16, u32], $func $args)

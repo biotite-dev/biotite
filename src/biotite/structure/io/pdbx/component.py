@@ -63,7 +63,7 @@ class _Component(metaclass=ABCMeta):
         -------
         supercomponent_class : type
             The class of the supercomponent.
-            If this component present already the highest level, i.e.
+            If this component already represents the highest level, i.e.
             it is not contained in another component, ``None`` is
             returned.
         """
@@ -184,7 +184,7 @@ class _HierarchicalContainer(
 
         Parameters
         ----------
-        store_key_in: str, optional
+        store_key_in : str, optional
             If given, the key of each element is stored as value in the
             serialized element.
             This is basically the reverse operation of `take_key_from` in

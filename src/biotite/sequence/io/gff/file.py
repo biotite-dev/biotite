@@ -342,7 +342,7 @@ class GFFFile(TextFile):
                         # data
                         warnings.warn(
                             "Biotite does not support FASTA data mixed into "
-                            "GFF files, the FASTA data will be ignored"
+                            "GFF files; the FASTA data will be ignored"
                         )
                         # To ignore the following FASTA data, stop
                         # parsing at this point

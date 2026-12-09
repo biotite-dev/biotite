@@ -93,7 +93,7 @@ def test_conversion_lowlevel(path):
 def test_conversion_highlevel(path):
     """
     Test whether the high-level GenBank interface can properly read
-    the locus, annotation and sequence from GenBank file and write
+    the locus, annotation and sequence from a GenBank file and write
     these properties to a file, without data changing.
     """
     suffix = path.suffix[1:]

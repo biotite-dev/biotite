@@ -20,7 +20,7 @@ To accelerate the computation of pairwise sequence alignments we have seen
 :doc:`heuristic methods <align_heuristic>`, that increase the computation speed
 drastically, but may not always find the optimal solution (but often still do).
 For *multiple sequence alignments* (MSAs) we can also resort to heuristics to
-find good solutions in reasonable time, the so called *progressive alignment*:
+find good solutions in reasonable time, the so-called *progressive alignment*:
 Instead of finding the optimal alignment of all sequences at once, we compute
 a number of pairwise alignments and combine these alignments to eventually
 get an alignment that contains all sequences: the MSA.
@@ -40,7 +40,7 @@ guide multiple sequence alignments or to create phylogenies.
 
 In *Biotite* such a tree is represented by a :class:`networkx.DiGraph`
 (see the :mod:`biotite.sequence.phylo` package).
-Each node in a tree has a number of child nodes (none in case of leaf nodes)
+Each node in a tree has a number of child nodes (none in the case of leaf nodes)
 but only one parent node.
 The exception is the *root node*, which has no parent.
 Accordingly, the edges of the graph point from a parent node to its child node
@@ -83,7 +83,7 @@ are the integers continuing after the leaf nodes.
     )
     print("Distance Apple-Banana:", distance)
 
-You can plot a tree as dendrogram.
+You can plot a tree as a dendrogram.
 
 .. jupyter-execute::
 
@@ -122,7 +122,7 @@ Multiple sequence alignments
 .. currentmodule:: biotite.sequence.align
 
 Now that we know how guide trees work, we proceed to MSAs.
-:mod:`biotite.sequence.align` implements an progressive alignment method in
+:mod:`biotite.sequence.align` implements a progressive alignment method in
 :func:`align_multiple()`.
 First we will fetch some homologous sequences from the NCBI database.
 

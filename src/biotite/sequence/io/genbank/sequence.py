@@ -99,7 +99,7 @@ def get_annotated_sequence(
     format : {'gb', 'gp'}
         Whether the file is a *GenBank* or *GenPept* file.
     include_only : iterable object of str, optional
-        List of names of feature keys, which should included
+        List of names of feature keys, which should be included
         in the annotation. By default all features are included.
 
     Returns
@@ -120,7 +120,7 @@ def get_annotated_sequence(
 
 
 def _field_to_seq_string(origin_content: list[str]) -> str:
-    # Remove numbers and emtpy spaces
+    # Remove numbers and empty spaces
     return "".join(origin_content).translate(_NUMBERS_AND_SPACES)
 
 

@@ -2,7 +2,7 @@
 A subpackage for converting structures to structural alphabet sequences.
 
 Structural alphabets represent the local geometry of each residue in a structure as
-symbol in a sequence.
+a symbol in a sequence.
 This allows using sequence-based functionality from :mod:`biotite.sequence` on
 structural data.
 

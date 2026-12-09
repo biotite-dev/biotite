@@ -521,7 +521,7 @@ def rotate_centered(atoms: _AtomsLikeT, angles: Any) -> _AtomsLikeT:
 
     # Rotation around centroid requires moving centroid to origin
     center = coord(centroid(atoms))  # pyright: ignore[reportCallIssue, reportArgumentType]
-    # 'centroid()' removes the second last dimesion
+    # 'centroid()' removes the second last dimension
     # -> add dimension again to ensure correct translation
     center = center[..., np.newaxis, :]
     translated = translate(atoms, -center)
@@ -717,7 +717,7 @@ def orient_principal_components(
         # The (n,n) left singular vectors are not needed
         _, sigma, components = np.linalg.svd(centered, full_matrices=False)
 
-        # sort 1st, 2nd, 3rd pca compontents along x, y, z
+        # sort 1st, 2nd, 3rd pca components along x, y, z
         idx = sigma.argsort()[::-1][order]
         ident = np.eye(3)[:, idx]
 

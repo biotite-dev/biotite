@@ -6,7 +6,7 @@ This example creates a simple dendrogram for HCN channels and
 other proteins of the *cyclic nucleotide–gated* (NCG) ion channel
 superfamily.
 
-As distance measure the deviation from sequence identity is used:
+As a distance measure the deviation from sequence identity is used:
 For identical sequences the deviation is 0 and for sequences with no
 similarity the deviation is 1.
 The tree is created using the UPGMA algorithm.

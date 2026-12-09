@@ -36,7 +36,7 @@ class SimilarityRule(metaclass=abc.ABCMeta):
         kmer_alphabet : KmerAlphabet
             The reference *k-mer* alphabet to select the *k-mers* from.
         kmer : int
-            The symbol code for the *k-mer* to find similars for.
+            The symbol code for the *k-mer* to find similar *k-mers* for.
 
         Returns
         -------
@@ -85,7 +85,7 @@ class ScoreThresholdRule(SimilarityRule, Generic[S]):
         The threshold score.
         A *k-mer* :math:`b` is regarded as similar to a *k-mer*
         :math:`a`, if the similarity score between :math:`a` and
-        :math:`b` is equal or greater than the threshold.
+        :math:`b` is greater than or equal to the threshold.
 
     Notes
     -----
@@ -132,7 +132,7 @@ class ScoreThresholdRule(SimilarityRule, Generic[S]):
         kmer_alphabet : KmerAlphabet
             The reference *k-mer* alphabet to select the *k-mers* from.
         kmer : int
-            The symbol code for the *k-mer* to find similars for.
+            The symbol code for the *k-mer* to find similar *k-mers* for.
 
         Returns
         -------

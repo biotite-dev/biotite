@@ -45,7 +45,7 @@ file = entrez.fetch_single_file(uids, None, "protein", ret_type="gb")
 
 # Array that will hold for each of the genes and each of the 4 domains
 # the first and last position
-# The array is initally filled with -1, as the value -1 will indicate
+# The array is initially filled with -1, as the value -1 will indicate
 # that the domain does not exist in the sigma factor
 domain_pos = np.full((len(genes), 4, 2), -1, dtype=int)
 # Array that will hold the total sequence length of each sigma factor

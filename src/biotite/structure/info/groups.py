@@ -144,7 +144,7 @@ def ion_names() -> list[str]:
 
 def _get_group_members(match_types: list[str]) -> list[str]:
     """
-    Identify component IDs that matches a given component *type* from the CCD.
+    Identify component IDs that match a given component *type* from the CCD.
 
     Parameters
     ----------

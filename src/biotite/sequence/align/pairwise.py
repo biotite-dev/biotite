@@ -140,7 +140,7 @@ def align_optimal(
         By default a match scores ``1`` and a mismatch scores ``-1``.
     gap_penalty : int or tuple(int, int), optional
         If an integer is provided, the value will be interpreted as
-        linear gap penalty.
+        a linear gap penalty.
         If a tuple is provided, an affine gap penalty is used.
         The first integer in the tuple is the gap opening penalty,
         the second integer is the gap extension penalty.

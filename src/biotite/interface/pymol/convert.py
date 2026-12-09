@@ -15,7 +15,7 @@ from biotite.structure.atoms import AtomArray
 from biotite.structure.bonds import BondList, BondType
 
 # Bond orders in PyMOL (https://pymolwiki.org/index.php/Valence):
-# 1: single bond, 2: double bond, 3:triple bond, 4:delocalized
+# 1: single bond, 2: double bond, 3: triple bond, 4: delocalized
 _FORMAL_BOND_ORDER = {
     BondType.SINGLE: 1,
     BondType.DOUBLE: 2,

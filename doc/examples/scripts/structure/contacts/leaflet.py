@@ -36,7 +36,7 @@ PDB_FILE_PATH = "../../../download/dppc_n128.pdb"
 
 def find_leaflets(structure, head_atom_mask, cutoff_distance=15.0, periodic=False):
     """
-    Identify which lipids molecules belong to the same lipid bilayer
+    Identify which lipid molecules belong to the same lipid bilayer
     leaflet.
 
     Parameters
@@ -59,7 +59,7 @@ def find_leaflets(structure, head_atom_mask, cutoff_distance=15.0, periodic=Fals
     -------
     leaflets : ndarray, dtype=bool, shape=(m,n)
         Multiple boolean masks, one for each identified leaflet.
-        Each masks indicates which atoms of the input `structure`
+        Each mask indicates which atoms of the input `structure`
         are in the leaflet.
     """
 

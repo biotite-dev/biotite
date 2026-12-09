@@ -43,7 +43,7 @@ def test_pseudoknots(nuc_sample_array):
     for optimal_solution in pseudoknot_order:
         assert len(base_pairs) == len(optimal_solution)
 
-        # Assert that the each base pair has the right pseudoknot order
+        # Assert that each base pair has the right pseudoknot order
         for pair in pseudoknot_order_one:
             assert optimal_solution[res_ids.index(pair)] == 1
         assert sorted(
@@ -116,7 +116,7 @@ def test_pseudoknot_removal(name):
 def test_pseudoknot_orders(seed):
     """
     Generate a random set of basepairs. Assert that increasing
-    pseudoknot orders contain less or equal base pairs. Furthermore,
+    pseudoknot orders contain fewer or the same number of base pairs. Furthermore,
     assert that each individual order only contains unknotted base
     pairs.
     """
@@ -138,8 +138,7 @@ def test_pseudoknot_orders(seed):
 
             # Number of base pairs in the current order
             this_order = len(solution[solution == order])
-            # Ensure that that higher orders contain less or equal base
-            # pairs than lower orders
+            # Ensure that higher orders contain no more base pairs than lower orders
             if previous_order != -1:
                 assert this_order <= previous_order
             previous_order = this_order
@@ -147,7 +146,7 @@ def test_pseudoknot_orders(seed):
 
 def test_empty_base_pairs():
     """
-    Assert than an empty array of base pairs generates an empty array of
+    Assert that an empty array of base pairs generates an empty array of
     pseudoknot orders.
     """
     assert struc.pseudoknots([]).shape == (1, 0)

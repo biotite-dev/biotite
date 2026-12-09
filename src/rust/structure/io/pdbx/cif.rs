@@ -324,7 +324,7 @@ fn to_single<'a>(lines: &[&'a str]) -> Vec<Cow<'a, str>> {
     let mut multi_line_value: Option<Vec<&str>> = None;
     for &line in lines {
         let stripped_line = line.trim_matches(is_space);
-        // Multiline value are enclosed by ';' at the start of the beginning and end line
+        // Multiline values are enclosed by ';' at the beginning of the opening and closing lines
         if stripped_line.starts_with(';') {
             match multi_line_value.take() {
                 // Start of multiline value

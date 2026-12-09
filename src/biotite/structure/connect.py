@@ -148,7 +148,7 @@ def connect_via_distances(
     """
     Create a :class:`BondList` for a given atom array, based on pairwise atom distances.
 
-    A :attr:`BondType.ANY`, bond is created for two atoms within the same residue,
+    A :attr:`BondType.ANY` bond is created for two atoms within the same residue,
     if the distance between them does not exceed the sum of their covalent radii
     :footcite:`Cordero2008` plus the given `tolerance`.
     Bonds between two adjacent residues are created for the atoms expected to connect
@@ -423,13 +423,13 @@ def infer_bond_types(
     ----------
     atoms : AtomArray
         The structure to infer the bond types for.
-        The ``bonds`` attribute is required as source of the connectivity.
+        The ``bonds`` attribute is required as a source of the connectivity.
         Note that hydrogen atoms must be present, as otherwise the unsaturation of
         their bonded heavy atoms cannot be determined correctly.
         If the ``charge`` annotation is present, the formal charge of each atom is
         constrained to the given value, which narrows the search considerably.
     total_charge : int, optional
-        The total formal charge of the structure, used as constraint during the
+        The total formal charge of the structure, used as a constraint during the
         assignment.
     max_iterations : int, optional
         The maximum number of bond order assignments to try.
@@ -451,8 +451,8 @@ def infer_bond_types(
     Warns
     -----
     InconsistentBondTypeWarning
-        If no assignment exists, where each atom satisfies its valence and the formal
-        charges sum up to `total_charge`, or `max_iterations` is exceeded,
+        If no assignment exists where each atom satisfies its valence and the formal
+        charges sum up to `total_charge`, or `max_iterations` is exceeded
         before such an assignment is found.
         In both cases the assignment with the highest sum of bond orders found so far
         is returned.

@@ -46,7 +46,7 @@ def gyration_radius(
     -------
     masses : float or ndarray, dtype=float
         If `array` is an :class:`AtomArray`, the radius of gyration is
-        returned as single float.
+        returned as a single float.
         If `array` is an :class:`AtomArrayStack`, a :class:`ndarray`
         containing the radii of gyration for every model is returned.
     """
@@ -86,9 +86,9 @@ def mass_center(
 
     Returns
     -------
-    radius : ndarray, ndarray, dtype=float
-        Array containing the the coordinates of the center of mass.
-        If `array` is an :class:`AtomArray`, this will be an length 3
+    radius : ndarray, dtype=float
+        Array containing the coordinates of the center of mass.
+        If `array` is an :class:`AtomArray`, this will be a length 3
         :class:`ndarray`; if it is an :class:`AtomArrayStack` with *n* models,
         a (*n x 3*) :class:`ndarray` is returned.
     """

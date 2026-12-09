@@ -19,7 +19,7 @@ from tests.util import data_dir, is_not_installed
 )
 def test_display(function_name, kwargs):
     """
-    Simply check if the :func:`show()` and :func:`play()` function creates image data.
+    Simply check if the :func:`show()` and :func:`play()` functions create image data.
     """
     pdbx_file = pdbx.BinaryCIFFile.read(data_dir("structure") / "pdb" / "1l2y.bcif")
     structure = pdbx.get_structure(pdbx_file, include_bonds=True)

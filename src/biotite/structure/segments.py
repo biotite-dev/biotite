@@ -36,7 +36,7 @@ def get_segment_starts(
     add_exclusive_stop : bool, optional
         If true, the exclusive stop of the input atom array,
         i.e. ``array.array_length()``, is added to the returned array of start indices
-        as last element.
+        as the last element.
     continuous_categories : tuple of str, optional
         Annotation categories that are expected to be continuously increasing within a
         segment.
@@ -92,11 +92,11 @@ def apply_segment_wise(
     ----------
     starts : ndarray, dtype=int
         The sorted start indices of segments.
-        Includes exclusive stop, i.e. the length of the corresponding
+        Includes the exclusive stop, i.e. the length of the corresponding
         atom array.
     data : ndarray
         The data, whose intervals are the parameter for `function`.
-        Must have same length as `array`.
+        Must have the same length as `array`.
     function : function
         The `function` must have either the form *f(data)* or
         *f(data, axis)* in case `axis` is given. Every `function` call
@@ -141,7 +141,7 @@ def spread_segment_wise(
     ----------
     starts : ndarray, dtype=int
         The sorted start indices of segments.
-        Includes exclusive stop, i.e. the length of the corresponding
+        Includes the exclusive stop, i.e. the length of the corresponding
         atom array.
     input_data : ndarray
         The data to be spread.
@@ -170,7 +170,7 @@ def get_segment_masks(
     ----------
     starts : ndarray, dtype=int
         The sorted start indices of segments.
-        Includes exclusive stop, i.e. the length of the corresponding
+        Includes the exclusive stop, i.e. the length of the corresponding
         atom array.
     indices : ndarray, dtype=int, shape=(k,)
         These indices indicate the atoms to get the corresponding
@@ -215,7 +215,7 @@ def get_segment_starts_for(
     ----------
     starts : ndarray, dtype=int
         The sorted start indices of segments.
-        Includes exclusive stop, i.e. the length of the corresponding
+        Includes the exclusive stop, i.e. the length of the corresponding
         atom array.
     indices : ndarray, dtype=int, shape=(k,)
         These indices point to the atoms to get the corresponding
@@ -248,7 +248,7 @@ def get_segment_positions(
     ----------
     starts : ndarray, dtype=int
         The sorted start indices of segments.
-        Includes exclusive stop, i.e. the length of the corresponding
+        Includes the exclusive stop, i.e. the length of the corresponding
         atom array.
     indices : ndarray, shape=(k,)
         These indices point to the atoms to get the corresponding
@@ -301,7 +301,7 @@ def get_all_segment_positions(
     ----------
     starts : ndarray, dtype=int
         The sorted start indices of segments.
-        Includes exclusive stop, i.e. the length of the corresponding
+        Includes the exclusive stop, i.e. the length of the corresponding
         atom array.
     length : int
         The length of the corresponding :class:`struc.AtomArray`.
@@ -346,7 +346,7 @@ def segment_iter(
         The structure to iterate over.
     starts : ndarray, dtype=int
         The sorted start indices of segments.
-        Includes exclusive stop, i.e. the length of the corresponding
+        Includes the exclusive stop, i.e. the length of the corresponding
         atom array.
 
     Yields

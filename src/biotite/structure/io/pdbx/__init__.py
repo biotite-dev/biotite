@@ -1,5 +1,5 @@
 """
-This subpackage provides support for the the modern PDBx file formats.
+This subpackage provides support for the modern PDBx file formats.
 The :class:`CIFFile` class provides dictionary-like access to
 every field in text-based *mmCIF* files.
 :class:`BinaryCIFFile` provides analogous functionality for the

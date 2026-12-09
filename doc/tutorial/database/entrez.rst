@@ -66,7 +66,7 @@ Downloading such multi-record files is also possible.
 
 Searching for records
 ---------------------
-Only rarely we know the UID of the record we are looking for upfront.
+Only rarely do we know the UID of the record we are looking for upfront.
 Usually one has only some criteria, such as the name of a gene or the organism.
 :mod:`biotite.database.entrez` allows searching for UIDs satisfying certain
 criteria.
@@ -88,7 +88,7 @@ Furthermore, we can logically combine multiple :class:`Query` objects using
 ``|``, ``&`` and ``^``, that represent ``OR``,  ``AND`` and ``NOT`` linkage,
 respectively.
 The :class:`Query` can be converted into a string representation, that would
-also work in search bar on the NCBI website.
+also work in the search bar on the NCBI website.
 
 .. jupyter-execute::
 
@@ -104,7 +104,7 @@ also work in search bar on the NCBI website.
 
 Increasing the request limit
 ----------------------------
-The NCBI Entrez database has a quite conservative request limit.
+The NCBI Entrez database has quite a conservative request limit.
 Hence, frequent accesses to the database may raise a ``RequestError``.
 The limit can be greatly increased by providing an
 `NCBI API key <https://ncbiinsights.ncbi.nlm.nih.gov/2017/11/02/new-api-keys-for-the-e-utilities/>`_.

@@ -236,7 +236,7 @@ class FormulaQuery(Query):
         number: int | None = None,
     ) -> FormulaQuery:
         """
-        Create the query from an the given structure by using its
+        Create the query from the given structure by using its
         molecular formula.
 
         Parameters
@@ -463,7 +463,7 @@ class StructureQuery(Query, metaclass=abc.ABCMeta):
         Returns
         -------
         options : dict (str -> object)
-            They keys are automatically converted from *snake case* to
+            The keys are automatically converted from *snake case* to
             *camel case* required by the request parameters.
         """
         return {}
@@ -498,7 +498,7 @@ class SuperOrSubstructureQuery(StructureQuery, metaclass=abc.ABCMeta):
     match_charges : bool, optional
         If set to true, atoms must match the specified charge.
     match_tautomers : bool, optional
-        If set to true, allow match to tautomers of the given structure.
+        If set to true, allow matching to tautomers of the given structure.
     rings_not_embedded : bool, optional
         If set to true, rings may not be embedded in a larger system.
     single_double_bonds_match : bool, optional
@@ -571,7 +571,7 @@ class SuperstructureQuery(SuperOrSubstructureQuery):
     match_charges : bool, optional
         If set to true, atoms must match the specified charge.
     match_tautomers : bool, optional
-        If set to true, allow match to tautomers of the given structure.
+        If set to true, allow matching to tautomers of the given structure.
     rings_not_embedded : bool, optional
         If set to true, rings may not be embedded in a larger system.
     single_double_bonds_match : bool, optional
@@ -637,7 +637,7 @@ class SubstructureQuery(SuperOrSubstructureQuery):
     match_charges : bool, optional
         If set to true, atoms must match the specified charge.
     match_tautomers : bool, optional
-        If set to true, allow match to tautomers of the given structure.
+        If set to true, allow matching to tautomers of the given structure.
     rings_not_embedded : bool, optional
         If set to true, rings may not be embedded in a larger system.
     single_double_bonds_match : bool, optional
@@ -859,7 +859,7 @@ def search(
     throttle_status : ThrottleStatus
         The :class:`ThrottleStatus` obtained from the server response.
         This can be used for custom request throttling, for example.
-        Only returned, if `return_throttle_status` is set to true.
+        Only returned if `return_throttle_status` is set to true.
 
     Examples
     --------

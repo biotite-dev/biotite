@@ -38,7 +38,7 @@ def plot_gaps(pdb_id, chain_id, ax):
             # not existing
             states[i] = 0
         elif residue.res_name[0] == "UNK":
-            # exisiting but polyalanine
+            # existing but polyalanine
             states[i] = 1
         else:
             # existing

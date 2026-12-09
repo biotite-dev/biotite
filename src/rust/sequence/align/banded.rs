@@ -245,7 +245,7 @@ where
         .map(|path| {
             path_to_trace(&path, |index| {
                 let (i, j) = table.unindex(index);
-                // 'Unstraighthen' the table indices to sequence indices
+                // 'Unstraighten' the table indices to sequence indices
                 let seq_i = i as i64 - 1;
                 let seq_j = j as i64 + seq_i + lower_diag as i64 - 1;
                 (seq_i, seq_j)
@@ -255,7 +255,7 @@ where
     (traces, score)
 }
 
-/// Analogous to the [`FillRule`](super::pairwise::FillRule) in `pairwise.rs`
+/// Analogous to the [`FillRule`](super::pairwise::FillRule) in `pairwise.rs`.
 pub trait FillRule<S: Symbol> {
     type Cell: Cell;
 
@@ -604,7 +604,7 @@ fn get_potential_starts(
 ) -> Vec<(usize, usize)> {
     let band_width = (upper_diag - lower_diag + 1) as usize;
     let mut starts = Vec::with_capacity(band_width);
-    // Start from the end from the first (shorter) sequence,
+    // Start from the end of the first (shorter) sequence,
     // if the table cell is in bounds of the second (longer) sequence,
     // otherwise start from the end of the second sequence
     for j in 1..=band_width as isize {

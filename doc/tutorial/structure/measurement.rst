@@ -5,8 +5,8 @@ Measuring geometric quantities
 
 .. currentmodule:: biotite.structure
 
-A central functionality of the :mod:`biotite.structure` subpackage are its
-efficient structure analysis capabilities, reaching from simple bond angle and
+Central functionalities of the :mod:`biotite.structure` subpackage are its
+efficient structure analysis capabilities, ranging from simple bond angle and
 length measurements to more complex characteristics, like accessible surface
 area and secondary structure.
 This chapter will outline the provided toolset.

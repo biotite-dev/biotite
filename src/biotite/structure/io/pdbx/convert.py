@@ -148,7 +148,7 @@ def _filter(
     index: NDArray1[Any, np.integer] | NDArray1[Any, np.bool_] | slice,
 ) -> _Category:
     """
-    Reduce the given category to the values selected by the given index,
+    Reduce the given category to the values selected by the given index.
     """
     # The subcomponent classes are dispatched at runtime by the CIF/BinaryCIF flavour
     # pyright cannot unify the union calls so we drop to `Any`
@@ -310,7 +310,7 @@ def get_structure(
         :class:`AtomArray` from the atoms corresponding to the given
         model number (starting at 1).
         Negative values are used to index models starting from the last
-        model insted of the first model.
+        model instead of the first model.
         If this parameter is omitted, an :class:`AtomArrayStack`
         containing all models will be returned, even if the structure
         contains only one model.
@@ -336,16 +336,16 @@ def get_structure(
         The annotation category name will be the same as the PDBx
         subcategory name.
         The array type is always `str`.
-        An exception are the special field identifiers:
+        Exceptions are the special field identifiers:
         ``'atom_id'``, ``'b_factor'``, ``'occupancy'``, ``'charge'`` and
         ``'entity_id'``.
         These will convert the fitting subcategory into an
         annotation array with reasonable type.
     use_author_fields : bool, optional
         Some fields can be read from two alternative sources,
-        for example both, ``label_seq_id`` and ``auth_seq_id`` describe
+        for example both ``label_seq_id`` and ``auth_seq_id`` describe
         the ID of the residue.
-        While, the ``label_xxx`` fields can be used as official pointers
+        While the ``label_xxx`` fields can be used as official pointers
         to other categories in the file, the ``auth_xxx``
         fields are set by the author(s) of the structure and are
         consistent with the corresponding values in PDB files.
@@ -359,7 +359,7 @@ def get_structure(
         If set to true, a :class:`BondList` will be created for the
         resulting :class:`AtomArray` containing the bond information
         from the file.
-        Inter-residue bonds, will be read from the ``struct_conn``
+        Inter-residue bonds will be read from the ``struct_conn``
         category.
         Intra-residue bonds will be read from the ``chem_comp_bond``, if
         available, otherwise they will be derived from the Chemical
@@ -403,7 +403,7 @@ def get_structure(
         if model_length * model_count != atom_count:
             raise InvalidFileError(
                 "The models in the file have unequal "
-                "amount of atoms, give an explicit model "
+                "amount of atoms; give an explicit model "
                 "instead"
             )
 
@@ -458,7 +458,7 @@ def get_structure(
     if include_bonds:
         if altloc == "all":
             raise ValueError(
-                "Bond computation is not supported with `altloc='all', consider using "
+                "Bond computation is not supported with altloc='all'; consider using "
                 "'connect_via_residue_names()' afterwards"
             )
 
@@ -941,7 +941,7 @@ def set_structure(
     -----
     In some cases, the written inter-residue bonds cannot be read again
     due to ambiguity to which atoms the bond refers.
-    This is the case, when two equal residues in the same chain have
+    This is the case when two equal residues in the same chain have
     the same (or a masked) `res_id`.
 
     Examples
@@ -978,7 +978,7 @@ def set_structure(
     Column: Any = Category.subcomponent_class()
 
     # Fill PDBx columns from information
-    # in structures' attribute arrays as good as possible
+    # in structures' attribute arrays as well as possible
     atom_site = Category()
     atom_site["group_PDB"] = np.where(array.hetero, "HETATM", "ATOM")
     atom_site["type_symbol"] = np.copy(array.element)
@@ -1391,7 +1391,7 @@ def _filter_bonds(
     connection: Literal["intra", "inter"],
 ) -> NDArray2[Any, C2, np.integer]:
     """
-    Get a bonds array, that contain either only intra-residue or
+    Get a bonds array that contains either only intra-residue or
     only inter-residue bonds.
     """
     if array.bonds is None:
@@ -1643,7 +1643,7 @@ def set_component(
         The name of the data block.
         Default is the first (and most times only) data block of the
         file.
-        If the file is empty, a new data will be created.
+        If the file is empty, a new data block will be created.
         If the data block object is passed directly to `pdbx_file`,
         this parameter is ignored.
     """
@@ -1808,7 +1808,7 @@ def get_assembly(
         :class:`AtomArray` from the atoms corresponding to the given
         model number (starting at 1).
         Negative values are used to index models starting from the last
-        model insted of the first model.
+        model instead of the first model.
         If this parameter is omitted, an :class:`AtomArrayStack`
         containing all models will be returned, even if the structure
         contains only one model.
@@ -1834,16 +1834,16 @@ def get_assembly(
         The annotation category name will be the same as the PDBx
         subcategory name.
         The array type is always `str`.
-        An exception are the special field identifiers:
+        Exceptions are the special field identifiers:
         ``'atom_id'``, ``'b_factor'``, ``'occupancy'``, ``'charge'`` and
         ``'entity_id'``.
         These will convert the fitting subcategory into an
         annotation array with reasonable type.
     use_author_fields : bool, optional
         Some fields can be read from two alternative sources,
-        for example both, ``label_seq_id`` and ``auth_seq_id`` describe
+        for example both ``label_seq_id`` and ``auth_seq_id`` describe
         the ID of the residue.
-        While, the ``label_xxx`` fields can be used as official pointers
+        While the ``label_xxx`` fields can be used as official pointers
         to other categories in the file, the ``auth_xxx``
         fields are set by the author(s) of the structure and are
         consistent with the corresponding values in PDB files.
@@ -1855,7 +1855,7 @@ def get_assembly(
         If set to true, a :class:`BondList` will be created for the
         resulting :class:`AtomArray` containing the bond information
         from the file.
-        Inter-residue bonds, will be read from the ``struct_conn``
+        Inter-residue bonds will be read from the ``struct_conn``
         category.
         Intra-residue bonds will be read from the ``chem_comp_bond``, if
         available, otherwise they will be derived from the Chemical
@@ -2128,14 +2128,14 @@ def get_unit_cell(
     center : bool, optional
         If set to true, each symmetric copy will be moved inside the unit cell
         dimensions, if its centroid is outside.
-        By default, the copies are are created using the raw space group
+        By default, the copies are created using the raw space group
         transformations, which may put them one unit cell length further away.
     model : int, optional
         If this parameter is given, the function will return an
         :class:`AtomArray` from the atoms corresponding to the given
         model number (starting at 1).
         Negative values are used to index models starting from the last
-        model insted of the first model.
+        model instead of the first model.
         If this parameter is omitted, an :class:`AtomArrayStack`
         containing all models will be returned, even if the structure
         contains only one model.
@@ -2161,16 +2161,16 @@ def get_unit_cell(
         The annotation category name will be the same as the PDBx
         subcategory name.
         The array type is always `str`.
-        An exception are the special field identifiers:
+        Exceptions are the special field identifiers:
         ``'atom_id'``, ``'b_factor'``, ``'occupancy'``, ``'charge'`` and
         ``'entity_id'``.
         These will convert the fitting subcategory into an
         annotation array with reasonable type.
     use_author_fields : bool, optional
         Some fields can be read from two alternative sources,
-        for example both, ``label_seq_id`` and ``auth_seq_id`` describe
+        for example both ``label_seq_id`` and ``auth_seq_id`` describe
         the ID of the residue.
-        While, the ``label_xxx`` fields can be used as official pointers
+        While the ``label_xxx`` fields can be used as official pointers
         to other categories in the file, the ``auth_xxx``
         fields are set by the author(s) of the structure and are
         consistent with the corresponding values in PDB files.
@@ -2182,7 +2182,7 @@ def get_unit_cell(
         If set to true, a :class:`BondList` will be created for the
         resulting :class:`AtomArray` containing the bond information
         from the file.
-        Inter-residue bonds, will be read from the ``struct_conn``
+        Inter-residue bonds will be read from the ``struct_conn``
         category.
         Intra-residue bonds will be read from the ``chem_comp_bond``, if
         available, otherwise they will be derived from the Chemical

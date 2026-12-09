@@ -93,7 +93,7 @@ element.
     print(future.command)
     print(future.result().alignment)
 
-However, not any option is accepted:
+However, not every option is accepted:
 Options that conflict with the ones the interface sets by itself (e.g.
 the input and output files) or that would change the output format are
 rejected.

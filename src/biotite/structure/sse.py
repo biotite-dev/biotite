@@ -194,7 +194,7 @@ def annotate_sse(atom_array: AtomArray[N]) -> NDArray1[K, np.int_]:
     peptide chain based on the `P-SEA` algorithm.
     :footcite:`Labesse1997`
 
-    The annotation is based CA coordinates only, specifically
+    The annotation is based on CA coordinates only, specifically
     distances and dihedral angles.
     Discontinuities between chains are detected by residue ID.
 
@@ -255,7 +255,7 @@ def annotate_sse(atom_array: AtomArray[N]) -> NDArray1[K, np.int_]:
         # to measure the distances/angles
         # -> Return an SSE array where each amino acid is 'coil'
         sse = np.full(len(ca_coord), PSeaElement.COIL, dtype=int)
-        # Residues where coord are NaN do not belong to amino acids
+        # Residues where coordinates are NaN do not belong to amino acids
         # (or at least they have no CA)
         sse[np.isnan(ca_coord).any(axis=-1)] = PSeaElement.NONE
         return sse  # pyright: ignore[reportReturnType]
@@ -351,7 +351,7 @@ def annotate_sse(atom_array: AtomArray[N]) -> NDArray1[K, np.int_]:
     sse = np.full(length, PSeaElement.COIL, dtype=int)
     sse[helix_mask] = PSeaElement.HELIX
     sse[strand_mask] = PSeaElement.STRAND
-    # Residues where coord are NaN do not belong to amino acids
+    # Residues where coordinates are NaN do not belong to amino acids
     # (or at least they have no CA)
     sse[np.isnan(ca_coord).any(axis=-1)] = PSeaElement.NONE
     # Remove SSE for virtual atoms and return
@@ -390,9 +390,9 @@ def _extend_region(
     extension_condition_mask: NDArray1[N, np.bool_],
 ) -> NDArray1[N, np.bool_]:
     """
-    Extend a ``True`` region in `base_condition_mask` by at maximum of
-    one element at each side, if such element fulfills
-    `extension_condition_mask.`
+    Extend a ``True`` region in `base_condition_mask` by at most
+    one element on each side if the element fulfills
+    `extension_condition_mask`.
     """
     # This mask always marks the start
     # of either a 'True' or 'False' region

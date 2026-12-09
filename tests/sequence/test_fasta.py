@@ -68,7 +68,7 @@ def test_sequence_conversion_ambiguous(seq_type):
     seq_dict2 = fasta.get_sequences(file2, seq_type=seq_type)
 
     if seq_type == seq.ProteinSequence:
-        # Cannot compare dicts directly as nucleotide sequence is automatically
+        # Cannot compare dicts directly as a nucleotide sequence is automatically
         #  guessed
         assert seq_dict != seq_dict2
         for seq1, seq2 in zip(seq_dict.values(), seq_dict2.values()):

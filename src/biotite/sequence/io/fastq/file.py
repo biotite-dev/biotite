@@ -21,20 +21,20 @@ class FastqFile(TextFile, MutableMapping[str, tuple[str, np.ndarray]]):
 
     A FASTQ file stores one or multiple sequences (base calls) along
     with sequencing quality scores.
-    Each sequence is associated with an identifer string,
+    Each sequence is associated with an identifier string,
     beginning with an ``@``.
 
     The quality scores are encoded as ASCII characters,
     with each actual score being the ASCII code subtracted by an
     `offset` value.
     The offset is format dependent.
-    As the offset is not reliably deducible from the file contets, it
-    must be provided explicitly, either as number or as a
+    As the offset is not reliably deducible from the file contents, it
+    must be provided explicitly, either as a number or as a
     :class:`FastqFile.Offset` member.
 
     Similar to the :class:`FastaFile` class, this class implements the
     :class:`MutableMapping` interface:
-    An identifier string (without the leading ``@``) is used as index
+    An identifier string (without the leading ``@``) is used as an index
     to get and set the corresponding sequence and quality.
     ``del`` removes an entry in the file.
 
@@ -50,7 +50,7 @@ class FastqFile(TextFile, MutableMapping[str, tuple[str, np.ndarray]]):
         Can be provided directly as integer or as a member of
         :class:`FastqFile.Offset`.
     chars_per_line : int, optional
-        The number characters in a line containing sequence data
+        The number of characters in a line containing sequence data
         after which a line break is inserted.
         Only relevant, when adding sequences to a file.
         By default each sequence (and score string)
@@ -135,7 +135,7 @@ class FastqFile(TextFile, MutableMapping[str, tuple[str, np.ndarray]]):
             Can be provided directly as integer or as a member of
             :class:`FastqFile.Offset`.
         chars_per_line : int, optional
-            The number characters in a line containing sequence data
+            The number of characters in a line containing sequence data
             after which a line break is inserted.
             Only relevant, when adding sequences to a file.
             By default each sequence (and score string)
@@ -218,7 +218,7 @@ class FastqFile(TextFile, MutableMapping[str, tuple[str, np.ndarray]]):
                 f"but score length is {len(scores)}"
             )
         if not isinstance(identifier, str):
-            raise IndexError("'FastqFile' only supports strings as identifier")
+            raise IndexError("'FastqFile' only supports strings as identifiers")
         # Delete lines of entry corresponding to the identifier,
         # if already existing
         if identifier in self:
@@ -499,7 +499,7 @@ class FastqFile(TextFile, MutableMapping[str, tuple[str, np.ndarray]]):
             Can be provided directly as integer or as a member of
             :class:`FastqFile.Offset`.
         chars_per_line : int, optional
-            The number characters in a line containing sequence data
+            The number of characters in a line containing sequence data
             after which a line break is inserted.
             Only relevant, when adding sequences to a file.
             By default each sequence (and score string)
@@ -523,7 +523,7 @@ class FastqFile(TextFile, MutableMapping[str, tuple[str, np.ndarray]]):
                         f"but score length is {len(scores)}"
                     )
                 if not isinstance(identifier, str):
-                    raise IndexError("'FastqFile' only supports strings as identifier")
+                    raise IndexError("'FastqFile' only supports strings as identifiers")
 
                 # Yield identifier line
                 yield "@" + identifier.replace("\n", "").strip()

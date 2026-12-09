@@ -14,15 +14,15 @@ import requests
 class ThrottleStatus:
     """
     This class gives information about the dynamic request throttling
-    of *Pubchem*.
+    of *PubChem*.
 
     Typically, objects of this class are created from responses of
-    the *Pubchem* sever using :meth:`from_response()`, so that
-    the the throttle statuses can be read from that object.
+    the *PubChem* server using :meth:`from_response()`, so that
+    the throttle statuses can be read from that object.
 
     Furthermore, this class provides the :meth:`wait_if_busy()` method,
     that halts the execution for a short time at high loads to ensure
-    adherence to *Pubchem* usage policies.
+    adherence to *PubChem* usage policies.
 
     Parameters
     ----------
@@ -52,12 +52,12 @@ class ThrottleStatus:
     @staticmethod
     def from_response(response: requests.Response) -> ThrottleStatus:
         """
-        Extract the throttle status from a *Pubchem* server response.
+        Extract the throttle status from a *PubChem* server response.
 
         Parameters
         ----------
         response : requests.Response
-            The response from the request to the *Pubchem* server.
+            The response from the request to the *PubChem* server.
 
         Returns
         -------

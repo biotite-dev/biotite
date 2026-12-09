@@ -11,12 +11,12 @@ Therefore, one can track the exchange rate of water molecules between
 the cavity and bulk to evaluate if a pore is open, closed, or in a
 transition between the two. Here, we used the distance between water
 molecules and residues located in the central cavity to evaluate if
-persistant water exchange takes place in different structures of the
+persistent water exchange takes place in different structures of the
 HCN4 channel.
 
 The trajectories and template structure are not included in this
 example.
-However, the trajectories are based of publicly accessible structures
+However, the trajectories are based on publicly accessible structures
 of the open (PDB: 7NP3) and closed (PDB: 7NP4) state.
 
 .. image:: ../../../scripts/structure/modeling/water_exchange.png
@@ -36,7 +36,7 @@ import biotite.structure.io.xtc as xtc
 
 def water_in_prox(atoms, sele, cutoff):
     """
-    Get the atom indices of water oxygen atoms that are in vicinity of
+    Get the atom indices of water oxygen atoms that are in the vicinity of
     the selected atoms.
     """
     cell_list = struct.CellList(atoms, cell_size=5, selection=atoms.atom_name == "OW")
@@ -66,7 +66,7 @@ def cum_water_in_pore(traj, cutoff=6, key_residues=(507, 511)):
     return water_count
 
 
-# Calculate the cumulative number water molecules visiting the pore
+# Calculate the cumulative number of water molecules visiting the pore
 # for the open and closed state
 counts = []
 for name in ["apo", "holo"]:

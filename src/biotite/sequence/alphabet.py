@@ -296,7 +296,7 @@ class Alphabet(Generic[S]):
 
 class LetterAlphabet(Alphabet[str]):
     """
-    :class:`LetterAlphabet` is a an :class:`Alphabet` subclass
+    :class:`LetterAlphabet` is an :class:`Alphabet` subclass
     specialized for letter based alphabets, like DNA or protein
     sequence alphabets.
     The alphabet size is limited to the 94 printable, non-whitespace
@@ -455,7 +455,7 @@ class LetterAlphabet(Alphabet[str]):
             code = np.array(code, dtype=np.uint8)
         code = code.astype(np.uint8, copy=False)
         symbols = self._codec.decode(code)
-        # Symbols must be convverted from 'np.ubyte' to '|S1'
+        # Symbols must be converted from 'np.ubyte' to '|S1'
         symbols = np.frombuffer(symbols, dtype="|S1")
         return symbols.astype("U1")
 

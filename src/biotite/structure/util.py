@@ -1,5 +1,5 @@
 """
-Utility functions for in internal use in `Bio.Structure` package.
+Utility functions for internal use in `Bio.Structure` package.
 """
 
 __name__ = "biotite.structure"
@@ -125,7 +125,7 @@ def coord_for_atom_name_per_residue(
 
     Returns
     -------
-    coord: ndarray, shape=(k, m, r, 3) or shape=(k, r, 3)
+    coord : ndarray, shape=(k, m, r, 3) or shape=(k, r, 3)
         The coordinates of the specified atom for each residue.
     """
     atom_name_indices = get_atom_name_indices(atoms, atom_names)

@@ -87,7 +87,7 @@ fn common_length(columns: &[ByteColumn]) -> PyResult<usize> {
 }
 
 /// For each index in the `query_arrays` find the index in the `reference_arrays`, where
-/// all query values match the reference counterpart.
+/// all query values match the corresponding reference values.
 ///
 /// If no match is found for a query, the corresponding index is ``-1``.
 ///

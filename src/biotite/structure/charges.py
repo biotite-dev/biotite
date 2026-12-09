@@ -23,7 +23,7 @@ def partial_charges(
     """
     partial_charges(atom_array, iteration_step_num=6, charges=None)
 
-    Compute the partial charge of the individual atoms comprised in a
+    Compute the partial charge of the individual atoms contained in a
     given :class:`AtomArray` depending on their electronegativity.
 
     This function implements the

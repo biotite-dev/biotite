@@ -27,7 +27,7 @@ import biotite.structure as struc
 import biotite.structure.io.pdbx as pdbx
 
 # Create 'FeaturePlotter' subclasses
-# for drawing the scondary structure features
+# for drawing the secondary structure features
 
 
 class HelixPlotter(graphics.FeaturePlotter):
@@ -83,7 +83,7 @@ class SheetPlotter(graphics.FeaturePlotter):
         dy = 0
 
         if loc.defect & seq.Location.Defect.MISS_RIGHT:
-            # If the feature extends into the prevoius or next line
+            # If the feature extends into the previous or next line
             # do not draw an arrow head
             draw_head = False
         else:
@@ -135,7 +135,7 @@ fig.tight_layout()
 # file, extract an :class:`Annotation` object from the file and draw the
 # annotation.
 
-# Fetch GenBank files of the TK's first chain and extract annotatation
+# Fetch GenBank files of the TK's first chain and extract annotation
 file_name = entrez.fetch("1QGD_A", gettempdir(), "gb", "protein", "gb")
 gb_file = gb.GenBankFile.read(file_name)
 annotation = gb.get_annotation(gb_file, include_only=["SecStr"])

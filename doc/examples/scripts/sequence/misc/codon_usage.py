@@ -20,10 +20,10 @@ Then the relative frequencies are calculated by dividing the total
 number of occurrences of each codon by the total number of occurrences
 of the respective amino acid.
 In order to improve the performance, the script mostly works with symbol
-codes (see tutorial) instead of the symbols itself.
+codes (see tutorial) instead of the symbols themselves.
 
 At first we fetch the genome from the NCBI Entrez database
-(Accession: U00096) as GenBank file and parse it into an
+(Accession: U00096) as a GenBank file and parse it into an
 :class:`AnnotatedSequence`.
 Then we create a dictionary that will store the total codon frequencies
 later on.
@@ -62,7 +62,7 @@ codon_counter = {
 print(list(codon_counter.keys()))
 
 ########################################################################
-# As expected the dictionary encodes each codon as tuple of 3 numbers,
+# As expected the dictionary encodes each codon as a tuple of 3 numbers,
 # where ``0`` represents ``A``, ``1`` ``C``, ``2`` ``G`` and ``3`` ``T``.
 # These mappings are defined by the alphabet of the genomic sequence.
 #
@@ -104,7 +104,7 @@ for amino_acid_code in range(20):
         # Convert total frequencies into relative frequencies
         codon_counter[codon_code] /= total
         # The rest of this code block prints the codon usage table
-        # in human readable format
+        # in human-readable format
         amino_acid = seq.ProteinSequence.alphabet_ambiguous.decode(amino_acid_code)
         # Convert the symbol codes for each codon into symbols...
         # ([0,3,2] -> ['A' 'T' 'G'])

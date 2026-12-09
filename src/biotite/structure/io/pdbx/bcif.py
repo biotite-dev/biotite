@@ -616,7 +616,7 @@ class BinaryCIFFile(File, _HierarchicalContainer[BinaryCIFBlock]):
 
     Notes
     -----
-    The content of *BinaryCIF* files are lazily deserialized:
+    The contents of *BinaryCIF* files are lazily deserialized:
     Only when a column is accessed, the time consuming data decoding
     is performed.
     The decoded :class:`BinaryCIFBlock`/:class:`BinaryCIFCategory`

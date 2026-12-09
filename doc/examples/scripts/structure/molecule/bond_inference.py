@@ -52,7 +52,7 @@ BOHR_TO_ANGSTROM = 0.529177210903
 # Only these two fields are used to build the :class:`AtomArray`, exactly as if the
 # geometry was read from an *XYZ* file.
 # The total charge of the molecule is taken from the record as well, as it is required
-# as constraint for the bond order assignment later.
+# as a constraint for the bond order assignment later.
 
 response = requests.get(QCARCHIVE_URL + f"molecules/{MOLECULE_ID}")
 response.raise_for_status()

@@ -172,7 +172,7 @@ print("Number of accepted ungapped alignments:", len(accepted_hits))
 # Only those alignments that show 'significant homology' are aligned
 # again for later evaluation of the actual alignment.
 #
-# The significance of an homology is assessed by means of an
+# The significance of homology is assessed by means of an
 # `E-value <https://blast.ncbi.nlm.nih.gov/Blast.cgi?CMD=Web&PAGE_TYPE=BlastDocs&DOC_TYPE=FAQ#expect>`_.
 # The :class:`EValueEstimator` computes the E-value from the similarity
 # score.

@@ -87,14 +87,14 @@ a :class:`PyMOLObject` is created to inform *Biotite* about the *PyMOL* session.
 
 Common issues
 -------------
-As *PyMOL* is a quite complex software with a lot of its functionality written
+As *PyMOL* is quite complex software with a lot of its functionality written
 in *C++*, sometimes unexpected results or crashes may occur under certain
 circumstances.
 This page should provide help in such and similar cases.
 
-Interactive PyMOL crashes when launched on MacOS
+Interactive PyMOL crashes when launched on macOS
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Unfortunately, the *PyMOL* GUI is not supported on MacOS, as described in
+Unfortunately, the *PyMOL* GUI is not supported on macOS, as described in
 `this issue <https://github.com/schrodinger/pymol-open-source/issues/97>`_.
 The library mode launched by default should still work.
 
@@ -127,7 +127,7 @@ For example the code snippet
 
 .. code-block:: python
 
-  import biotite.interface.pymol import cmd, launch_pymol
+  from biotite.interface.pymol import cmd, launch_pymol
 
   launch_pymol()
 
@@ -169,7 +169,7 @@ from .display import *
 from .object import *
 from .shapes import *
 
-# Do not import expose the internally used 'get_and_set_pymol_instance()'
+# Do not expose the internally used 'get_and_set_pymol_instance()'
 from .startup import (
     DuplicatePyMOLError,
     launch_interactive_pymol,

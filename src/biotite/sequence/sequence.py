@@ -56,7 +56,7 @@ class Sequence(Copyable, Generic[S], metaclass=abc.ABCMeta):
     position is returned, otherwise a subsequence is returned.
 
     Individual symbols of the sequence can also be exchanged in indexed
-    form: If the an integer is used as index, the item is treated as a
+    form: If an integer is used as index, the item is treated as a
     symbol. Any other index (slice, index list, boolean mask) expects
     multiple symbols, either as list of symbols, as :class:`ndarray`
     containing a sequence code or another :class:`Sequence` instance.
@@ -71,7 +71,7 @@ class Sequence(Copyable, Generic[S], metaclass=abc.ABCMeta):
     sequence : iterable object, optional
         The symbol sequence, the :class:`Sequence` is initialized with.
         For alphabets containing single letter strings, this parameter
-        may also be a :class`str` object.
+        may also be a :class:`str` object.
         By default the sequence is empty.
 
     Attributes
@@ -270,16 +270,16 @@ class Sequence(Copyable, Generic[S], metaclass=abc.ABCMeta):
 
     def get_symbol_frequency(self) -> dict[S, int]:
         """
-        Get the number of occurences of each symbol in the sequence.
+        Get the number of occurrences of each symbol in the sequence.
 
         If a symbol does not occur in the sequence, but it is in the
-        alphabet, its number of occurences is 0.
+        alphabet, its number of occurrences is 0.
 
         Returns
         -------
         frequency : dict
             A dictionary containing the symbols as keys and the
-            corresponding number of occurences in the sequence as
+            corresponding number of occurrences in the sequence as
             values.
         """
         counts = np.bincount(self._seq_code, minlength=len(self.get_alphabet()))
@@ -350,7 +350,7 @@ class Sequence(Copyable, Generic[S], metaclass=abc.ABCMeta):
             new_seq = sequence.copy(new_code)
             return new_seq
         else:
-            raise ValueError("The sequences alphabets are not compatible")
+            raise ValueError("The sequence alphabets are not compatible")
 
     @staticmethod
     def dtype(alphabet_size: int) -> type[np.unsignedinteger]:

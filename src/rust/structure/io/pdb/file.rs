@@ -228,7 +228,7 @@ impl PDBFile {
     ///     given model number (starting at 1).
     ///     Negative values are used to index models starting from the
     ///     last model instead of the first model.
-    ///     If this parameter is omitted, an 3D coordinate array
+    ///     If this parameter is omitted, a 3D coordinate array
     ///     containing all models will be returned, even if
     ///     the structure contains only one model.
     ///
@@ -243,7 +243,7 @@ impl PDBFile {
     /// Note that :func:`get_coord()` may output more coordinates than
     /// the atom array (stack) from the corresponding
     /// :func:`get_structure()` call has.
-    /// The reason for this is, that :func:`get_structure()` filters
+    /// The reason for this is that :func:`get_structure()` filters
     /// *altloc* IDs, while `get_coord()` does not.
     ///
     /// Examples
@@ -338,7 +338,7 @@ impl PDBFile {
     ///     given model number (starting at 1).
     ///     Negative values are used to index models starting from the
     ///     last model instead of the first model.
-    ///     If this parameter is omitted, an 2D B-factor array
+    ///     If this parameter is omitted, a 2D B-factor array
     ///     containing all models will be returned, even if
     ///     the structure contains only one model.
     ///
@@ -353,7 +353,7 @@ impl PDBFile {
     /// Note that :func:`get_b_factor()` may output more B-factors
     /// than the atom array (stack) from the corresponding
     /// :func:`get_structure()` call has atoms.
-    /// The reason for this is, that :func:`get_structure()` filters
+    /// The reason for this is that :func:`get_structure()` filters
     /// *altloc* IDs, while `get_b_factor()` does not.
     #[pyo3(signature = (model=None))]
     fn get_b_factor<'py>(
@@ -691,7 +691,7 @@ impl PDBFile {
     /// Set the :class:`AtomArray` or :class:`AtomArrayStack` for the
     /// file.
     ///
-    /// This makes also use of the optional annotation arrays
+    /// This also makes use of the optional annotation arrays
     /// ``'atom_id'``, ``'b_factor'``, ``'occupancy'`` and ``'charge'``.
     /// If the atom array (stack) contains the annotation ``'atom_id'``,
     /// these values will be used for atom numbering instead of
@@ -707,7 +707,7 @@ impl PDBFile {
     ///     as a separate model, which - unlike a stack - may contain
     ///     different atoms.
     /// hybrid36 : bool, optional
-    ///     Defines wether the file should be written in hybrid-36
+    ///     Defines whether the file should be written in hybrid-36
     ///     format.
     ///
     /// Notes
@@ -1232,7 +1232,7 @@ fn write_string_to_array(array: &mut ArrayViewMut1<u32>, string: &str) {
         });
 }
 
-/// Create a ``String`` from a UTF-32 formatted  array.
+/// Create a ``String`` from a UTF-32 formatted array.
 /// Such an array would be for example an element of a NumPy array with *Unicode* dtype.
 /// This function is the reverse of [`write_string_to_array()`].
 #[inline(always)]

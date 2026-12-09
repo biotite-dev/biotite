@@ -72,7 +72,7 @@ class PDBFile(RustPDBFile):
     This class only provides support for reading/writing the pure atom
     information (*ATOM*, *HETATM*, *MODEL* and *ENDMDL* records). *TER*
     records cannot be written.
-    Additionally, *REMARK* records can be read
+    Additionally, *REMARK* records can be read.
 
     See Also
     --------
@@ -414,6 +414,7 @@ class PDBFile(RustPDBFile):
             structure contains only one model.
         altloc : {'first', 'occupancy', 'all'}
             This parameter defines how *altloc* IDs are handled:
+
                 - ``'first'`` - Use atoms that have the first
                   *altloc* ID appearing in a residue.
                 - ``'occupancy'`` - Use atoms that have the *altloc* ID
@@ -610,6 +611,7 @@ class PDBFile(RustPDBFile):
             structure contains only one model.
         altloc : {'first', 'occupancy', 'all'}
             This parameter defines how *altloc* IDs are handled:
+
                 - ``'first'`` - Use atoms that have the first
                   *altloc* ID appearing in a residue.
                 - ``'occupancy'`` - Use atoms that have the *altloc* ID
@@ -824,7 +826,7 @@ def _check_pdb_compatibility(
                 f"but array would require {n_occupancy_digits}"
             )
     if "charge" in annot_categories:
-        # The sign can be omitted is it is put into the adjacent column
+        # The sign can be omitted as it is put into the adjacent column
         n_charge_digits = number_of_integer_digits(np.abs(array.charge))
         if n_charge_digits > 1:
             raise BadStructureError(

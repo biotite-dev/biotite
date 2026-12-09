@@ -140,7 +140,7 @@ def test_random_alignment(seed, uint8_code):
     # The unambiguous alphabet does not include the stop symbol
     conserved1.code = rng.integers(len(conserved1.alphabet), size=conserved_len)
     conserved2 = ProteinSequence()
-    # The second conserved regions is equal to the first one,
+    # The second conserved region is equal to the first one,
     # except a few point mutations
     conserved2.code = conserved1.code.copy()
     mutation_mask = rng.choice(

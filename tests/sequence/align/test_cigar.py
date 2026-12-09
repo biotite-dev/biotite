@@ -74,7 +74,7 @@ def test_cigar_conversion(cigar):
     string gives the same result.
     """
     LENGTH = 10000
-    # The sequences are arbitrary, only the alignment trace matters
+    # The sequences are arbitrary; only the alignment trace matters
     # However, they still need to be long enough for the number of CIGAR
     # operations
     ref = seq.NucleotideSequence(["A"] * LENGTH)

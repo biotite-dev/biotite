@@ -58,8 +58,8 @@ def sasa(
 
     This function uses the Shrake-Rupley ("rolling probe")
     algorithm :footcite:`Shrake1973`:
-    Every atom is occupied by a evenly distributed point mesh. The
-    points that can be reached by the "rolling probe", are surface
+    Every atom is occupied by an evenly distributed point mesh. The
+    points that can be reached by the "rolling probe" are surface
     accessible.
 
     Parameters
@@ -294,7 +294,7 @@ def solvent_excluded_surface(
         If this parameter is given, surface points are only calculated for the
         filtered atoms.
         The other atoms are still able to occlude the surface.
-        A reentrant surface patch is included, if at least one of the atoms
+        A reentrant surface patch is included if at least one of the atoms
         touched by the probe is in the filter.
     ignore_ions : bool, optional
         If true, all monoatomic ions are removed before the surface calculation.
@@ -369,7 +369,7 @@ def solvent_excluded_surface(
     :footcite:`Richards1977`.
     Where probes at different positions overlap, their reentrant patches intersect
     each other.
-    The parts of a patch beyond such an intersection are only removed, if
+    The parts of a patch beyond such an intersection are only removed if
     the intersecting probe touches three atoms or if it is located on the opposite
     side of the same toroidal patch.
     In rare cases this leaves surface points that lie slightly within another probe.
@@ -500,7 +500,7 @@ def shape_complementarity(
         :math:`\text{Å}^{-2}`.
         The higher the weight, the more gaps between the surfaces are penalized.
     band_width : float, optional
-        The width of the band at the periphery of the interface, that is
+        The width of the band at the periphery of the interface that is
         not taken into account.
     interface_distance : float, optional
         Only atoms within this distance to any atom of the other molecule
@@ -555,12 +555,12 @@ def shape_complementarity(
 
     1. The *Solvent Excluded Surface* of each molecule is calculated separately.
     2. Only the surface points buried by the other molecule are kept, i.e. those
-       points, where the probe would overlap with the other molecule.
+       points where the probe would overlap with the other molecule.
     3. Buried points within `band_width` of a non-buried point are removed.
     4. For each remaining point :math:`x_A` on the surface of the first molecule
        the nearest point :math:`x_B` on the surface of the second molecule is
        found and :math:`S_{A \rightarrow B}(x_A)` is computed.
-       It is high, if the surfaces face each other at close distance.
+       It is high if the surfaces face each other at close distance.
        Likewise, :math:`S_{B \rightarrow A}` is computed for each point on the
        surface of the second molecule.
     5. :math:`S_c` is the average of the medians of
@@ -683,7 +683,7 @@ def _select_atoms(
         radii = vdw_radii.astype(np.float32)
         if len(radii) != array.array_length():
             raise ValueError(
-                f"Amount VdW radii ({len(radii)}) and "
+                f"Amount of VdW radii ({len(radii)}) and "
                 f"amount of atoms ({array.array_length()}) are not equal"
             )
     elif vdw_radii == "ProtOr":
@@ -914,7 +914,7 @@ def _is_within_any(
     radii: NDArray1[M, np.floating],
 ) -> NDArray1[N, np.bool_]:
     """
-    Check for each point, whether it lies within any of the given spheres.
+    Check for each point whether it lies within any of the given spheres.
 
     Parameters
     ----------

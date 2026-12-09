@@ -38,7 +38,7 @@ def pseudoknots(
     ----------
     base_pairs : ndarray, dtype=int, shape=(n,2)
         The base pairs to determine the pseudoknot order of. Each row
-        represents indices form two paired bases. The structure of
+        represents the indices of two paired bases. The structure of
         the :class:`ndarray` is equal to the structure of the output of
         :func:`base_pairs()`, where the indices represent the
         beginning of the residues.
@@ -174,7 +174,7 @@ class _Region:
 
     def get_index_array(self) -> NDArray1[Any, np.integer]:
         """
-        Return an index array with the positions of the region`s bases
+        Return an index array with the positions of the region's bases
         in the original base pair array.
 
         Returns
@@ -188,8 +188,8 @@ class _Region:
         """
         This comparison operator is required for :func:`np.unique()`. As
         only the difference between the regions is relevant and not any
-        particular order, a distinction is made by the objects unique
-        ids.
+        particular order, a distinction is made by the objects' unique
+        IDs.
 
         Parameters
         ----------
@@ -374,11 +374,11 @@ def _get_region_array_for(
 ) -> tuple[np.ndarray, list[np.ndarray]]:
     """
     Get a :class:`ndarray` of region objects. Each object occurs twice,
-    representing its start and end point. The regions positions in the
+    representing its start and end point. The regions' positions in the
     array reflect their relative positions.
 
     Furthermore, a list of functions can be provided enabling custom
-    outputs for each objects` start and end point.
+    outputs for each object's start and end points.
 
     Parameters
     ----------
@@ -442,7 +442,7 @@ def _remove_pseudoknots(regions: set[_Region]) -> np.ndarray:
     Parameters
     ----------
     regions : set {_region, ...}
-        The conflicting regions for whích optimal solutions are to be
+        The conflicting regions for which optimal solutions are to be
         found.
     scores : ndarray
         The score array.
@@ -576,7 +576,7 @@ def _get_results(
     Parameters
     ----------
     regions : set {_region, ...}
-        The regions for whích optimal solutions are to be found.
+        The regions for which optimal solutions are to be found.
     results : list [ndarray, ...]
         The results
     max_pseudoknot_order : int

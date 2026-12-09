@@ -254,7 +254,7 @@ def molecule_iter(
     array: AtomArray[N] | AtomArrayStack[M, N],
 ) -> Iterator[AtomArray[Any] | AtomArrayStack[M, Any]]:
     """
-    Iterate over each molecule in a input structure.
+    Iterate over each molecule in an input structure.
 
     A molecule is defined as a group of atoms that are directly or
     indirectly connected via covalent bonds.

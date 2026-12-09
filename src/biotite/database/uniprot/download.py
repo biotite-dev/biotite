@@ -21,7 +21,7 @@ def _get_database_name(id: str) -> str:
 
     Parameters
     ----------
-    id: str
+    id : str
         ID of the file to be downloaded.
 
     Returns

@@ -15,7 +15,7 @@ We start by searching the NCBI Entrez database for *lexA* gene
 entries in the UniProtKB database and downloading them afterwards as
 GenPept file.
 In order to ensure that the file contains the desired entries, we check
-the entires for their definition (title) and source (species).
+the entries for their definition (title) and source (species).
 """
 
 # Code source: Patrick Kunzmann
@@ -72,7 +72,7 @@ for source in all_sources[:20]:
 # Much better.
 # For the alignment (required for sequence logo) we need to extract the
 # slice of the sequence, that belongs to the DNA-binding site.
-# Hence, we simply index the each sequence with the feature for the
+# Hence, we simply index each sequence with the feature for the
 # binding site and remove those sequences, that do not have a record
 # specifying the required feature.
 #

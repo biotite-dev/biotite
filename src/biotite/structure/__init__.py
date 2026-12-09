@@ -3,19 +3,19 @@ A subpackage for handling molecular structures.
 
 In this context an atom is described by two kinds of attributes: the
 coordinates and the annotations. The annotations include information
-about polypetide chain id, residue id, residue name, hetero atom
+about polypeptide chain id, residue id, residue name, hetero atom
 information, atom name and optionally more. The coordinates are a
 `NumPy` float :class:`ndarray` of length 3, containing the x, y and z
 coordinates.
 
-An :class:`Atom` contains data for a single atom, it stores the
+An :class:`Atom` contains data for a single atom. It stores the
 annotations as scalar values and the coordinates as length 3
 :class:`ndarray`.
 
 An :class:`AtomArray` stores data for an entire structure model
 containing *n* atoms.
 Therefore the annotations are represented as :class:`ndarray` objects of
-length *n*, the so called annotation arrays.
+length *n*, the so-called annotation arrays.
 The coordinates are a *(n x 3)* :class:`ndarray`.
 
 An :class:`AtomArrayStack` stores data for *m* models, where each model
@@ -24,7 +24,7 @@ Hence, the annotation arrays are represented as :class:`ndarray` objects
 of length *n* like the :class:`AtomArray`, while the coordinates are a
 *(m x n x 3)* :class:`ndarray`.
 
-Like an :class:`AtomArray` can be iterated to obtain :class:`Atom`
+Just as an :class:`AtomArray` can be iterated to obtain :class:`Atom`
 objects, an :class:`AtomArrayStack` yields :class:`AtomArray` objects.
 All three types must not be subclassed.
 
@@ -44,7 +44,7 @@ element    string (U2)  'C','O','SE', ...  Chemical Element
 
 For all :class:`Atom`, :class:`AtomArray` and :class:`AtomArrayStack`
 objects these annotations are initially set with default values.
-Additionally to these annotations, an arbitrary amount of annotation
+In addition to these annotations, an arbitrary number of annotation
 categories can be added via :func:`add_annotation()` or
 :func:`set_annotation()`.
 The annotation arrays can be accessed either via the method

@@ -58,13 +58,13 @@ def plot_atoms(
 
     Notes
     -----
-    This is a very simple visualization tools for quick visual analysis
+    This is a very simple visualization tool for quick visual analysis
     of a structure.
     For publication-ready molecular images the usage of a dedicated
     molecular visualization tool is recommended.
     """
     if not isinstance(axes, Axes3D):
-        raise ValueError("The given axes mut be an 'Axes3D'")
+        raise ValueError("The given axes must be an 'Axes3D'")
     if atoms.bonds is None:
         raise ValueError("The atom array must have an associated bond list")
 
@@ -72,9 +72,9 @@ def plot_atoms(
     line_coord = []
     line_colors = []
     for index1, index2 in atoms.bonds.as_array()[:, :2]:
-        # Every connection consist of two lines:
+        # Every connection consists of two lines:
         # One from the first atom to the center
-        # and from from the second atom to the center
+        # and from the second atom to the center
         line_start = atoms.coord[index1]
         line_end = atoms.coord[index2]
         line_center = (line_start + line_end) / 2
@@ -170,13 +170,13 @@ def plot_ball_and_stick_model(
 
     Notes
     -----
-    This is a very simple visualization tools for quick visual analysis
+    This is a very simple visualization tool for quick visual analysis
     of a structure.
     For publication-ready molecular images the usage of a dedicated
     molecular visualization tool is recommended.
     """
     if not isinstance(axes, Axes3D):
-        raise ValueError("The given axes mut be an 'Axes3D'")
+        raise ValueError("The given axes must be an 'Axes3D'")
     if atoms.bonds is None:
         raise ValueError("The atom array must have an associated bond list")
 

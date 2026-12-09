@@ -43,7 +43,7 @@ Second example: Creating a molecule from SMILES
 Although the *Chemical Component Dictionary* accessible from
 :mod:`biotite.structure.info` already provides all compounds found in the PDB,
 there are a myriad of compounds out there that are not part of it.
-One way to to obtain them as :class:`.AtomArray` is passing a *SMILES* string to
+One way to obtain them as :class:`.AtomArray` is to pass a *SMILES* string to
 *RDKit* to obtain the topology of the molecule and then computing the coordinates.
 
 .. jupyter-execute::

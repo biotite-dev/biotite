@@ -76,7 +76,7 @@ def _check_brackets(term: str) -> bool:
 
     Parameters
     ----------
-    term: str
+    term : str
         The search term.
 
     Returns
@@ -108,7 +108,7 @@ class SimpleQuery(Query):
     combination via 'AND', 'OR' or 'NOT'. A query consists of a search
     term and an optional field.
 
-    A list of available search fields with description can be found
+    A list of available search fields with descriptions can be found
     `here <https://www.uniprot.org/help/query-fields>`_.
 
     Parameters
@@ -277,7 +277,7 @@ def search(query: Query, number: int = 500) -> list[str]:
 
     Notes
     -----
-    A list of available search fields with description can be found
+    A list of available search fields with descriptions can be found
     `here <https://www.uniprot.org/help/query-fields>`_.
 
     Examples

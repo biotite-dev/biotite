@@ -40,7 +40,7 @@ const REENTRANT_INDEX: i64 = -1;
 const CUSP_TOLERANCE: f32 = 1e-4;
 /// A probe is considered to touch a sphere, if the distance between their surfaces
 /// is smaller than this value.
-/// A probe that touches three spheres, may touch additional spheres, whereas such a
+/// A probe that touches three spheres may touch additional spheres, whereas such a
 /// position is not valid for a probe that touches two spheres.
 const CONTACT_TOLERANCE: f32 = 1e-4;
 /// Probes that touch three spheres are considered to be the same probe touching more

@@ -65,7 +65,7 @@ _canonical_aa_list = [
 ]
 _canonical_nucleotide_list = ["A", "DA", "G", "DG", "C", "DC", "U", "DT"]
 
-# Residue names of solvent molecules non only in CCD, but also from modeling software
+# Residue names of solvent molecules not only in CCD, but also from modeling software
 _solvent_list = ["HOH", "DOD", "SOL", "WAT", "H2O", "TIP3", "TIP4", "TIP5"]
 
 _peptide_backbone_atoms = ["N", "CA", "C"]
@@ -173,7 +173,7 @@ def filter_nucleotides(
     Notes
     -----
     Nucleotides are identified according to the PDB chemical component
-    dictionary. A residue is considered a nucleotide if it its
+    dictionary. A residue is considered a nucleotide if its
     ``_chem_comp.type`` property has one of the following values (case
     insensitive):
 
@@ -226,7 +226,7 @@ def filter_amino_acids(
     Notes
     -----
     Amino acids are identified according to the PDB chemical component
-    dictionary. A residue is considered an amino acid if it its
+    dictionary. A residue is considered an amino acid if its
     ``_chem_comp.type`` property has one of the following values (case
     insensitive):
 
@@ -261,7 +261,7 @@ def filter_carbohydrates(
     Notes
     -----
     Carbohydrates are identified according to the PDB chemical component
-    dictionary. A residue is considered a carbohydrate if it its
+    dictionary. A residue is considered a carbohydrate if its
     ``_chem_comp.type`` property has one of the following values (case
     insensitive):
 
@@ -357,7 +357,7 @@ def filter_linear_bond_continuity(
     array : AtomArray
         The array to filter.
     min_len : float
-        Minmum bond length.
+        Minimum bond length.
     max_len : float
         Maximum bond length.
 
@@ -414,7 +414,7 @@ def filter_polymer(
     -------
     filter : ndarray, dtype=bool
         This array is `True` for all indices in `array`, where atoms belong to
-        consecutive polymer entity having at least `min_size` monomers.
+        a consecutive polymer entity having at least `min_size` monomers.
     """
     # Import `check_res_id_continuity` here to avoid circular imports
     from biotite.structure.integrity import check_res_id_continuity
@@ -458,14 +458,14 @@ def filter_intersection(
 
     An atom is defined as existent in the second array, if there is an
     atom in the second array that has the same annotation values in all
-    categories that exists in both arrays.
+    categories that exist in both arrays.
 
     Parameters
     ----------
     array : AtomArray or AtomArrayStack
         The array to be filtered.
     intersect : AtomArray
-        Atoms in `array` that also exists in `intersect` are filtered.
+        Atoms in `array` that also exist in `intersect` are filtered.
     categories : list of str, optional
         If specified, the given annotation categories are checked for equality in both
         arrays.
@@ -560,7 +560,7 @@ def filter_first_altloc(
     The function will be rarely used by the end user, since this kind
     of filtering is usually automatically performed, when the structure
     is loaded from a file.
-    The exception are structures that were read with `altloc` set to
+    The exceptions are structures that were read with `altloc` set to
     `True`.
 
     Examples
@@ -638,7 +638,7 @@ def filter_highest_occupancy_altloc(
     The function will be rarely used by the end user, since this kind
     of filtering is usually automatically performed, when the structure
     is loaded from a file.
-    The exception are structures that were read with ``altloc`` set to
+    The exceptions are structures that were read with ``altloc`` set to
     ``True``.
 
     Examples

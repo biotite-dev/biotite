@@ -54,7 +54,7 @@ def space_group_transforms(
     Returns
     -------
     transformations : list of RigidTransformation
-        The transformations that creates the symmetric copies of a structure in a unit
+        The transformations that create the symmetric copies of a structure in a unit
         cell of the given space group.
         Note that the transformations need to be applied to coordinates in fractions
         of the unit cell and also return fractional coordinates, when applied.
@@ -153,7 +153,7 @@ def vectors_from_unitcell(
     Calculate the three vectors spanning a box from the unit cell
     lengths and angles.
 
-    The return value of this function are the three box vectors as
+    The return values of this function are the three box vectors as
     required for the :attr:`box` attribute in atom arrays and stacks.
 
     Parameters
@@ -239,7 +239,7 @@ def box_volume(
     box: NDArray2[XYZ, XYZ, np.floating] | NDArray3[M, XYZ, XYZ, np.floating],
 ) -> np.floating | NDArray1[M, np.floating]:
     """
-    Get the volume of one ore multiple boxes.
+    Get the volume of one or multiple boxes.
 
     Parameters
     ----------
@@ -521,7 +521,7 @@ def move_inside_box(
     -------
     moved_coord : ndarray, dtype=float, shape=(3,) or shape=(n,3) or shape=(m,n,3)
         The moved coordinates.
-        Has the same shape is the input `coord`.
+        Has the same shape as the input `coord`.
 
     Examples
     --------
@@ -568,7 +568,7 @@ def remove_pbc(
         The :attr:`box` attribute must be set in the structure.
         An associated :attr:`bonds` attribute is recommended.
     selection : ndarray, dtype=bool, shape=(n,)
-        Specifies which parts of `atoms` are sanitized, i.e the
+        Specifies which parts of `atoms` are sanitized, i.e. the
         segmentation is removed.
 
     Returns
@@ -585,7 +585,7 @@ def remove_pbc(
     -----
     This function ensures that adjacent atoms in the input
     :class:`AtomArray`/:class:`AtomArrayStack` are spatially close to
-    each other, i.e. their distance to each other is be smaller than the
+    each other, i.e. their distance to each other is smaller than the
     half box size.
     """
     # Avoid circular import
@@ -831,7 +831,7 @@ def is_orthogonal(
 
     Returns
     -------
-    is_orthgonal : bool or ndarray, shape=(m,), dtype=bool
+    is_orthogonal : bool or ndarray, shape=(m,), dtype=bool
         True, if the box vectors are orthogonal, false otherwise.
 
     Notes

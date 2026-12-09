@@ -6,7 +6,7 @@ Multiple sequence alignments
 .. currentmodule:: biotite.application.muscle
 
 The :mod:`biotite.application` subpackage provides interfaces to various
-*multiple sequence alignments* (MSAs) programs.
+*multiple sequence alignment* (MSA) programs.
 For our example we choose the software MUSCLE:
 The subpackage :mod:`biotite.application.muscle` contains the class
 :class:`Muscle3App` that does the job.

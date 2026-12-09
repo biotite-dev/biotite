@@ -76,7 +76,7 @@ def _assert_plausible_omega(omega):
     # Remove nan values
     omega = omega.flatten()
     omega = np.abs(omega[~np.isnan(omega)])
-    # Omega should be always approximately pi
+    # Omega should always be approximately pi
     assert omega.tolist() == pytest.approx([np.pi] * len(omega), rel=0.6)
 
 
@@ -256,7 +256,7 @@ def test_nucleotide_dihedrals_full_structure():
     chi_angles = struc.nucleotide_dihedral_side_chain(atoms)
 
     # For nucleotide residues the dihedral angles should be defined
-    # (with exception of some backbone angles, as they are missing at the termini)
+    # (with the exception of some backbone angles, as they are missing at the termini)
     assert np.all(np.isfinite(bb_angles[nucleotide_mask]).any(axis=-1))
     assert np.all(np.isfinite(chi_angles[nucleotide_mask]))
     # For non-nucleotide residues all angles should be NaN

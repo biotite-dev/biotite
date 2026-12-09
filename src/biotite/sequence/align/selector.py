@@ -455,12 +455,12 @@ class SyncmerSelector(Selector[S]):
         """
         Get indices of *k-mers* that are syncmers, based on `min_pos`,
         the position of the minimum *s-mer* in each *k-mer*.
-        Syncmers are k-mers whose the minimum s-mer is at (one of)
-        the given offet position(s).
+        Syncmers are k-mers for which the minimum s-mer is at (one of)
+        the given offset position(s).
         """
         syncmer_mask = np.zeros(len(min_pos), dtype=bool)
         for offset in self._offset:
-            # For the usual number of offsets, this 'loop'-appoach is
+            # For the usual number of offsets, this 'loop'-approach is
             # faster than np.isin()
             syncmer_mask |= min_pos == offset
         return np.where(syncmer_mask)[0].astype(np.uint32)
@@ -472,7 +472,7 @@ class CachedSyncmerSelector(SyncmerSelector[S]):
 
     Selects the *syncmers* in sequences.
 
-    Fulsfills the same purpose as :class:`SyncmerSelector`, but
+    Fulfills the same purpose as :class:`SyncmerSelector`, but
     precomputes for each possible *k-mer*, whether it is a syncmer,
     at initialization.
     Hence, syncmer selection is faster at the cost of longer
@@ -523,7 +523,7 @@ class CachedSyncmerSelector(SyncmerSelector[S]):
     -----
     Both the initialization time and memory requirements are
     proportional to the size of the `kmer_alphabet`, i.e. :math:`n^k`.
-    Hence, it is adviced to use this class only for rather small
+    Hence, it is advisable to use this class only for rather small
     alphabets.
 
     References
@@ -536,7 +536,7 @@ class CachedSyncmerSelector(SyncmerSelector[S]):
 
     >>> sequence = NucleotideSequence("GGCAAGTGACA")
     >>> kmer_alph = KmerAlphabet(sequence.alphabet, k=5)
-    >>> # The initialization can quite a long time for large *k-mer* alphabets...
+    >>> # The initialization can take quite a long time for large *k-mer* alphabets...
     >>> closed_syncmer_selector = CachedSyncmerSelector(
     ...     sequence.alphabet,
     ...     # The same k as in the KmerAlphabet

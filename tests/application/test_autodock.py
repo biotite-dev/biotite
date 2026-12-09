@@ -72,7 +72,7 @@ def test_docking(flexible):
     not_nan_mask = ~np.isnan(test_ligand_coord).any(axis=-1)
     ref_ligand_coord = ref_ligand_coord[not_nan_mask]
     test_ligand_coord = test_ligand_coord[not_nan_mask]
-    # Check if it least one atom is preserved
+    # Check if at least one atom is preserved
     assert test_ligand_coord.shape[1] > 0
     rmsd = struc.rmsd(ref_ligand_coord, test_ligand_coord)
     # The deviation of the best pose from the real conformation
@@ -85,7 +85,7 @@ def test_docking(flexible):
         not_nan_mask = ~np.isnan(test_receptor_coord).any(axis=-1)
         ref_receptor_coord = receptor[not_nan_mask]
         test_receptor_coord = test_receptor_coord[not_nan_mask]
-        # Check if it least one atom is preserved
+        # Check if at least one atom is preserved
         assert test_receptor_coord.shape[1] > 0
         # The flexible residues should only have a small deviation
         assert (

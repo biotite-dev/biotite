@@ -65,7 +65,7 @@ class Location:
            - **UNK_LOC** - The exact position is unknown, but it is at a
              single base/residue between the first and last residue of
              the :class:`Location`, inclusive
-           - **BETWEEN** - The position is between to consecutive
+           - **BETWEEN** - The position is between two consecutive
              bases/residues.
         """
 
@@ -170,8 +170,8 @@ class Feature(Copyable):
     qual : dict, optional
         Maps feature qualifiers to their corresponding values.
         The keys are always strings. A value is either a string or
-        ``None`` if the qualifier key do not has a value.
-        If key has multiple values, the values are separated by a
+        ``None`` if the qualifier key does not have a value.
+        If the key has multiple values, the values are separated by a
         line break.
 
     Attributes
@@ -186,8 +186,8 @@ class Feature(Copyable):
     qual : dict
         Maps feature qualifiers to their corresponding values.
         The keys are always strings. A value is either a string or
-        ``None`` if the qualifier key do not has a value.
-        If key has multiple values, the values are separated by a
+        ``None`` if the qualifier key does not have a value.
+        If the key has multiple values, the values are separated by a
         line break.
     """
 
@@ -289,7 +289,7 @@ class Annotation(Copyable):
     indexing:
     When using slice indices in Annotation objects, a subannotation is
     created, containing copies of all :class:`Feature` objects whose
-    first and last base/residue are in range of the slice.
+    first and last base/residue are in the range of the slice.
     If the slice starts after the first base/residue or/and the slice
     ends before the last residue, the position out of range is set to
     the boundaries of the slice (the :class:`Feature` is truncated).
@@ -310,7 +310,7 @@ class Annotation(Copyable):
 
     Integers or other index types are not supported. If you want to
     obtain the :class:`Feature` instances from the :class:`Annotation`
-    you need to  iterate over it.
+    you need to iterate over it.
     The iteration has no defined order.
     Alternatively, you can obtain a copy of the internal
     :class:`Feature` set via :func:`get_features()`.
@@ -542,14 +542,14 @@ class AnnotatedSequence(Copyable):
 
     Indexing an :class:`AnnotatedSequence` with a slice returns another
     :class:`AnnotatedSequence` with the corresponding subannotation and
-    a sequence start corrected subsequence, i.e. indexing starts at 1
+    a subsequence with the sequence start corrected, i.e. indexing starts at 1
     with the default sequence start 1.
     The sequence start in the newly created :class:`AnnotatedSequence`
     is the start of the slice.
     Furthermore, integer indices are allowed in which case the
     corresponding symbol of the sequence is returned (also sequence
     start corrected).
-    In both cases the index must be in range of the sequence, e.g. if
+    In both cases the index must be in the range of the sequence, e.g. if
     sequence start is 1, index 0 is not allowed.
     Negative indices do not mean indexing from the end of the sequence,
     in contrast to the behavior in :class:`Sequence` objects.
@@ -564,7 +564,7 @@ class AnnotatedSequence(Copyable):
     replacing the locations of the
     :class:`Feature`, i.e. it is the inverse operation of getting the
     sequence with a :class:`Feature`.
-    Note the the replacing sequence must have the same length as the
+    Note that the replacement sequence must have the same length as the
     sequence of the :class:`Feature` index.
 
     Parameters

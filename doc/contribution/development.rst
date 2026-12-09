@@ -35,7 +35,7 @@ in bioinformatics, you might consider opening an issue on *GitHub* or reach
 out to the maintainers.
 
 Small *helper classes* for a functionality (for example an :class:`Enum` for a
-function parameter) is also permitted, as long as it does not introduce a
+function parameter) are also permitted, as long as they do not introduce a
 redundancy with the classes mentioned above.
 
 Python version and interpreter
@@ -91,18 +91,18 @@ necessary.
 In this case add your special dependency to the list of extra
 requirements in ``install.rst``.
 The import statement for the dependency should be located directly inside the
-function or class, rather than module level, to ensure that the package is not
+function or class, rather than at module level, to ensure that the package is not
 required for any other functionality or for building the API documentation.
 
-An example for this approach are the plotting functions in
+Examples of this approach are the plotting functions in
 :mod:`biotite.sequence.graphics`, that require *Matplotlib*.
 
 Code efficiency
 ---------------
-The central aims of *Biotite* are that it is both, convenient and fast.
+The central aims of *Biotite* are that it is both convenient and fast.
 Therefore, the code should be vectorized as much as possible using *NumPy*.
 
-In cases the problem cannot be reasonably or conveniently solved this way,
+In cases where the problem cannot be reasonably or conveniently solved this way,
 writing modules in *Rust*  using `PyO3 <https://pyo3.rs>` is the
 preferred way to go.
 The *Rust* part of the codebase is located in ``src/rust/`` and mirrors the

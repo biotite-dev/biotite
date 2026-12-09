@@ -155,7 +155,7 @@ Second example: Simulating water in vacuum
 Although simulating a single molecule of water is a frankly boring application,
 it demonstrates the usage of custom forces in *OpenMM*:
 Instead of creating a :class:`openmm.openmm.System` from a
-:class:`openmm.app.topology.Topology`, we could alternatively creating it manually,
+:class:`openmm.app.topology.Topology`, we could alternatively create it manually,
 allowing us to customize the forces. And because ``Force`` objects use atom indices to
 define interacting atoms and :func:`to_system()` creates a system with the same
 atom ordering as the input :class:`.AtomArray`, we can directly use atom indices
@@ -226,7 +226,7 @@ trajectory, analogous to the snippets shown above.
 .. jupyter-execute::
 
     # In this case we can reuse the input structure as template,
-    # as not atoms have been added or removed
+    # as no atoms have been added or removed
     trajectory = openmm_interface.from_states(water, states)
     # Superimpose the frames
     trajectory = struc.superimpose(trajectory[0], trajectory).apply(trajectory)

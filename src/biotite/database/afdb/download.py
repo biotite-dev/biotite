@@ -186,7 +186,7 @@ def _get_file_url(session: requests.Session, id: str, format: _AfdbFormat) -> st
 
 def _extract_id(id: str) -> str:
     """
-    Extract a AFDB compatible UniProt ID from the given qualifier.
+    Extract an AFDB-compatible UniProt ID from the given qualifier.
     This may comprise
 
     - Directly the UniProt ID (e.g. ``P12345``) (trivial case)

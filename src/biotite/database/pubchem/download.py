@@ -137,17 +137,17 @@ def fetch(
     cids : int or iterable object of int
         A single compound ID (CID) or a list of CIDs of the structure(s)
         to be downloaded.
-    format : {'sdf', 'asnt' 'asnb', 'xml', 'json', 'jsonp', 'png'}
+    format : {'sdf', 'asnt', 'asnb', 'xml', 'json', 'jsonp', 'png'}
         The format of the files to be downloaded.
     target_path : str or PathLike, optional
         The target directory of the downloaded files.
         By default, the file content is stored in a file-like object
         (:class:`StringIO` or :class:`BytesIO`, respectively).
     as_structural_formula : bool, optional
-        If set to true, the structural formula is download instead of
-        an 3D conformer.
-        This means that coordinates lie in th xy-plane and represent
-        the positions atoms would have an a structural formula
+        If set to true, the structural formula is downloaded instead of
+        a 3D conformer.
+        This means that coordinates lie in the xy-plane and represent
+        the positions atoms would have in a structural formula
         representation.
     overwrite : bool, optional
         If true, existing files will be overwritten.
@@ -176,11 +176,11 @@ def fetch(
     throttle_status : ThrottleStatus or None
         The :class:`ThrottleStatus` obtained from the server response.
         If multiple CIDs are requested, the :class:`ThrottleStatus` of
-        of the final response is returned.
+        the final response is returned.
         This can be used for custom request throttling, for example.
         ``None`` is returned if no HTTP request was actually made,
         because all requested files were already cached on disk.
-        Only returned, if `return_throttle_status` is set to true.
+        Only returned if `return_throttle_status` is set to true.
 
     Examples
     --------
@@ -306,7 +306,7 @@ def fetch_property(
 
     Parameters
     ----------
-    cids : int or iterable object or int
+    cids : int or iterable object of int
         A single compound ID (CID) or a list of CIDs to get the property
         for.
     name : str
@@ -334,7 +334,7 @@ def fetch_property(
     throttle_status : ThrottleStatus
         The :class:`ThrottleStatus` obtained from the server response.
         This can be used for custom request throttling, for example.
-        Only returned, if `return_throttle_status` is set to true.
+        Only returned if `return_throttle_status` is set to true.
 
     Examples
     --------

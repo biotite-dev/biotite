@@ -2,7 +2,7 @@
 Arrangement of beta-sheets
 ==========================
 
-This scripts plots the arrangements of strands in selected β-sheets of a
+This script plots the arrangements of strands in selected β-sheets of a
 protein structure.
 The information is entirely taken from the ``struct_sheet_order`` and
 ``struct_sheet_range`` categories of the corresponding *PDBx* file
@@ -227,7 +227,7 @@ for graph in sheet_graphs.values():
             raise ValueError("Conflicting arrow directions from adjacent strands")
 
 ########################################################################
-# No we have got all positioning information we need to start plotting.
+# Now we have got all positioning information we need to start plotting.
 
 fig, ax = plt.subplots(figsize=FIG_SIZE)
 

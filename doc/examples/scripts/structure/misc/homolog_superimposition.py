@@ -5,7 +5,7 @@ Superimposition of homologous protein structures
 This script superimposes the structure of a streptavidin monomer into an avidin monomer.
 
 - *Green*:  Avidin
-- *Orange*: Strepatvidin
+- *Orange*: Streptavidin
 """
 
 # Code source: Patrick Kunzmann

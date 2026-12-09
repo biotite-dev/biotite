@@ -252,7 +252,7 @@ class ShapePlotter(graphics.SymbolPlotter):
     def _draw_polygon(self, bbox, color, coord):
         from matplotlib.patches import Polygon
 
-        # Transfom unit coordinates to fit Bbox
+        # Transform unit coordinates to fit Bbox
         coord = coord.copy()
         coord *= bbox.width
         coord += bbox.p0
@@ -299,7 +299,7 @@ def plot_alignment_shapes(
     axes.get_figure().patch.set_facecolor("#181818")
 
 
-# Using cyclotide sequences as example
+# Using cyclotide sequences as an example
 query = entrez.SimpleQuery("Cyclotide") & entrez.SimpleQuery(
     "cter"
 ) & entrez.SimpleQuery("srcdb_swiss-prot", field="Properties") ^ entrez.SimpleQuery(

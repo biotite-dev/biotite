@@ -70,7 +70,7 @@ def plot_plasmid_map(
         The length of the arrow heads as percentage of the radius
         at which the respective arrow is plotted.
     label : str, optional
-        The central label of the plot. Ususally the plasmid name.
+        The central label of the plot. Usually the plasmid name.
     face_properties : dict, optional
         A dictionary of properties given to the patches that make up the
         feature arrows/arcs.
@@ -99,7 +99,7 @@ def plot_plasmid_map(
 
             True, if the direction of the feature should be indicated by
             an arrow.
-            Otherwise, the feature is plotted is arc.
+            Otherwise, the feature is plotted as an arc.
 
         - *face_color* : tuple or str, optional
 
@@ -287,7 +287,7 @@ try:
                 for row in range(row_count)
             ]
 
-            # Arrange the feature indicators in an way,
+            # Arrange the feature indicators in a way,
             # that there is no overlap between them
             for feature, indicators_for_feature in zip(
                 self._features, self._all_indicators
@@ -595,7 +595,7 @@ except ImportError:
 def _loc_to_rad(loc: int, plasmid_size: int) -> float:
     if loc > plasmid_size:
         raise ValueError(
-            f"Location {loc} is larger then the plasmid size of {plasmid_size}"
+            f"Location {loc} is larger than the plasmid size of {plasmid_size}"
         )
     # Location starts at 1 -> (loc-1)
     return ((loc - 1) / plasmid_size) * 2 * np.pi
@@ -621,7 +621,7 @@ def _merge_over_periodic_boundary(feature: Feature, plasmid_size: int) -> Featur
         new_locs.remove(last_loc)
         new_locs.add(
             Location(
-                # the fist base is now at negative location
+                # the first base is now at negative location
                 # by shifting by one plasmid 'period'
                 first=last_loc.first - plasmid_size,
                 last=first_loc.last,

@@ -170,7 +170,7 @@ class _AtomArrayBase(Copyable, metaclass=abc.ABCMeta):
             The annotation array.
         """
         if category not in self._annot:
-            raise ValueError(f"Annotation category '{category}' is not existing")
+            raise ValueError(f"Annotation category '{category}' does not exist")
         return self._annot[category]
 
     def set_annotation(self, category: str, array: np.ndarray | Sequence[Any]) -> None:
@@ -486,7 +486,7 @@ class Atom(Copyable):
     """
     A representation of a single atom.
 
-    The coordinates an annotations can be accessed directly.
+    The coordinates and annotations can be accessed directly.
     A detailed description of each annotation category can be viewed
     :doc:`here </apidoc/biotite.structure>`.
 
@@ -607,7 +607,7 @@ class AtomArray(_AtomArrayBase, Sequence[Atom], Generic[N]):
 
     An :class:`AtomArray` can be seen as a list of :class:`Atom`
     instances.
-    Instead of using directly a list, this class uses an *NumPy*
+    Instead of using directly a list, this class uses a *NumPy*
     :class:`ndarray` for each annotation category and the coordinates.
     These
     coordinates can be accessed directly via the :attr:`coord`
@@ -620,7 +620,7 @@ class AtomArray(_AtomArrayBase, Sequence[Atom], Generic[N]):
     A detailed description of each annotation category can be viewed
     :doc:`here </apidoc/biotite.structure>`.
 
-    In order to get an an subarray of an :class:`AtomArray`,
+    In order to get a subarray of an :class:`AtomArray`,
     *NumPy* style indexing is used.
     This includes slices, boolean arrays, index arrays and even
     *Ellipsis* notation.
@@ -828,7 +828,7 @@ class AtomArray(_AtomArrayBase, Sequence[Atom], Generic[N]):
         Parameters
         ----------
         index : int
-            The position, where the atom is set.
+            The position where the atom is set.
         atom : Atom
             The atom to be set.
         """
@@ -863,13 +863,13 @@ class AtomArray(_AtomArrayBase, Sequence[Atom], Generic[N]):
         Parameters
         ----------
         item : object
-            Object to campare the array with.
+            Object to compare the array with.
 
         Returns
         -------
         equal : bool
             True, if `item` is an :class:`AtomArray`
-            and all its attribute arrays equals the ones of this object.
+            and all its attribute arrays equal the ones of this object.
         """
         if not super().__eq__(item):
             return False
@@ -1088,7 +1088,7 @@ class AtomArrayStack(_AtomArrayBase, Sequence[AtomArray], Generic[M, N]):
         self, index: Any
     ) -> Atom | AtomArray[Any] | AtomArrayStack[Any, Any]:
         """
-        Obtain the atom array instance or an substack at the specified
+        Obtain the atom array instance or a substack at the specified
         index.
 
         Parameters
@@ -1146,7 +1146,7 @@ class AtomArrayStack(_AtomArrayBase, Sequence[AtomArray], Generic[M, N]):
         Parameters
         ----------
         index : int
-            The position, where the array atom is set.
+            The position where the atom array is set.
         array : AtomArray
             The atom array to be set.
         """
@@ -1196,13 +1196,13 @@ class AtomArrayStack(_AtomArrayBase, Sequence[AtomArray], Generic[M, N]):
         Parameters
         ----------
         item : object
-            Object to campare the array with.
+            Object to compare the array with.
 
         Returns
         -------
         equal : bool
             True, if `item` is an :class:`AtomArray`
-            and all its attribute arrays equals the ones of this object.
+            and all its attribute arrays equal the ones of this object.
         """
         if not super().__eq__(item):
             return False
@@ -1214,7 +1214,7 @@ class AtomArrayStack(_AtomArrayBase, Sequence[AtomArray], Generic[M, N]):
         """
         Get a string representation of the stack.
 
-        :class:`AtomArray` strings eparated by blank lines
+        :class:`AtomArray` strings separated by blank lines
         and a line indicating the index.
         """
         string = ""
@@ -1534,7 +1534,7 @@ def repeat(
 
     Returns
     -------
-    repeated: AtomArray, shape=(n*k,) or AtomArrayStack, shape=(m,n*k)
+    repeated : AtomArray, shape=(n*k,) or AtomArrayStack, shape=(m,n*k)
         The repeated atoms.
         Whether an :class:`AtomArray` or an :class:`AtomArrayStack` is
         returned depends on the input `atoms`.
@@ -1635,7 +1635,7 @@ def from_template(
     array_stack : AtomArrayStack
         A stack containing the annotation arrays and bonds from
         `template` but the coordinates from `coord` and the boxes from
-        `boxes`.
+        `box`.
     """
     if template.array_length() != coord.shape[-2]:
         raise ValueError(
@@ -1680,13 +1680,13 @@ def coord(
     """
     Get the atom coordinates of the given array.
 
-    This may be directly and :class:`Atom`, :class:`AtomArray` or
+    This may be directly an :class:`Atom`, :class:`AtomArray` or
     :class:`AtomArrayStack` or
     alternatively an (n x 3) or (m x n x 3)  :class:`ndarray`
     containing the coordinates.
 
     Parameters
-    ----------∂
+    ----------
     item : Atom or AtomArray or AtomArrayStack or ndarray
         Returns the :attr:`coord` attribute, if `item` is an
         :class:`Atom`, :class:`AtomArray` or :class:`AtomArrayStack`.

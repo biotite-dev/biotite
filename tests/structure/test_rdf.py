@@ -36,7 +36,7 @@ def test_rdf_consistency():
 
 def test_rdf_bins():
     """
-    Test if RDF produce correct bin ranges.
+    Test if RDF produces correct bin ranges.
     """
     stack = gro.GROFile.read(TEST_FILE).get_structure()
     center = stack[:, 0]

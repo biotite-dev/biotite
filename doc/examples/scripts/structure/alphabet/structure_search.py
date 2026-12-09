@@ -4,7 +4,7 @@ Searching for structural homologs in a protein structure database
 
 The following script implements a protein structure search algorithm akin to `foldseek`
 :footcite:`VanKempen2024`.
-It harnesses the *3Di* alphabet to translate 3D structures into a sequences.
+It harnesses the *3Di* alphabet to translate 3D structures into sequences.
 Structurally homologous regions between these *3Di* sequences can be identified quickly
 using *k-mer* matching followed by ungapped seed extension and finally gapped alignment.
 
@@ -161,7 +161,7 @@ print(f"E-value: {10**log_evalue:.2e}")
 # our query.
 # To get a list of PDB entries we can select from, we search for all entries with at
 # least one peptide chain.
-# Furthermore, we want the resolution be be sufficiently good to resolve side chains.
+# Furthermore, we want the resolution to be sufficiently good to resolve side chains.
 
 pdb_query = rcsb.FieldQuery(
     "rcsb_entry_info.polymer_entity_count_protein", greater_or_equal=1
@@ -251,7 +251,7 @@ chain = chain[struc.filter_amino_acids(chain)]
 query_sequence = strucalph.to_3di(chain)[0][0]
 
 ########################################################################################
-# As a fast first first step we will match the *k-mers* of the query sequence against
+# As a fast first step we will match the *k-mers* of the query sequence against
 # the index of the database.
 # To further boil the matches down to the most promising ones, we require double hits
 # on the same diagonal.
@@ -274,7 +274,7 @@ double_hit_indices = [
 double_hits = matches[double_hit_indices]
 
 ########################################################################################
-# As second step we perform a quick ungapped alignment of the query sequence against
+# As a second step we perform a quick ungapped alignment of the query sequence against
 # the matched database sequences from the previous step.
 # We only keep those hits that meet the given score threshold.
 
@@ -294,7 +294,7 @@ ungapped_scores = np.array(
 accepted_hits = double_hits[ungapped_scores > X_DROP_ACCEPT_THRESHOLD]
 
 ########################################################################################
-# Finally we perform a gapped alignments at the remaining few hits.
+# Finally we perform gapped alignments at the remaining few hits.
 # To avoid computing the complete alignment search space, we use a banded alignment
 # with a fixed band width.
 
@@ -358,13 +358,13 @@ plt.show()
 # Structure superimposition based on alignment
 # --------------------------------------------
 #
-# As bonus, we can use the aligned residues as *'anchors'* for structure
+# As a bonus, we can use the aligned residues as *'anchors'* for structure
 # superimposition.
 # This means, that we superimpose the :math:`C_{\alpha}` atoms of the aligned residues
 # and apply the resulting transformation to the full structure.
 
 # In this example we know there is only one significant alignment
-# and this corresponds to the query and target structure
+# and this corresponds to the query and target structures
 expected_alignment, _ = next(iter(significant_alignments.values()))
 anchor_indices = expected_alignment.trace
 anchor_indices = anchor_indices[(anchor_indices != -1).all(axis=1)]

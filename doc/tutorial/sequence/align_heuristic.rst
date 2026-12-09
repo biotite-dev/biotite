@@ -7,8 +7,8 @@ Heuristic sequence alignments
 
 While the alignment method presented in the previous chapter returns the
 optimal alignment of two sequences, it is not recommended to use this method
-in scenarios where a either many sequences (e.g. an entire database) or
-long sequences (e.g. a genome) is involved:
+in scenarios where either many sequences (e.g. an entire database) or
+long sequences (e.g. a genome) are involved:
 The computation time and memory space requirements scale
 linearly with the length of both sequences, so even if your RAM does
 not overflow, you might need to wait a very long time for your
@@ -80,7 +80,7 @@ in a sequence.
 
 To find matches between two sequences efficiently, *Biotite* provides the
 :class:`KmerTable` class:
-It maps each possible *k-mer* to their positions in the given input
+It maps each possible *k-mer* to its positions in the given input
 reference sequence(s).
 
 .. jupyter-execute::
@@ -107,7 +107,7 @@ A small *k* improves the sensitivity, but gives also a high number of spurious
 matches that must be filtered out later at the cost of computation time.
 In contrast a large *k* will directly only find longer identical stretches,
 but thus might miss shorter homologous regions.
-In literature you can find recommendations for *k*.
+In the literature you can find recommendations for *k*.
 In this simple case we choose rather short 3-mers.
 
 .. jupyter-execute::
@@ -192,13 +192,13 @@ much faster.
 However, like :class:`SeedExtension` they need to be informed with a
 match position to start from.
 Furthermore, in some cases they might not find the optimal alignment, when the
-assumption of the method does not hold for such alignment.
+assumption of the method does not hold for such an alignment.
 In this tutorial we will use :func:`align_banded()`:
 It subsets the alignment space to a (narrow) diagonal band around the match
 position.
 This means, that the method assumes that the alignment does not contain a
 large number of gaps.
-If the optimal alignment would contain many gaps, such alignment would not be
+If the optimal alignment would contain many gaps, such an alignment would not be
 found.
 
 .. jupyter-execute::
@@ -230,7 +230,7 @@ Stage 4: Significance evaluation
 --------------------------------
 Now we have obtained multiple alignments, but which one of them is the
 'correct' one?
-in this simple example, we could simply select the one with the highest
+In this simple example, we could simply select the one with the highest
 similarity score, but this approach is not sound in general:
 A reference sequence might contain multiple regions, that are homologous to the
 query, or none at all.
@@ -285,5 +285,5 @@ For example, commonly a gapped alignment is only started at a match, if there is
 another match on the same diagonal in proximity.
 Furthermore, the parameter selection, e.g. the *k-mer* length, is key to a fast
 but also sensitive alignment procedure.
-However, you can find suitable parameters in literature or run benchmarks by
+However, you can find suitable parameters in the literature or run benchmarks by
 yourself to find appropriate parameters for your application.

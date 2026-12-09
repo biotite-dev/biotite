@@ -53,15 +53,15 @@ def align_banded(
     Perform a local or semi-global alignment within a defined diagonal
     band. :footcite:`Pearson1988`
 
-    The function requires two diagonals that defines the lower
+    The function requires two diagonals that define the lower
     and upper limit of the alignment band.
     A diagonal is an integer defined as :math:`D = j - i`, where *i* and
     *j* are sequence positions in the first and second sequence,
     respectively.
     This means that two symbols at position *i* and *j* can only be
     aligned to each other, if :math:`D_L \leq j - i \leq D_U`.
-    With increasing width of the diagonal band, the probability to find
-    the optimal alignment, but also the computation time increases.
+    With increasing width of the diagonal band, both the probability of finding
+    the optimal alignment and the computation time increase.
 
     Parameters
     ----------
@@ -110,7 +110,7 @@ def align_banded(
     --------
     align_optimal
         Guarantees to find the optimal alignment at the cost of greater
-        compuation time and memory requirements.
+        computation time and memory requirements.
 
     Notes
     -----
@@ -140,7 +140,7 @@ def align_banded(
     The most significant difference is that not the complete alignment
     table is filled, but only the cells that lie within the diagonal
     band.
-    Furthermore, to reduce also the space requirements the diagnoal band
+    Furthermore, to also reduce the space requirements, the diagonal band
     is 'straightened', i.e. the table's rows are indented to the left.
     Hence, this table
 

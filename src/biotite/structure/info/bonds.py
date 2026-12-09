@@ -80,8 +80,8 @@ def bonds_in_residue(res_name: str) -> dict[tuple[str, str], BondType]:
     Warnings
     --------
     Treat the returned dictionary as immutable.
-    Modifying the dictionary may lead to unexpected behavior.
-    In other functionalities throughout *Biotite* that uses this
+    Modifying the dictionary may lead to unexpected behavior
+    in other functionalities throughout *Biotite* that use this
     function.
 
     Notes

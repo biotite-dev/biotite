@@ -21,7 +21,7 @@ class FastaFile(TextFile, MutableMapping[str, str]):
     and ends at the next header line or at the end of file.
     The header along with its sequence forms an entry.
 
-    This class is used in a dictionary like manner, implementing the
+    This class is used in a dictionary-like manner, implementing the
     :class:`MutableMapping` interface:
     Headers (without the leading ``>``) are used as keys,
     and strings containing the sequences are the corresponding values.
@@ -31,7 +31,7 @@ class FastaFile(TextFile, MutableMapping[str, str]):
     Parameters
     ----------
     chars_per_line : int, optional
-        The number characters in a line containing sequence data
+        The number of characters in a line containing sequence data
         after which a line break is inserted.
         Only relevant, when adding sequences to a file.
         By default each sequence is put into one line.
@@ -83,7 +83,7 @@ class FastaFile(TextFile, MutableMapping[str, str]):
             The file to be read.
             Alternatively a file path can be supplied.
         chars_per_line : int, optional
-            The number characters in a line containing sequence data
+            The number of characters in a line containing sequence data
             after which a line break is inserted.
             Only relevant, when adding sequences to a file.
             By default each sequence is put into one line.
@@ -276,10 +276,10 @@ class FastaFile(TextFile, MutableMapping[str, str]):
             Alternatively a file path can be supplied.
         items : generator or array-like of tuple(str, str)
             The entries to be written into the file.
-            Each entry consists of an header string and a sequence
+            Each entry consists of a header string and a sequence
             string.
         chars_per_line : int, optional
-            The number characters in a line containing sequence data
+            The number of characters in a line containing sequence data
             after which a line break is inserted.
             By default each sequence is put into one line.
 

@@ -8,7 +8,7 @@ The following script visualizes the sequence alignment of six proteins
 of the human Phosphoinositide 3-kinase (PI3K) family, including PI3K
 itself.
 
-At first we fetch the respective sequences. and align them using
+At first we fetch the respective sequences and align them using
 *Clustal Omega*.
 """
 
@@ -128,7 +128,7 @@ figure.tight_layout()
 # PI3K sequence, comprising the more conserved parts.
 #
 # Since the alignment is still relatively long, we will reduce the
-# size of the font and the backgrounbd boxes, to fit more alignment
+# size of the font and the background boxes, to fit more alignment
 # columns into one line.
 
 # Find start position and exclusive stop position of 'PI3K' sequence

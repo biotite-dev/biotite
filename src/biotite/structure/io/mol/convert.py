@@ -17,7 +17,7 @@ def get_structure(
     """
     Get an :class:`AtomArray` from the MOL file.
 
-    Ths function is a thin wrapper around
+    This function is a thin wrapper around
     :meth:`MOLFile.get_structure()`.
 
     Parameters
@@ -53,7 +53,7 @@ def set_structure(
     """
     Set the :class:`AtomArray` for the MOL file.
 
-    Ths function is a thin wrapper around
+    This function is a thin wrapper around
     :meth:`MOLFile.set_structure()`.
 
     Parameters

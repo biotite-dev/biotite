@@ -59,7 +59,7 @@ def test_random_permutation_randomness():
     # all mapped values should be unique as well
     assert len(np.unique(order)) == SEQ_LENGTH
     # Peak of distribution should be at FRAME_SIZE / 2 since an equal
-    # number of positive and negative integers are expected
+    # number of positive and negative integers is expected
     assert np.argmax(distribution) == FRAME_SIZE // 2
 
 
@@ -113,7 +113,7 @@ def test_min_max(kmer_range, permutation):
     # No value should be outside range
     assert np.all(order >= permutation.min)
     assert np.all(order <= permutation.max)
-    # At least of value should be near end of range
+    # At least one value should be near end of range
     permutation_range = permutation.max - permutation.min + 1
     assert np.any(order <= permutation.min + permutation_range * TOLERANCE)
     assert np.any(order >= permutation.max - permutation_range * TOLERANCE)

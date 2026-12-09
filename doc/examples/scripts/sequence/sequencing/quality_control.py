@@ -71,8 +71,8 @@ ax.legend(loc="lower left")
 fig.tight_layout()
 
 ########################################################################
-# We can see that the Phred scores sharply increases the first few bases
-# and then slowly drops with the length of the read, but overall,
+# We can see that the Phred scores sharply increase over the first few bases
+# and then slowly drop with the length of the read, but overall,
 # the quality is quite good.
 # This behavior is quite common for *Illumina* sequencers.
 #
@@ -209,4 +209,4 @@ plt.show()
 # Usually one would expect, that most sequences occur only once and the
 # following duplication numbers become decreasingly likely.
 # However, in this case we have another peak at around 60 duplications.
-# And one read is even repeated astonishing 161 times!
+# And one read is even repeated an astonishing 161 times!

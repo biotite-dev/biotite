@@ -185,7 +185,7 @@ def _index_attributes(
     attribute_index : dict( tuple(str, str) -> (str, Source))
         Maps the combination of (sub)package name and attribute to
         the name of a Python module and to the source type.
-    extension_line_index : dict( tuple(str, str) -> tuple(int, int) ) )
+    extension_line_index : dict( tuple(str, str) -> tuple(int, int) )
         Maps the combination of (sub)package name and attribute to
         the first and last line in a Rust extension module.
         Does not contain entries for attributes that are not part of an
@@ -235,10 +235,10 @@ def _index_attributes(
         module = import_module(module_name)
 
         if not hasattr(module, "__all__"):
-            raise AttributeError(f"Module {module_name} has not attribute '__all__'")
+            raise AttributeError(f"Module {module_name} has no attribute '__all__'")
         # Only index attributes from modules that are available
         # via respective Biotite (sub-)package
-        # If a the attribute is available, the module was imported in
+        # If the attribute is available, the module was imported in
         # the '__init__.py' -> Expect that all attributes from module
         # are available in package
         # For example 'biotite.structure.util' is only used for internal
