@@ -2,10 +2,10 @@
 This subpackage provides an interface to
 `MolViewSpec <https://molstar.org/mol-view-spec/>`_ (*MVS*), a declarative format
 for describing molecular visualizations.
-It allows describing the visualization of an :class:`.AtomArray` or
-:class:`.AtomArrayStack` via a :class:`MolView`, which can be serialized into the
-*MolViewSpec* JSON format (*MVSJ*) and displayed by any compatible viewer,
-most notably `Mol* <https://molstar.org/>`_.
+A :class:`Snapshot` describes how an :class:`.AtomArray` is visualized.
+One or multiple snapshots are combined into a :class:`MolView`, which can be
+serialized into the *MolViewSpec* JSON format (*MVSJ*) and displayed by any
+compatible viewer, most notably `Mol* <https://molstar.org/>`_.
 
 In contrast to the other interfaces, this subpackage requires no additional package
 to be installed:
@@ -17,12 +17,12 @@ serialized view.
     import json
     import biotite.interface.molviewspec as mvs
 
-    view = mvs.MolView(atoms)
-    view.add_representation(
+    snapshot = mvs.Snapshot(atoms)
+    snapshot.add_representation(
         mvs.Cartoon(colors=[mvs.Color("lightgray"), mvs.Color("red", atoms.chain_id == "A")])
     )
     with open("view.mvsj", "w") as file:
-        json.dump(view.serialize(), file)
+        json.dump(mvs.MolView(snapshot).serialize(), file)
 """
 
 __name__ = "biotite.interface.molviewspec"

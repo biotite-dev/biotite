@@ -36,7 +36,8 @@
 
     "biotite.interface.molviewspec" : {
         "View": [
-            "MolView"
+            "MolView",
+            "Snapshot"
         ],
         "Representations": [
             "Representation",

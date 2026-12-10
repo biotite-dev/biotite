@@ -4,6 +4,7 @@ __name__ = "biotite.interface.molviewspec"
 __author__ = "Patrick Kunzmann"
 __all__ = [
     "MolView",
+    "Snapshot",
     "Label",
     "AtomLabels",
     "Tooltip",
@@ -14,7 +15,7 @@ __all__ = [
 
 import base64
 import io
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -226,40 +227,41 @@ class Canvas:
         normalize_color(self.background_color)
 
 
-class MolView:
+class Snapshot:
     """
-    The visualization of a structure, that can be serialized into the
-    *MolViewSpec* format.
+    A scene showing a structure in chosen representations, optionally
+    accompanied by labels, tooltips and geometric primitives.
+
+    One or multiple snapshots are combined into a :class:`MolView`, which can be
+    serialized into the *MolViewSpec* format.
 
     Parameters
     ----------
-    atoms : AtomArray or AtomArrayStack
+    atoms : AtomArray
         The structure to be visualized.
-        If an :class:`AtomArrayStack` is given, each model becomes a separate
-        snapshot of the same scene.
     name : str, optional
         The name of the structure.
         It is used as name of the data block the structure is embedded in
         and is typically displayed by the viewer, when hovering over an atom.
     title : str, optional
-        The title of the view.
+        The title of the snapshot.
     description : str, optional
-        The description of the view.
-    snapshot_duration : float, optional
-        The time each snapshot is shown in seconds, when the snapshots are
-        played by the viewer.
-        Only relevant, if `atoms` is an :class:`AtomArrayStack`.
+        The description of the snapshot.
+    duration : float, optional
+        The time the snapshot is shown in seconds, when the snapshots of a
+        :class:`MolView` are played by the viewer.
+        By default, the duration is chosen by the viewer.
 
     Attributes
     ----------
-    atoms : AtomArray or AtomArrayStack
+    atoms : AtomArray
         The visualized structure.
     name : str
         The name of the structure.
     title, description : str or None
-        The title and description of the view.
-    snapshot_duration : float
-        The time each snapshot is shown in seconds.
+        The title and description of the snapshot.
+    duration : float or None
+        The time the snapshot is shown in seconds.
     camera : Camera or Focus or None
         The position of the camera.
         If ``None``, the camera position is chosen by the viewer.
@@ -267,23 +269,29 @@ class MolView:
         The properties of the canvas.
         If ``None``, they are chosen by the viewer.
     representations : tuple of Representation
-        The representations added to the view.
+        The representations added to the snapshot.
     labels : tuple of (Label or AtomLabels)
-        The labels added to the view.
+        The labels added to the snapshot.
     tooltips : tuple of Tooltip
-        The tooltips added to the view.
+        The tooltips added to the snapshot.
     primitives : tuple of Primitive
-        The primitives added to the view.
+        The primitives added to the snapshot.
+
+    See Also
+    --------
+    MolView : Combines snapshots into a *MolViewSpec* state.
 
     Examples
     --------
 
-    >>> view = MolView(atom_array)
-    >>> view.add_representation(Cartoon(colors=[Color("lightgreen")]))
+    >>> snapshot = Snapshot(atom_array)
+    >>> snapshot.add_representation(Cartoon(colors=[Color("lightgreen")]))
     >>> aromatic_mask = np.isin(atom_array.res_name, ["TRP", "TYR"])
-    >>> view.add_representation(BallAndStick(aromatic_mask, ignore_hydrogens=True))
-    >>> view.camera = Focus(aromatic_mask)
-    >>> state = view.serialize()
+    >>> snapshot.add_representation(
+    ...     BallAndStick(aromatic_mask, ignore_hydrogens=True)
+    ... )
+    >>> snapshot.camera = Focus(aromatic_mask)
+    >>> state = MolView(snapshot).serialize()
     >>> print(state["kind"])
     single
     >>> print(state["root"]["kind"])
@@ -292,22 +300,19 @@ class MolView:
 
     def __init__(
         self,
-        atoms: AtomArray | AtomArrayStack,
+        atoms: AtomArray,
         name: str = "structure",
         title: str | None = None,
         description: str | None = None,
-        snapshot_duration: float = 0.1,
+        duration: float | None = None,
     ) -> None:
-        if not isinstance(atoms, (AtomArray, AtomArrayStack)):
-            raise TypeError(
-                f"Expected 'AtomArray' or 'AtomArrayStack', "
-                f"but got '{type(atoms).__name__}'"
-            )
+        if not isinstance(atoms, AtomArray):
+            raise TypeError(f"Expected 'AtomArray', but got '{type(atoms).__name__}'")
         self._atoms = atoms
         self.name = name
         self.title = title
         self.description = description
-        self.snapshot_duration = snapshot_duration
+        self.duration = duration
         self.camera: Camera | Focus | None = None
         self.canvas: Canvas | None = None
         self._representations: list[Representation] = []
@@ -316,7 +321,7 @@ class MolView:
         self._primitives: list[Primitive] = []
 
     @property
-    def atoms(self) -> AtomArray | AtomArrayStack:
+    def atoms(self) -> AtomArray:
         return self._atoms
 
     @property
@@ -423,69 +428,6 @@ class MolView:
             )
         self._primitives.append(primitive)
 
-    def serialize(self, compress: bool = False) -> dict[str, Any]:
-        """
-        Convert this view into a *MolViewSpec* state.
-
-        Parameters
-        ----------
-        compress : bool, optional
-            If set to true, the embedded structure is compressed via
-            :func:`biotite.structure.io.pdbx.compress()`.
-            This decreases the size of the state considerably, especially for large
-            structures, at the cost of a slightly longer run time and a
-            lower precision of the coordinates.
-
-        Returns
-        -------
-        state : dict
-            The *MolViewSpec* state.
-            Writing this dictionary via :func:`json.dump()` into a file
-            gives a valid *MVSJ* file.
-
-        Notes
-        -----
-        The structure is embedded into the state as *BinaryCIF* file.
-        Hence, the output does not rely on any external resources.
-        """
-        if isinstance(self.camera, Focus):
-            self._check_mask(self.camera.mask)
-
-        metadata: dict[str, Any] = {
-            "version": _MVS_VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
-        if self.title is not None:
-            metadata["title"] = self.title
-        if self.description is not None:
-            metadata["description"] = self.description
-            metadata["description_format"] = "plaintext"
-
-        if isinstance(self._atoms, AtomArray):
-            return {
-                "kind": "single",
-                "root": self._serialize_scene(self._atoms, compress),
-                "metadata": metadata,
-            }
-        else:
-            duration_ms = self.snapshot_duration * 1000
-            return {
-                "kind": "multiple",
-                "snapshots": [
-                    {
-                        # Each snapshot embeds only its own model
-                        # to avoid a quadratic increase in size
-                        "root": self._serialize_scene(model, compress),
-                        "metadata": {
-                            "key": f"model_{i + 1}",
-                            "duration_ms": duration_ms,
-                        },
-                    }
-                    for i, model in enumerate(self._atoms)
-                ],
-                "metadata": metadata,
-            }
-
     def _check_mask(self, mask: NDArray1[Any, np.bool_] | None) -> None:
         if mask is not None and len(mask) != self._atoms.array_length():
             raise IndexError(
@@ -493,10 +435,13 @@ class MolView:
                 f"but the structure has {self._atoms.array_length()} atoms"
             )
 
-    def _serialize_scene(self, atoms: AtomArray, compress: bool) -> dict[str, Any]:
+    def _serialize_root(self, compress: bool) -> dict[str, Any]:
         """
-        Create the tree for a single model.
+        Create the tree of this snapshot.
         """
+        atoms = self._atoms
+        if isinstance(self.camera, Focus):
+            self._check_mask(self.camera.mask)
         file = pdbx.BinaryCIFFile()
         pdbx.set_structure(file, atoms, data_block=self.name)
         # If the entire file is compressed later, the tables do not need to be encoded
@@ -566,6 +511,258 @@ class MolView:
         parse = _node("parse", [structure], format="bcif")
         download = _node("download", [parse], url=url)
         return _node("root", [download] + _primitives(self._primitives) + root_children)
+
+
+class MolView:
+    """
+    A molecular visualization comprising one or multiple snapshots, that can be
+    serialized into the *MolViewSpec* format.
+
+    Parameters
+    ----------
+    snapshots : Snapshot or iterable of Snapshot
+        The snapshots of the view.
+        If multiple snapshots are given, a viewer can step through them or play
+        them as animation.
+    title : str, optional
+        The title of the view.
+    description : str, optional
+        The description of the view.
+
+    Attributes
+    ----------
+    snapshots : tuple of Snapshot
+        The snapshots of the view.
+    title, description : str or None
+        The title and description of the view.
+
+    See Also
+    --------
+    Snapshot : Describes what is displayed.
+
+    Notes
+    -----
+    If each snapshot should simply show a model of a structure,
+    :meth:`from_model()` and :meth:`from_models()` are more convenient than
+    creating the snapshots separately.
+
+    Examples
+    --------
+
+    Each model of an :class:`AtomArrayStack` becomes a separate snapshot.
+
+    >>> view = MolView.from_models(atom_array_stack, duration=0.5)
+    >>> for snapshot in view.snapshots:
+    ...     snapshot.add_representation(Cartoon())
+    >>> state = view.serialize()
+    >>> print(state["kind"])
+    multiple
+    >>> print(len(state["snapshots"]))
+    38
+
+    For full control the snapshots can also be created separately.
+
+    >>> snapshots = []
+    >>> for i, model in enumerate(atom_array_stack):
+    ...     snapshot = Snapshot(model, title=f"Model {i + 1}")
+    ...     snapshot.add_representation(Cartoon())
+    ...     snapshots.append(snapshot)
+    >>> view = MolView(snapshots)
+    """
+
+    def __init__(
+        self,
+        snapshots: Snapshot | Iterable[Snapshot],
+        title: str | None = None,
+        description: str | None = None,
+    ) -> None:
+        if isinstance(snapshots, Snapshot):
+            snapshots = (snapshots,)
+        self._snapshots = tuple(snapshots)
+        if len(self._snapshots) == 0:
+            raise ValueError("At least one snapshot is required")
+        for snapshot in self._snapshots:
+            if not isinstance(snapshot, Snapshot):
+                raise TypeError(
+                    f"Expected 'Snapshot', but got '{type(snapshot).__name__}'"
+                )
+        self.title = title
+        self.description = description
+
+    @staticmethod
+    def from_model(
+        atoms: AtomArray,
+        name: str = "structure",
+        title: str | None = None,
+        description: str | None = None,
+    ) -> MolView:
+        """
+        Create a view with a single snapshot showing the given structure.
+
+        Parameters
+        ----------
+        atoms : AtomArray
+            The structure to be visualized.
+        name : str, optional
+            The name of the structure.
+            It is used as name of the data block the structure is embedded in
+            and is typically displayed by the viewer, when hovering over an atom.
+        title : str, optional
+            The title of the snapshot.
+        description : str, optional
+            The description of the snapshot.
+
+        Returns
+        -------
+        view : MolView
+            The view containing a single empty snapshot.
+            Representations and other elements can be added to the snapshot via
+            the `snapshots` attribute.
+
+        Examples
+        --------
+
+        >>> view = MolView.from_model(atom_array, "1L2Y")
+        >>> view.snapshots[0].add_representation(Cartoon())
+        >>> print(len(view.snapshots))
+        1
+        """
+        return MolView(Snapshot(atoms, name, title, description))
+
+    @staticmethod
+    def from_models(
+        atoms: AtomArrayStack | Iterable[AtomArray],
+        name: str = "structure",
+        title: str | None = None,
+        description: str | None = None,
+        duration: float | None = None,
+    ) -> MolView:
+        """
+        Create a view with a snapshot for each of the given models.
+
+        Parameters
+        ----------
+        atoms : AtomArrayStack or iterable of AtomArray
+            The models to be visualized.
+            Each one is shown in a separate snapshot.
+        name : str, optional
+            The name of the structure in each snapshot.
+            It is used as name of the data block the structure is embedded in
+            and is typically displayed by the viewer, when hovering over an atom.
+        title : str, optional
+            The title of the view.
+        description : str, optional
+            The description of the view.
+        duration : float, optional
+            The time each snapshot is shown in seconds, when the snapshots are played
+            by the viewer.
+            By default, the duration is chosen by the viewer.
+
+        Returns
+        -------
+        view : MolView
+            The view containing an empty snapshot for each model.
+            Representations and other elements can be added to the snapshots via
+            the `snapshots` attribute.
+
+        Examples
+        --------
+
+        >>> view = MolView.from_models(atom_array_stack, "1L2Y", duration=0.5)
+        >>> for snapshot in view.snapshots:
+        ...     snapshot.add_representation(Cartoon())
+        >>> print(len(view.snapshots))
+        38
+        """
+        return MolView(
+            [Snapshot(model, name, duration=duration) for model in atoms],
+            title,
+            description,
+        )
+
+    @property
+    def snapshots(self) -> tuple[Snapshot, ...]:
+        return self._snapshots
+
+    def serialize(self, compress: bool = False) -> dict[str, Any]:
+        """
+        Convert this view into a *MolViewSpec* state.
+
+        Parameters
+        ----------
+        compress : bool, optional
+            If set to true, the embedded structures are compressed via
+            :func:`biotite.structure.io.pdbx.compress()`.
+            This decreases the size of the state considerably, especially for large
+            structures, at the cost of a slightly longer run time and a
+            lower precision of the coordinates.
+
+        Returns
+        -------
+        state : dict
+            The *MolViewSpec* state.
+            Writing this dictionary via :func:`json.dump()` into a file
+            gives a valid *MVSJ* file.
+
+        Notes
+        -----
+        The structure of each snapshot is embedded into the state as *BinaryCIF*
+        file.
+        Hence, the output does not rely on any external resources.
+
+        A view with a single snapshot is serialized into a state of the kind
+        ``"single"``.
+        As this kind has no place for the metadata of a snapshot, the title and
+        description of the snapshot are used for the view, if the view does not
+        have its own.
+        """
+        metadata: dict[str, Any] = {
+            "version": _MVS_VERSION,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+        title = self.title
+        description = self.description
+        if len(self._snapshots) == 1:
+            title = title if title is not None else self._snapshots[0].title
+            if description is None:
+                description = self._snapshots[0].description
+        metadata.update(_describe(title, description))
+
+        if len(self._snapshots) == 1:
+            return {
+                "kind": "single",
+                "root": self._snapshots[0]._serialize_root(compress),
+                "metadata": metadata,
+            }
+        else:
+            states = []
+            for i, snapshot in enumerate(self._snapshots):
+                snapshot_metadata: dict[str, Any] = {"key": f"snapshot_{i + 1}"}
+                snapshot_metadata.update(
+                    _describe(snapshot.title, snapshot.description)
+                )
+                if snapshot.duration is not None:
+                    snapshot_metadata["duration_ms"] = snapshot.duration * 1000
+                states.append(
+                    {
+                        "root": snapshot._serialize_root(compress),
+                        "metadata": snapshot_metadata,
+                    }
+                )
+            return {"kind": "multiple", "snapshots": states, "metadata": metadata}
+
+
+def _describe(title: str | None, description: str | None) -> dict[str, str]:
+    """
+    Get the metadata fields for the given title and description.
+    """
+    metadata = {}
+    if title is not None:
+        metadata["title"] = title
+    if description is not None:
+        metadata["description"] = description
+        metadata["description_format"] = "plaintext"
+    return metadata
 
 
 class _TableWriter:

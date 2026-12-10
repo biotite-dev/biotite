@@ -66,17 +66,17 @@ def test_selection(pdb_id, seed, compress):
     ]
     label_texts = [f"atom {i}" for i in np.where(scattered_mask)[0]]
 
-    view = mvs.MolView(atoms)
-    view.add_representation(mvs.BallAndStick(scattered_mask))
-    view.add_representation(
+    snapshot = mvs.Snapshot(atoms)
+    snapshot.add_representation(mvs.BallAndStick(scattered_mask))
+    snapshot.add_representation(
         mvs.Surface(
             range_mask,
             colors=[mvs.Color(c, m) for c, m in zip(color_names, color_masks)],
         )
     )
-    view.add_label(mvs.AtomLabels(label_texts, scattered_mask))
-    view.add_tooltip(mvs.Tooltip("tooltip", range_mask))
-    state = view.serialize(compress=compress)
+    snapshot.add_label(mvs.AtomLabels(label_texts, scattered_mask))
+    snapshot.add_tooltip(mvs.Tooltip("tooltip", range_mask))
+    state = mvs.MolView(snapshot).serialize(compress=compress)
     # The state must be convertible into JSON
     root = json.loads(json.dumps(state))["root"]
     file = _embedded_file(root)
@@ -126,31 +126,72 @@ def test_selection(pdb_id, seed, compress):
 @pytest.mark.parametrize("n_models", [1, 3, 10])
 def test_snapshots(n_models):
     """
-    Each model of an :class:`AtomArrayStack` should become a snapshot that embeds
-    only its own coordinates and has the same tree apart from that.
-    The data block of the embedded structure should have the given name.
+    Each snapshot of a view should embed its own structure in a data block with
+    the given name and should have the tree and metadata defined for it.
+    A view with a single snapshot should be serialized as single state, that
+    inherits the title of the snapshot.
     """
     atoms = _load("1l2y")[:n_models]
-    view = mvs.MolView(atoms, "1L2Y", title="title", snapshot_duration=0.5)
-    view.add_representation(mvs.Cartoon(colors=[mvs.Color("red")]))
-    view.add_representation(mvs.Line(atoms.res_name == "TRP"))
+    snapshots = []
+    for i, model in enumerate(atoms):
+        snapshot = mvs.Snapshot(model, f"model_{i}", title=f"title_{i}", duration=0.5)
+        snapshot.add_representation(mvs.Cartoon(colors=[mvs.Color("red")]))
+        if i % 2 == 0:
+            # The tree may be different for each snapshot
+            snapshot.add_representation(mvs.Line(model.res_name == "TRP"))
+        snapshots.append(snapshot)
+    view = mvs.MolView(snapshots, description="description")
+    assert view.snapshots == tuple(snapshots)
     state = view.serialize()
 
-    assert state["kind"] == "multiple"
-    assert state["metadata"]["title"] == "title"
-    snapshots = state["snapshots"]
-    assert len(snapshots) == n_models
-    assert len({snapshot["metadata"]["key"] for snapshot in snapshots}) == n_models
-    for snapshot, model in zip(snapshots, atoms):
-        file = _embedded_file(snapshot["root"])
-        assert list(file.keys()) == ["1L2Y"]
+    assert state["metadata"]["description"] == "description"
+    if n_models == 1:
+        assert state["kind"] == "single"
+        assert state["metadata"]["title"] == "title_0"
+        roots = [state["root"]]
+    else:
+        assert state["kind"] == "multiple"
+        assert "title" not in state["metadata"]
+        states = state["snapshots"]
+        assert len({s["metadata"]["key"] for s in states}) == n_models
+        assert [s["metadata"]["title"] for s in states] == [
+            f"title_{i}" for i in range(n_models)
+        ]
+        assert all(s["metadata"]["duration_ms"] == 500 for s in states)
+        roots = [s["root"] for s in states]
+    assert len(roots) == n_models
+    for i, (root, model) in enumerate(zip(roots, atoms)):
+        file = _embedded_file(root)
+        assert list(file.keys()) == [f"model_{i}"]
         test_model = pdbx.get_structure(file)
         assert test_model.stack_depth() == 1
         assert np.allclose(test_model.coord[0], model.coord)
-        assert [
-            node["params"]["type"]
-            for node in _nodes(snapshot["root"], "representation")
-        ] == ["cartoon", "line"]
+        assert [node["params"]["type"] for node in _nodes(root, "representation")] == (
+            ["cartoon", "line"] if i % 2 == 0 else ["cartoon"]
+        )
+
+
+@pytest.mark.parametrize("n_models", [1, 4])
+def test_from_models(n_models):
+    """
+    :meth:`MolView.from_model()` and :meth:`MolView.from_models()` should give the
+    same state as creating the snapshots explicitly.
+    """
+    stack = _load("1l2y")[:n_models]
+    ref_view = mvs.MolView([mvs.Snapshot(model, "name", duration=2) for model in stack])
+    if n_models == 1:
+        test_view = mvs.MolView.from_model(stack[0], "name")
+    else:
+        test_view = mvs.MolView.from_models(stack, "name", duration=2)
+    assert len(test_view.snapshots) == n_models
+    for view in (ref_view, test_view):
+        for snapshot in view.snapshots:
+            snapshot.add_representation(mvs.Cartoon())
+
+    ref_state = ref_view.serialize()
+    test_state = test_view.serialize()
+    ref_state["metadata"]["timestamp"] = test_state["metadata"]["timestamp"] = ""
+    assert test_state == ref_state
 
 
 @pytest.mark.parametrize(
@@ -172,9 +213,9 @@ def test_representation_params(representation):
     All fields specific for a representation should appear as node parameters,
     while the opacity is given as separate child node.
     """
-    view = mvs.MolView(_load("1l2y", model=1))
-    view.add_representation(representation)
-    (node,) = _nodes(view.serialize()["root"], "representation")
+    snapshot = mvs.Snapshot(_load("1l2y", model=1))
+    snapshot.add_representation(representation)
+    (node,) = _nodes(mvs.MolView(snapshot).serialize()["root"], "representation")
 
     assert node["params"]["type"] == representation.name
     assert node["params"]["size_factor"] == representation.size_factor
@@ -190,12 +231,14 @@ def test_primitives():
     Primitives should be grouped by their opacity and use the parameter names
     from the *MolViewSpec* schema.
     """
-    view = mvs.MolView(_load("1l2y", model=1))
-    view.add_primitive(mvs.Text(position=[1, 2, 3], text="text", size=2, color="red"))
-    view.add_primitive(mvs.Tube(start=[0, 0, 0], end=[1, 1, 1], opacity=0.5))
-    view.add_primitive(mvs.Box(center=np.zeros(3), color=(1.0, 0.0, 0.0)))
-    view.add_primitive(mvs.Ellipsoid(center=[0, 0, 0], radius=2, opacity=0.5))
-    root = json.loads(json.dumps(view.serialize()))["root"]
+    snapshot = mvs.Snapshot(_load("1l2y", model=1))
+    snapshot.add_primitive(
+        mvs.Text(position=[1, 2, 3], text="text", size=2, color="red")
+    )
+    snapshot.add_primitive(mvs.Tube(start=[0, 0, 0], end=[1, 1, 1], opacity=0.5))
+    snapshot.add_primitive(mvs.Box(center=np.zeros(3), color=(1.0, 0.0, 0.0)))
+    snapshot.add_primitive(mvs.Ellipsoid(center=[0, 0, 0], radius=2, opacity=0.5))
+    root = json.loads(json.dumps(mvs.MolView(snapshot).serialize()))["root"]
 
     groups = {
         group["params"]["opacity"]: [child["params"] for child in group["children"]]
@@ -228,10 +271,10 @@ def test_camera(camera):
     """
     The camera should be a child of the root, unless it focuses specific atoms.
     """
-    view = mvs.MolView(_load("1l2y", model=1))
-    view.camera = camera
-    view.canvas = mvs.Canvas((0.0, 0.0, 0.0))
-    root = view.serialize()["root"]
+    snapshot = mvs.Snapshot(_load("1l2y", model=1))
+    snapshot.camera = camera
+    snapshot.canvas = mvs.Canvas((0.0, 0.0, 0.0))
+    root = mvs.MolView(snapshot).serialize()["root"]
 
     kind = "camera" if isinstance(camera, mvs.Camera) else "focus"
     (node,) = _nodes(root, kind)
@@ -247,27 +290,27 @@ def test_invalid_masks():
     representation should be rejected.
     """
     atoms = _load("1l2y", model=1)
-    view = mvs.MolView(atoms)
+    snapshot = mvs.Snapshot(atoms)
     short_mask = np.ones(atoms.array_length() - 1, dtype=bool)
     ca_mask = atoms.atom_name == "CA"
 
     with pytest.raises(IndexError):
-        view.add_representation(mvs.Cartoon(short_mask))
+        snapshot.add_representation(mvs.Cartoon(short_mask))
     with pytest.raises(IndexError):
-        view.add_representation(mvs.Cartoon(colors=[mvs.Color("red", short_mask)]))
+        snapshot.add_representation(mvs.Cartoon(colors=[mvs.Color("red", short_mask)]))
     with pytest.raises(ValueError, match="not part of the representation"):
-        view.add_representation(
+        snapshot.add_representation(
             mvs.Cartoon(ca_mask, colors=[mvs.Color("red", ~ca_mask)])
         )
     with pytest.raises(IndexError):
-        view.add_label(mvs.Label("text", short_mask))
+        snapshot.add_label(mvs.Label("text", short_mask))
     with pytest.raises(ValueError, match="texts were given"):
-        view.add_label(mvs.AtomLabels(["a", "b"], ca_mask))
+        snapshot.add_label(mvs.AtomLabels(["a", "b"], ca_mask))
     with pytest.raises(IndexError):
-        view.add_tooltip(mvs.Tooltip("text", short_mask))
+        snapshot.add_tooltip(mvs.Tooltip("text", short_mask))
     with pytest.raises(TypeError):
         mvs.Cartoon(np.where(ca_mask)[0])
-    assert len(view.representations) == 0
+    assert len(snapshot.representations) == 0
 
 
 @pytest.mark.parametrize(
@@ -293,9 +336,9 @@ def test_color(color, ref):
         with pytest.raises(ValueError):
             mvs.Color(color)
     else:
-        view = mvs.MolView(struc.array([struc.Atom([0, 0, 0], element="C")]))
-        view.add_representation(mvs.Spacefill(colors=[mvs.Color(color)]))
-        (node,) = _nodes(view.serialize()["root"], "color")
+        snapshot = mvs.Snapshot(struc.array([struc.Atom([0, 0, 0], element="C")]))
+        snapshot.add_representation(mvs.Spacefill(colors=[mvs.Color(color)]))
+        (node,) = _nodes(mvs.MolView(snapshot).serialize()["root"], "color")
         assert node["params"]["color"] == ref
 
 
@@ -317,5 +360,5 @@ def test_element_colors(pdb_id, seed):
         (element,) = np.unique(atoms.element[color.mask])
         assert (color.color == "green") == (element == "C")
     # The colors should be accepted by a representation with the same mask
-    view = mvs.MolView(atoms)
-    view.add_representation(mvs.Line(mask, colors=colors))
+    snapshot = mvs.Snapshot(atoms)
+    snapshot.add_representation(mvs.Line(mask, colors=colors))
