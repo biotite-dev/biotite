@@ -44,37 +44,6 @@ from biotite.structure.bonds import BondList
 from biotite.typing import XYZ, M, N, NDArray1, NDArray2, NDArray3, NDArray4
 
 
-def _check_index_dimensionality(index: Any, type_name: str) -> None:
-    """
-    Raise an :class:`IndexError`, if the given index is a multidimensional array.
-
-    Parameters
-    ----------
-    index : object
-        The index to check.
-        Indices that are not array-like are ignored.
-    type_name : str
-        The name of the indexed class, used in the error message.
-
-    Raises
-    ------
-    IndexError
-        If `index` is an array-like object with more than one dimension.
-    """
-    if isinstance(index, np.ndarray):
-        n_dim = index.ndim
-    elif isinstance(index, list):
-        try:
-            n_dim = np.asarray(index).ndim
-        except ValueError:
-            # Ragged nested sequence: let NumPy raise its own error
-            return
-    else:
-        return
-    if n_dim > 1:
-        raise IndexError(f"'{type_name}' does not accept multidimensional indices")
-
-
 class _AtomArrayBase(Copyable, metaclass=abc.ABCMeta):
     """
     Private base class for :class:`AtomArray` and
@@ -835,7 +804,6 @@ class AtomArray(_AtomArrayBase, Sequence[Atom], Generic[N]):
         ----------
         index : object
             All one-dimensional index types *NumPy* accepts, are valid.
-            Multidimensional index arrays are not supported.
 
         Returns
         -------
@@ -1131,7 +1099,6 @@ class AtomArrayStack(_AtomArrayBase, Sequence[AtomArray], Generic[M, N]):
         index : object
             All one-dimensional index types *NumPy* accepts are valid,
             optionally as a tuple of two indices.
-            Multidimensional index arrays are not supported.
 
         Returns
         -------
@@ -1755,3 +1722,34 @@ def set_print_limits(max_models: int = 10, max_atoms: int = 1000) -> None:
     """
     _AtomArrayBase._max_models_printed = max_models
     _AtomArrayBase._max_atoms_printed = max_atoms
+
+
+def _check_index_dimensionality(index: Any, type_name: str) -> None:
+    """
+    Raise an :class:`IndexError`, if the given index is a multidimensional array.
+
+    Parameters
+    ----------
+    index : object
+        The index to check.
+        Indices that are not array-like are ignored.
+    type_name : str
+        The name of the indexed class, used in the error message.
+
+    Raises
+    ------
+    IndexError
+        If `index` is an array-like object with more than one dimension.
+    """
+    if isinstance(index, np.ndarray):
+        n_dim = index.ndim
+    elif isinstance(index, list):
+        try:
+            n_dim = np.asarray(index).ndim
+        except ValueError:
+            # Ragged nested sequence: let NumPy raise its own error
+            return
+    else:
+        return
+    if n_dim > 1:
+        raise IndexError(f"'{type_name}' does not accept multidimensional indices")
