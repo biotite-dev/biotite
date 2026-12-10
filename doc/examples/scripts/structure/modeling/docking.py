@@ -161,6 +161,7 @@ docked_ligand = docked_ligand[struc.filter_heavy(docked_ligand)]
 
 # Visualization with Mol*
 # sphinx_gallery_thumbnail_number = 2
+# molview_image_size = (1500, 600)
 # All molecules are combined into a single structure to show them in the same view
 # Distinct chain IDs ensure that the two ligand conformations are separate molecules
 ref_ligand.chain_id[:] = "R"
@@ -168,17 +169,18 @@ docked_ligand.chain_id[:] = "D"
 system = receptor + ref_ligand + docked_ligand
 is_ref_ligand = system.chain_id == "R"
 is_docked_ligand = system.chain_id == "D"
-view = mvs.MolView(system, "2RTG")
+view = mvs.MolView.from_model(system, "2RTG")
+snapshot = view.snapshots[0]
 # Visualize receptor as surface
-view.add_representation(
+snapshot.add_representation(
     mvs.Surface(~is_ref_ligand & ~is_docked_ligand, colors=[mvs.Color("white")])
 )
 # The reference is a blue 'shadow'
-view.add_representation(
+snapshot.add_representation(
     mvs.BallAndStick(is_ref_ligand, colors=[mvs.Color("royalblue")], opacity=0.4)
 )
 # Visualize docked model
-view.add_representation(
+snapshot.add_representation(
     mvs.BallAndStick(
         is_docked_ligand,
         colors=mvs.element_colors(system, is_docked_ligand, {"C": "gray"}),
@@ -204,7 +206,7 @@ direction = directions[np.argmin(occlusion)]
 _, _, principal_axes = np.linalg.svd(
     docked_ligand.coord - struc.centroid(docked_ligand)
 )
-view.camera = mvs.Focus(
+snapshot.camera = mvs.Focus(
     is_docked_ligand,
     direction=direction,
     up=np.cross(principal_axes[0], direction),

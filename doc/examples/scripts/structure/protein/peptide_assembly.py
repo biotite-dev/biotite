@@ -151,5 +151,6 @@ for i, res_name in enumerate(res_names):
 # Visualization with Mol*
 # Align the peptide with the x-axis to fit it into the view
 chain = struc.orient_principal_components(chain).apply(chain)
-view = mvs.MolView(chain, "peptide")
-view.add_representation(mvs.BallAndStick(colors=mvs.element_colors(chain)))
+view = mvs.MolView.from_model(chain, "peptide")
+snapshot = view.snapshots[0]
+snapshot.add_representation(mvs.BallAndStick(colors=mvs.element_colors(chain)))

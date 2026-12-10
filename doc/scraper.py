@@ -1,3 +1,4 @@
+import re
 import shutil
 from os.path import dirname, join, splitext
 import molview
@@ -9,6 +10,9 @@ STATIC_IMAGE_COMMAND = "static_image"
 
 # The views that were already shown for each example script
 _shown_views = {}
+_IMAGE_SIZE_PATTERN = re.compile(
+    r"^#\s*molview_image_size\s*=\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)", re.MULTILINE
+)
 
 
 def static_image_scraper(block, block_vars, gallery_conf):
@@ -48,6 +52,11 @@ def molview_scraper(block, block_vars, gallery_conf):
     interactive canvas and save it as image, to make it available as thumbnail.
     """
     shown_views = _shown_views.setdefault(block_vars["src_file"], set())
+    # The image size can be customized via a comment in the code block
+    size_match = _IMAGE_SIZE_PATTERN.search(block[1])
+    image_options = {}
+    if size_match is not None:
+        image_options["size"] = (int(size_match.group(1)), int(size_match.group(2)))
     rst = ""
     for obj in block_vars["example_globals"].values():
         if not isinstance(obj, MolView):
@@ -58,6 +67,6 @@ def molview_scraper(block, block_vars, gallery_conf):
             continue
         shown_views.add(html)
         with open(next(block_vars["image_path_iterator"]), "wb") as image_file:
-            image_file.write(molview.render_png(mvsj, fit))
+            image_file.write(molview.render_png(mvsj, fit, **image_options))
         rst += f"\n\n.. raw:: html\n\n    {html}\n\n"
     return rst

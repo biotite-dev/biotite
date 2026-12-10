@@ -13,7 +13,7 @@ As the format is independent of a specific program, such a scene can be displaye
 any molecular viewer that supports the format, most prominently
 `Mol* <https://molstar.org/>`_.
 The :mod:`biotite.interface.molviewspec` subpackage creates such scenes directly from
-an :class:`.AtomArray` or :class:`.AtomArrayStack`.
+an :class:`.AtomArray`.
 
 .. note::
 
@@ -23,9 +23,14 @@ an :class:`.AtomArray` or :class:`.AtomArrayStack`.
 
 Creating a view
 ---------------
-The central class of the subpackage is the :class:`MolView`.
-It is created from the structure to be displayed and is filled step by step with
-the things we would like to see.
+The central class of the subpackage is the :class:`MolView`, which represents a
+complete visualization.
+It contains one or multiple :class:`Snapshot` objects, each one describing a scene
+that shows a structure.
+For now we stick to a single snapshot:
+:meth:`MolView.from_model()` creates a view with one snapshot for the given
+structure.
+This snapshot is filled step by step with the things we would like to see.
 As the structure does not show up by itself, we need to add at least one
 :class:`Representation`, such as a :class:`Cartoon`.
 
@@ -43,14 +48,15 @@ As the structure does not show up by itself, we need to add at least one
     structure = pdbx.get_structure(pdbx_file, model=1, include_bonds=True)
     cyt_c = structure[structure.res_name != "HOH"]
 
-    view = mvs.MolView(cyt_c, "1C75")
-    view.add_representation(mvs.Cartoon())
+    view = mvs.MolView.from_model(cyt_c, "1C75")
+    snapshot = view.snapshots[0]
+    snapshot.add_representation(mvs.Cartoon())
     view
 
 The canvas above is not a static image:
 You can rotate, move and zoom the scene with the mouse.
 Hovering over an atom shows which atom it is, including the name that was given to
-the :class:`MolView`.
+the structure.
 
 .. note::
 
@@ -78,10 +84,11 @@ iron ion as sphere.
     is_heme = cyt_c.res_name == "HEC"
     is_iron = cyt_c.element == "FE"
 
-    view = mvs.MolView(cyt_c, "1C75")
-    view.add_representation(mvs.Cartoon(is_protein))
-    view.add_representation(mvs.BallAndStick(is_heme & ~is_iron))
-    view.add_representation(mvs.Spacefill(is_iron))
+    view = mvs.MolView.from_model(cyt_c, "1C75")
+    snapshot = view.snapshots[0]
+    snapshot.add_representation(mvs.Cartoon(is_protein))
+    snapshot.add_representation(mvs.BallAndStick(is_heme & ~is_iron))
+    snapshot.add_representation(mvs.Spacefill(is_iron))
     view
 
 Have a look at the reference page of :mod:`biotite.interface.molviewspec` to see all
@@ -97,8 +104,9 @@ The colors are applied in the given order, i.e. later colors override earlier on
 
 .. jupyter-execute::
 
-    view = mvs.MolView(cyt_c, "1C75")
-    view.add_representation(
+    view = mvs.MolView.from_model(cyt_c, "1C75")
+    snapshot = view.snapshots[0]
+    snapshot.add_representation(
         mvs.Cartoon(
             is_protein,
             colors=[
@@ -108,14 +116,14 @@ The colors are applied in the given order, i.e. later colors override earlier on
             ],
         )
     )
-    view.add_representation(
+    snapshot.add_representation(
         mvs.BallAndStick(
             is_heme & ~is_iron,
             # RGB values are in the range from 0 to 1
             colors=[mvs.Color((1.0, 0.6, 0.2))],
         )
     )
-    view.add_representation(
+    snapshot.add_representation(
         mvs.Spacefill(is_iron, colors=[mvs.Color(biotite.colors["darkorange"])])
     )
     view
@@ -129,11 +137,12 @@ representation:
 
 .. jupyter-execute::
 
-    view = mvs.MolView(cyt_c, "1C75")
-    view.add_representation(
+    view = mvs.MolView.from_model(cyt_c, "1C75")
+    snapshot = view.snapshots[0]
+    snapshot.add_representation(
         mvs.Surface(is_protein, colors=[mvs.Color("white")], opacity=0.3)
     )
-    view.add_representation(
+    snapshot.add_representation(
         mvs.BallAndStick(
             is_heme,
             # Use the default element colors, but replace the color of carbon
@@ -160,21 +169,22 @@ To label each atom individually, use :class:`AtomLabels` instead of adding a
     is_binding = is_protein & np.isin(cyt_c.res_name, ["CYS", "HIS", "MET"])
     is_side_chain = ~np.isin(cyt_c.atom_name, ["N", "C", "O"])
 
-    view = mvs.MolView(cyt_c, "1C75")
-    view.add_representation(mvs.Cartoon(is_protein, colors=[mvs.Color("lightgray")]))
-    view.add_representation(
+    view = mvs.MolView.from_model(cyt_c, "1C75")
+    snapshot = view.snapshots[0]
+    snapshot.add_representation(mvs.Cartoon(is_protein, colors=[mvs.Color("lightgray")]))
+    snapshot.add_representation(
         mvs.BallAndStick(
             is_binding & is_side_chain, colors=[mvs.Color(biotite.colors["dimgreen"])]
         )
     )
-    view.add_representation(
+    snapshot.add_representation(
         mvs.BallAndStick(is_heme, colors=[mvs.Color(biotite.colors["lightorange"])])
     )
     # A single label for the entire heme group...
-    view.add_label(mvs.Label("Heme", is_heme))
+    snapshot.add_label(mvs.Label("Heme", is_heme))
     # ...and one label for each binding residue, placed at its CA atom
     is_binding_ca = is_binding & (cyt_c.atom_name == "CA")
-    view.add_label(
+    snapshot.add_label(
         mvs.AtomLabels(
             [
                 f"{res_name.capitalize()}{res_id}"
@@ -186,7 +196,7 @@ To label each atom individually, use :class:`AtomLabels` instead of adding a
         )
     )
     # Hover over the protein to see the tooltip
-    view.add_tooltip(mvs.Tooltip("Cytochrome c-553", is_protein))
+    snapshot.add_tooltip(mvs.Tooltip("Cytochrome c-553", is_protein))
     view
 
 Adjusting the camera
@@ -198,7 +208,7 @@ Optionally, the viewing direction can be chosen.
 
 .. jupyter-execute::
 
-    view.camera = mvs.Focus(
+    snapshot.camera = mvs.Focus(
         is_heme,
         # Look from the outside onto the heme group...
         direction=struc.centroid(cyt_c[is_protein]) - struc.centroid(cyt_c[is_heme]),
@@ -214,7 +224,7 @@ Likewise, the background color is set via the ``canvas`` attribute, which takes 
 
 Drawing custom shapes
 ---------------------
-In addition to the molecule itself, a view may contain geometric shapes, such as
+In addition to the molecule itself, a snapshot may contain geometric shapes, such as
 arrows, boxes or text at arbitrary positions.
 These are called *primitives*.
 In contrast to representations and labels, primitives are not attached to atoms:
@@ -237,9 +247,10 @@ of the protein that coordinate it.
     )
     coord_1, coord_2 = cyt_c.coord[is_coordinating]
 
-    view = mvs.MolView(cyt_c, "1C75")
+    view = mvs.MolView.from_model(cyt_c, "1C75")
+    snapshot = view.snapshots[0]
     is_shown = is_heme | (is_binding & is_side_chain)
-    view.add_representation(
+    snapshot.add_representation(
         mvs.BallAndStick(
             is_shown,
             colors=mvs.element_colors(cyt_c, is_shown, {"C": "lightgray"}),
@@ -247,7 +258,7 @@ of the protein that coordinate it.
         )
     )
     for coord in (coord_1, coord_2):
-        view.add_primitive(
+        snapshot.add_primitive(
             mvs.Distance(start=iron_coord, end=coord, color="black", label_size=1.0)
         )
 
@@ -256,11 +267,11 @@ of the protein that coordinate it.
     axis /= np.linalg.norm(axis)
     direction = np.cross(axis, [1, 0, 0])
     direction /= np.linalg.norm(direction)
-    view.camera = mvs.Focus(is_heme, direction=direction, up=axis, radius_factor=1.5)
+    snapshot.camera = mvs.Focus(is_heme, direction=direction, up=axis, radius_factor=1.5)
 
     # Point at the heme group from the side
     side = np.cross(axis, direction)
-    view.add_primitive(
+    snapshot.add_primitive(
         mvs.Arrow(
             start=iron_coord + 12 * side,
             end=iron_coord + 8 * side,
@@ -268,19 +279,20 @@ of the protein that coordinate it.
             color=biotite.colors["darkorange"],
         )
     )
-    view.add_primitive(
+    snapshot.add_primitive(
         mvs.Text(
             position=iron_coord + 14 * side, text="Heme", size=1.5, color="black"
         )
     )
     view
 
-Displaying multiple models
---------------------------
-If a :class:`MolView` is created from an :class:`.AtomArrayStack`, each model becomes
-a separate *snapshot* of the same scene.
+Displaying multiple snapshots
+-----------------------------
+A :class:`MolView` may also comprise multiple snapshots.
 A viewer can step through these snapshots or play them as animation.
-The duration each snapshot is shown, is set via the `snapshot_duration` parameter.
+:meth:`MolView.from_models()` creates a snapshot for each model of an
+:class:`.AtomArrayStack`.
+The duration each snapshot is shown, is set via the `duration` parameter.
 
 .. jupyter-execute::
 
@@ -289,19 +301,24 @@ The duration each snapshot is shown, is set via the `snapshot_duration` paramete
     tc5b = pdbx.get_structure(pdbx_file, include_bonds=True)
     print("Number of models:", tc5b.stack_depth())
 
-    view = mvs.MolView(tc5b, "1L2Y", snapshot_duration=0.5)
-    view.add_representation(
-        mvs.Cartoon(colors=[mvs.Color(biotite.colors["lightgreen"])])
-    )
-    is_tryptophan = tc5b.res_name == "TRP"
-    view.add_representation(
-        mvs.BallAndStick(
-            is_tryptophan,
-            colors=[mvs.Color(biotite.colors["dimorange"])],
-            ignore_hydrogens=True,
+    view = mvs.MolView.from_models(tc5b, "1L2Y", duration=0.5)
+    for snapshot in view.snapshots:
+        snapshot.add_representation(
+            mvs.Cartoon(colors=[mvs.Color(biotite.colors["lightgreen"])])
         )
-    )
+        snapshot.add_representation(
+            mvs.BallAndStick(
+                tc5b.res_name == "TRP",
+                colors=[mvs.Color(biotite.colors["dimorange"])],
+                ignore_hydrogens=True,
+            )
+        )
     view
+
+As each snapshot is an independent object, the snapshots may differ in any aspect,
+including the structure they show.
+In this case create each :class:`Snapshot` separately and pass them to the
+:class:`MolView` constructor.
 
 .. _molviewspec_export:
 

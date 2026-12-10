@@ -122,6 +122,13 @@ For consistency all views are displayed in the same *illustrative* style.
 
 In addition each view is rendered into an image, which is used for the thumbnail
 of the example.
+The size of the image in pixels can be adapted by a comment in the code block
+that creates the view, for example
+
+.. code-block:: python
+
+    # molview_image_size = (1500, 600)
+
 This requires a headless browser, which is installed by
 
 .. code-block:: console

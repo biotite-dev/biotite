@@ -91,8 +91,9 @@ for entity_id, description in zip(
 
 # Show capsid structure as CA spheres to increase rendering speed
 assembly = assembly[assembly.atom_name == "CA"]
-view = mvs.MolView(assembly, PDB_ID)
-view.add_representation(
+view = mvs.MolView.from_model(assembly, PDB_ID)
+snapshot = view.snapshots[0]
+snapshot.add_representation(
     mvs.Spacefill(
         colors=[
             mvs.Color(biotite.colors["dimgreen"], assembly.label_entity_id == "1"),

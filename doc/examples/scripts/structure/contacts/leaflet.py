@@ -120,10 +120,11 @@ temp.close()
 # Remove hydrogen and water
 structure = structure[(struc.filter_heavy(structure)) & (structure.res_name != "TIP")]
 structure.bonds = struc.connect_via_distances(structure)
-view = mvs.MolView(structure, "DPPC_bilayer")
+view = mvs.MolView.from_model(structure, "DPPC_bilayer")
+snapshot = view.snapshots[0]
 is_head = structure.atom_name == "P"
 # Configure lipid tails
-view.add_representation(
+snapshot.add_representation(
     mvs.BallAndStick(
         np.isin(structure.chain_id, ("A", "B")),
         colors=[
@@ -133,7 +134,7 @@ view.add_representation(
     )
 )
 # Configure lipid heads
-view.add_representation(
+snapshot.add_representation(
     mvs.Spacefill(
         np.isin(structure.chain_id, ("A", "B")) & is_head,
         colors=[
@@ -148,4 +149,4 @@ view.add_representation(
     )
 )
 # Adjust camera: Look at the bilayer from the side
-view.camera = mvs.Focus(direction=(0, 1, 0), up=(0, 0, 1))
+snapshot.camera = mvs.Focus(direction=(0, 1, 0), up=(0, 0, 1))

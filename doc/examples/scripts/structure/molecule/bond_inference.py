@@ -98,13 +98,14 @@ for i in np.where(molecule.charge != 0)[0]:
 
 # Orient the molecule, so that the camera looks onto the plane of the ring system
 molecule = struc.orient_principal_components(molecule).apply(molecule)
-view = mvs.MolView(molecule, "ciprofloxacin")
-view.add_representation(
+view = mvs.MolView.from_model(molecule, "ciprofloxacin")
+snapshot = view.snapshots[0]
+snapshot.add_representation(
     mvs.BallAndStick(colors=mvs.element_colors(molecule), size_factor=0.7)
 )
 # The formal charges are indicated by signs placed next to the charged atoms
 for i in np.where(molecule.charge != 0)[0]:
-    view.add_primitive(
+    snapshot.add_primitive(
         mvs.Text(
             position=molecule.coord[i] + CHARGE_LABEL_OFFSET,
             text="+" if molecule.charge[i] > 0 else "-",

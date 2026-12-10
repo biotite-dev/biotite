@@ -111,9 +111,12 @@ oscillating_structure = struc.from_template(protein_chain, oscillation)
 
 # Visualization with Mol*:
 # Each model of the stack becomes a snapshot of the animation
-view = mvs.MolView(
-    oscillating_structure, PDB_ID, snapshot_duration=1 / FRAMES_PER_SECOND
+view = mvs.MolView.from_models(
+    oscillating_structure, PDB_ID, duration=1 / FRAMES_PER_SECOND
 )
-view.add_representation(mvs.Cartoon(colors=[mvs.Color(biotite.colors["lightgreen"])]))
-# Set custom view
-view.camera = mvs.Focus(direction=(0.71, -0.11, -0.70), up=(0.36, 0.90, 0.23))
+for snapshot in view.snapshots:
+    snapshot.add_representation(
+        mvs.Cartoon(colors=[mvs.Color(biotite.colors["lightgreen"])])
+    )
+    # Set custom view
+    snapshot.camera = mvs.Focus(direction=(0.71, -0.11, -0.70), up=(0.36, 0.90, 0.23))

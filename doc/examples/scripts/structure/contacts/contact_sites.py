@@ -78,9 +78,11 @@ for res_id in common_ids:
 
 
 # Visualization with Mol*
-view = mvs.MolView(structure, "2OR1")
+# molview_image_size = (1500, 800)
+view = mvs.MolView.from_model(structure, "2OR1")
+snapshot = view.snapshots[0]
 is_dna = np.isin(structure.chain_id, ["A", "B"])
-view.add_representation(
+snapshot.add_representation(
     mvs.Cartoon(
         colors=[
             mvs.Color("gray", is_dna),
@@ -97,7 +99,7 @@ contact_mask = (
     & np.isin(structure.res_id, common_ids)
     & ~np.isin(structure.atom_name, ["N", "C", "O"])
 )
-view.add_representation(
+snapshot.add_representation(
     mvs.BallAndStick(
         contact_mask,
         colors=[
@@ -111,4 +113,4 @@ view.add_representation(
     )
 )
 # Look along the DNA double helix
-view.camera = mvs.Focus(direction=(-0.64, -0.05, 0.77), up=(0.77, 0.02, 0.64))
+snapshot.camera = mvs.Focus(direction=(-0.64, -0.05, 0.77), up=(0.77, 0.02, 0.64))

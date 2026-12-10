@@ -164,7 +164,7 @@ def embed_molview(view):
     return f'<div class="molview" data-mvs="{name}" data-fit="{fit}"></div>', mvsj
 
 
-def render_png(mvsj, fit=True):
+def render_png(mvsj, fit=True, size=_IMAGE_SIZE):
     """
     Render a *MolViewSpec* state into an image using *Mol** in a headless browser.
 
@@ -174,6 +174,8 @@ def render_png(mvsj, fit=True):
         The *MolViewSpec* state as JSON string.
     fit : bool, optional
         If true, the camera is moved, so that the structure fills the image.
+    size : tuple of (int, int), optional
+        The width and height of the image in pixels.
 
     Returns
     -------
@@ -183,7 +185,7 @@ def render_png(mvsj, fit=True):
     data_url = _get_page().evaluate(
         "([mvsj, fit, width, height]) => "
         "window.biotiteMolView.render(mvsj, fit, width, height)",
-        [mvsj, fit, *_IMAGE_SIZE],
+        [mvsj, fit, *size],
     )
     return base64.b64decode(data_url.split(",", 1)[1])
 
@@ -194,12 +196,15 @@ def _is_camera_adjustable(view):
     """
     from biotite.interface.molviewspec import Focus
 
-    camera = view.camera
-    return camera is None or (
-        isinstance(camera, Focus)
-        and camera.mask is None
-        and camera.radius_factor == 1
-        and camera.radius_extent == 0
+    return all(
+        snapshot.camera is None
+        or (
+            isinstance(snapshot.camera, Focus)
+            and snapshot.camera.mask is None
+            and snapshot.camera.radius_factor == 1
+            and snapshot.camera.radius_extent == 0
+        )
+        for snapshot in view.snapshots
     )
 
 

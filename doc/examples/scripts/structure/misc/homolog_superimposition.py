@@ -42,8 +42,9 @@ avidin.chain_id[:] = "A"
 streptavidin.chain_id[:] = "B"
 superimposed = avidin + streptavidin
 is_avidin = np.arange(superimposed.array_length()) < avidin.array_length()
-view = mvs.MolView(superimposed, "avidin_streptavidin")
-view.add_representation(
+view = mvs.MolView.from_model(superimposed, "avidin_streptavidin")
+snapshot = view.snapshots[0]
+snapshot.add_representation(
     mvs.Cartoon(
         colors=[
             mvs.Color(biotite.colors["lightgreen"], is_avidin),
