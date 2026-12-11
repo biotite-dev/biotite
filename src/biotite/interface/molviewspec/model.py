@@ -25,8 +25,7 @@ from biotite.interface.molviewspec.primitives import Primitive, Vector
 from biotite.interface.molviewspec.representation import (
     ColorLike,
     Representation,
-    normalize_color,
-    normalize_mask,
+    _normalize_color,
 )
 from biotite.structure.atoms import AtomArray, AtomArrayStack
 from biotite.typing import NDArray1
@@ -64,9 +63,6 @@ class Label:
     text: str
     mask: NDArray1[Any, np.bool_] | None = None
 
-    def __post_init__(self) -> None:
-        object.__setattr__(self, "mask", normalize_mask(self.mask))
-
 
 @dataclass(frozen=True, eq=False)
 class AtomLabels:
@@ -98,7 +94,6 @@ class AtomLabels:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "texts", tuple(str(text) for text in self.texts))
-        object.__setattr__(self, "mask", normalize_mask(self.mask))
 
 
 @dataclass(frozen=True, eq=False)
@@ -122,9 +117,6 @@ class Tooltip:
 
     text: str
     mask: NDArray1[Any, np.bool_] | None = None
-
-    def __post_init__(self) -> None:
-        object.__setattr__(self, "mask", normalize_mask(self.mask))
 
 
 @dataclass(frozen=True, eq=False)
@@ -197,7 +189,6 @@ class Focus:
     radius_extent: float = 0.0
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "mask", normalize_mask(self.mask))
         for name in ("direction", "up"):
             object.__setattr__(self, name, _to_vector(getattr(self, name)))
 
@@ -224,7 +215,7 @@ class Canvas:
 
     def __post_init__(self) -> None:
         # Raise early on invalid input
-        normalize_color(self.background_color)
+        _normalize_color(self.background_color)
 
 
 class Snapshot:
@@ -495,7 +486,7 @@ class Snapshot:
             root_children.append(
                 _node(
                     "canvas",
-                    background_color=normalize_color(self.canvas.background_color),
+                    background_color=_normalize_color(self.canvas.background_color),
                 )
             )
 
@@ -543,15 +534,15 @@ class MolView:
     Notes
     -----
     If each snapshot should simply show a model of a structure,
-    :meth:`from_model()` and :meth:`from_models()` are more convenient than
-    creating the snapshots separately.
+    :meth:`from_atoms()` is more convenient than creating the snapshots
+    separately.
 
     Examples
     --------
 
     Each model of an :class:`AtomArrayStack` becomes a separate snapshot.
 
-    >>> view = MolView.from_models(atom_array_stack, duration=0.5)
+    >>> view = MolView.from_atoms(atom_array_stack, duration=0.5)
     >>> for snapshot in view.snapshots:
     ...     snapshot.add_representation(Cartoon())
     >>> state = view.serialize()
@@ -590,61 +581,23 @@ class MolView:
         self.description = description
 
     @staticmethod
-    def from_model(
-        atoms: AtomArray,
-        name: str = "structure",
-        title: str | None = None,
-        description: str | None = None,
-    ) -> MolView:
-        """
-        Create a view with a single snapshot showing the given structure.
-
-        Parameters
-        ----------
-        atoms : AtomArray
-            The structure to be visualized.
-        name : str, optional
-            The name of the structure.
-            It is used as name of the data block the structure is embedded in
-            and is typically displayed by the viewer, when hovering over an atom.
-        title : str, optional
-            The title of the snapshot.
-        description : str, optional
-            The description of the snapshot.
-
-        Returns
-        -------
-        view : MolView
-            The view containing a single empty snapshot.
-            Representations and other elements can be added to the snapshot via
-            the `snapshots` attribute.
-
-        Examples
-        --------
-
-        >>> view = MolView.from_model(atom_array, "1L2Y")
-        >>> view.snapshots[0].add_representation(Cartoon())
-        >>> print(len(view.snapshots))
-        1
-        """
-        return MolView(Snapshot(atoms, name, title, description))
-
-    @staticmethod
-    def from_models(
-        atoms: AtomArrayStack | Iterable[AtomArray],
+    def from_atoms(
+        atoms: AtomArray | AtomArrayStack | Iterable[AtomArray],
         name: str = "structure",
         title: str | None = None,
         description: str | None = None,
         duration: float | None = None,
     ) -> MolView:
         """
-        Create a view with a snapshot for each of the given models.
+        Create a view showing the given structure.
 
         Parameters
         ----------
-        atoms : AtomArrayStack or iterable of AtomArray
-            The models to be visualized.
-            Each one is shown in a separate snapshot.
+        atoms : AtomArray or AtomArrayStack or iterable of AtomArray
+            The structure to be visualized.
+            An :class:`AtomArray` gives a view with a single snapshot.
+            For an :class:`AtomArrayStack` each model is shown in a separate
+            snapshot.
         name : str, optional
             The name of the structure in each snapshot.
             It is used as name of the data block the structure is embedded in
@@ -668,14 +621,20 @@ class MolView:
         Examples
         --------
 
-        >>> view = MolView.from_models(atom_array_stack, "1L2Y", duration=0.5)
+        >>> view = MolView.from_atoms(atom_array, "1L2Y")
+        >>> view.snapshots[0].add_representation(Cartoon())
+        >>> print(len(view.snapshots))
+        1
+
+        >>> view = MolView.from_atoms(atom_array_stack, "1L2Y", duration=0.5)
         >>> for snapshot in view.snapshots:
         ...     snapshot.add_representation(Cartoon())
         >>> print(len(view.snapshots))
         38
         """
+        models = [atoms] if isinstance(atoms, AtomArray) else atoms
         return MolView(
-            [Snapshot(model, name, duration=duration) for model in atoms],
+            [Snapshot(model, name, duration=duration) for model in models],
             title,
             description,
         )
@@ -898,7 +857,7 @@ def _representation(
     base_color = None
     atom_colors = None
     for color in representation.colors:
-        color_string = normalize_color(color.color)
+        color_string = _normalize_color(color.color)
         if color.mask is None:
             base_color = color_string
             atom_colors = None

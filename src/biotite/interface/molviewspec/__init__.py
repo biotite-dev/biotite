@@ -12,17 +12,20 @@ to be installed:
 The structure itself and all atom selections are directly embedded into the
 serialized view.
 
-.. code-block:: python
+Examples
+--------
 
-    import json
-    import biotite.interface.molviewspec as mvs
-
-    snapshot = mvs.Snapshot(atoms)
-    snapshot.add_representation(
-        mvs.Cartoon(colors=[mvs.Color("lightgray"), mvs.Color("red", atoms.chain_id == "A")])
-    )
-    with open("view.mvsj", "w") as file:
-        json.dump(mvs.MolView(snapshot).serialize(), file)
+>>> import json
+>>> from os.path import join
+>>> snapshot = Snapshot(atom_array)
+>>> snapshot.add_representation(
+...     Cartoon(
+...         colors=[Color("lightgray"), Color("red", atom_array.res_name == "TRP")]
+...     )
+... )
+>>> view = MolView(snapshot)
+>>> with open(join(path_to_directory, "view.mvsj"), "w") as file:
+...     json.dump(view.serialize(), file)
 """
 
 __name__ = "biotite.interface.molviewspec"
