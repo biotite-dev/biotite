@@ -73,10 +73,10 @@ def _infer_aromaticity(atoms, bonds):
     Set the type of each bond that *RDKit* perceives as aromatic to
     :attr:`BondType.AROMATIC`.
 
-    Applied to two bond lists of the same molecule, this removes the ambiguity, which
+    Applied to two bond lists of the same molecule, this removes the ambiguity about which
     of the equivalent resonance structures was chosen for kekulized aromatic systems.
     """
-    # Import locally in case the `rdkit`package is absent
+    # Import locally in case the `rdkit` package is absent
     from rdkit import Chem
     import biotite.interface.rdkit as rdkit_interface
 
@@ -102,8 +102,8 @@ def _infer_aromaticity(atoms, bonds):
 def test_find_connected(seed, as_mask):
     """
     The ``label_asym_id`` in PDBx files distinguishes different molecules.
-    Therefore, all connected atoms should hame the same chain ID.
-    An exception are water molecules, which have the same chain ID, albeit not being
+    Therefore, all connected atoms should have the same chain ID.
+    Water molecules are an exception: they have the same chain ID, despite not being
     bonded to each other.
     """
     pdbx_file = pdbx.BinaryCIFFile.read(data_dir("structure") / "pdb" / "1k6p.bcif")

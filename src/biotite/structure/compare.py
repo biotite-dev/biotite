@@ -161,7 +161,7 @@ def rmspd(
     Warnings
     --------
     Internally, this function uses :func:`index_distance()`.
-    For non-orthorombic boxes (at least one angle deviates from
+    For non-orthorhombic boxes (at least one angle deviates from
     90 degrees), periodic boundary conditions should be corrected
     prior to the computation of RMSPDs with `periodic` set to false
     to ensure correct results.
@@ -275,8 +275,7 @@ def average(
     -------
     average : AtomArray or ndarray, dtype=float, shape=(n,3)
         Structure with averaged atom coordinates.
-        If `atoms` is a :class:`ndarray` and :class:`ndarray` is also
-        returned.
+        If `atoms` is an :class:`ndarray`, an :class:`ndarray` is returned.
 
     Notes
     -----
@@ -382,9 +381,9 @@ def lddt(
         The shape depends on `subject` and `aggregation`:
         If `subject` is an :class:`AtomArrayStack` (or equivalent coordinate
         :class:`ndarray`), a dimension depicting each model is added.
-        if `aggregation` is not ``'all'``, a second dimension with the length equal to
+        If `aggregation` is not ``'all'``, a second dimension with the length equal to
         the number of aggregation bins is added (i.e. number of chains, residues, etc.).
-        If both, an :class:`AtomArray` as `subject` and ``aggregation='all'`` is passed,
+        If an :class:`AtomArray` is passed as `subject` and ``aggregation='all'`` is used,
         a float is returned.
 
     Notes
@@ -424,7 +423,7 @@ def lddt(
     [0.599 0.692 0.870 0.780 0.830 0.881 0.872 0.658 0.782 0.901 0.888 0.885
      0.856 0.795 0.847 0.603 0.895 0.878 0.871 0.789]
 
-    As example for custom aggregation, calculate the lDDT for each chemical element:
+    As an example for custom aggregation, calculate the lDDT for each chemical element:
 
     >>> unique_elements = np.unique(reference.element)
     >>> element_bins = np.array(
@@ -552,7 +551,7 @@ def _sq_euclidian(
     subject: Coord[N] | MultiCoord[M, N],
 ) -> NDArray1[N, np.floating] | NDArray2[M, N, np.floating]:
     """
-    Calculate squared euclidian distance between atoms in two
+    Calculate squared Euclidean distance between atoms in two
     structures.
 
     Parameters
@@ -560,13 +559,13 @@ def _sq_euclidian(
     reference : AtomArray or ndarray, dtype=float, shape=(n,3)
         Reference structure.
     subject : AtomArray or AtomArrayStack or ndarray, dtype=float, shape=(n,3) or shape=(m,n,3)
-        Structure(s) whose atoms squared euclidian distance to
-        `reference` is measured.
+        The subject whose atoms' squared Euclidean distances to
+        `reference` are measured.
 
     Returns
     -------
     ndarray, dtype=float, shape=(n,) or shape=(m,n)
-        Squared euclidian distance between subject and reference.
+        Squared Euclidean distance between subject and reference.
         If subject is an :class:`AtomArray` a 1-D array is returned.
         If subject is an :class:`AtomArrayStack` a 2-D array is
         returned.
@@ -735,7 +734,7 @@ def _average_over_indices(
         Associates each value from `values` with a bin.
     n_bins : int
         The total number of bins.
-        This is necessary as the some bin in `bins`may be empty.
+        This is necessary as some bins in `bins` may be empty.
 
     Returns
     -------

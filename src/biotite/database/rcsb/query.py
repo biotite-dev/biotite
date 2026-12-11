@@ -96,7 +96,7 @@ class CompositeQuery(Query):
     """
     A group query node for the RCSB search API.
 
-    A composite query is an combination of other queries, combined
+    A composite query is a combination of other queries, combined
     either with the `'and'` or `'or'` operator.
     Usually, a :class:`CompositeQuery` will not be created by calling
     its constructor, but by combining queries using the ``|`` or ``&``
@@ -190,7 +190,7 @@ class FieldQuery(SingleQuery):
     field : str
         The field to search in.
     molecular_definition : bool, optional
-        If set true, this query searches in fields
+        If set to true, this query searches in fields
         associated with
         `molecular definitions <https://search.rcsb.org/chemical-search-attributes.html>`_.
         If false (default), this query searches in fields
@@ -690,7 +690,7 @@ class Grouping(metaclass=abc.ABCMeta):
     @abc.abstractmethod
     def is_compatible_return_type(self, return_type: str) -> bool:
         """
-        Check whether this :class:`Group` is compatible with the
+        Check whether this :class:`Grouping` is compatible with the
         RCSB search API ``return_type``.
 
         ABSTRACT: Override when inheriting.
@@ -703,7 +703,7 @@ class Grouping(metaclass=abc.ABCMeta):
         Returns
         -------
         is_compatible : bool
-            True, if this :class:`Group` is compatible with the
+            True, if this :class:`Grouping` is compatible with the
             `return_type`, false otherwise.
         """
         pass
@@ -713,7 +713,7 @@ class DepositGrouping(Grouping):
     """
     This class groups PDB entries if they were deposited as a
     collection.
-    Such a group usually contain the same protein with e.g. a different
+    Such a group usually contains the same protein with e.g. a different
     bound molecule.
 
     This :class:`Grouping` is only applicable, if the
@@ -845,7 +845,7 @@ def count(
     return_type : {'entry', 'assembly', 'polymer_entity', 'non_polymer_entity', 'polymer_instance'}, optional
         The type of the counted identifiers:
 
-        - ``'entry'``: All macthing PDB entries are counted.
+        - ``'entry'``: All matching PDB entries are counted.
         - ``'assembly'``: All matching assemblies are counted.
         - ``'polymer_entity'``: All matching polymeric entities are
           counted.
@@ -860,7 +860,7 @@ def count(
         be included.
         At least one of them needs to be specified.
         By default only experimental structures are included.
-        Note, that identifiers for computational structures cannot be
+        Note that identifiers for computational structures cannot be
         downloaded via :func:`biotite.database.rcsb.fetch()` as they
         point to *AlphaFold DB* and *ModelArchive*.
 
@@ -905,7 +905,7 @@ def count(
         try:
             raise RequestError(f"Error {r.status_code}: {r.json()['message']}")
         except json.decoder.JSONDecodeError:
-            # In case there an error response without message
+            # In case there is an error response without message
             raise RequestError(f"Error {r.status_code}")
 
 
@@ -980,7 +980,7 @@ def search(
         provided.
     group_by : Grouping
         If this parameter is set, the PDB IDs that meet the query
-        requirements, are grouped according to the given criterion.
+        requirements are grouped according to the given criterion.
     return_groups : boolean, optional
         Only has effect, if `group_by` is set.
         By default the representative with the highest rank in each
@@ -994,7 +994,7 @@ def search(
         be included.
         At least one of them needs to be specified.
         By default only experimental structures are included.
-        Note, that identifiers for computational structures cannot be
+        Note that identifiers for computational structures cannot be
         downloaded via :func:`biotite.database.rcsb.fetch()` as they
         point to *AlphaFold DB* and *ModelArchive*.
 
@@ -1084,7 +1084,7 @@ def search(
         try:
             raise RequestError(f"Error {r.status_code}: {r.json()['message']}")
         except json.decoder.JSONDecodeError:
-            # In case there an error response without message
+            # In case there is an error response without message
             raise RequestError(f"Error {r.status_code}")
 
 

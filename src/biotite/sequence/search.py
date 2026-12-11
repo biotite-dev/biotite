@@ -44,7 +44,7 @@ def find_subsequence(
     seq_alph = sequence.get_alphabet()
     query_alph = query.get_alphabet()
     if not (seq_alph.extends(query_alph) or query_alph.extends(seq_alph)):
-        raise ValueError("The sequences alphabets are not compatible")
+        raise ValueError("The sequence alphabets are not compatible")
     n_frames = max(len(sequence) - len(query) + 1, 0)
     is_match = np.ones(n_frames, dtype=bool)
     # Compare each query position with all sequence frames at once
@@ -76,7 +76,7 @@ def find_symbol(sequence: Sequence[S], symbol: S) -> NDArray1[K, np.integer]:
 
 def find_symbol_first(sequence: Sequence[S], symbol: S) -> int:
     """
-    Find first occurrence of a symbol in a sequence.
+    Find the first occurrence of a symbol in a sequence.
 
     Parameters
     ----------
@@ -99,7 +99,7 @@ def find_symbol_first(sequence: Sequence[S], symbol: S) -> int:
 
 def find_symbol_last(sequence: Sequence[S], symbol: S) -> int:
     """
-    Find last occurrence of a symbol in a sequence.
+    Find the last occurrence of a symbol in a sequence.
 
     Parameters
     ----------
@@ -110,7 +110,7 @@ def find_symbol_last(sequence: Sequence[S], symbol: S) -> int:
 
     Returns
     -------
-    flast_index : int
+    last_index : int
         The last index of `symbol` in `sequence`. If `symbol` is not in
         `sequence`, -1 is returned.
     """

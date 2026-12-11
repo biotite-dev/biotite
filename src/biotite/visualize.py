@@ -162,14 +162,14 @@ try:
         x,y  : float
             The arrow's start position.
         dx, dy : float
-            The arrow's direction vector, inclduing the arrow head.
+            The arrow's direction vector, including the arrow head.
         tail_width, head_width : float
             The width of the arrow's tail and head in its reference
             coordinate system
         head_ratio : float, optional
-            The length of the arrow head as faction of the arrow width
+            The length of the arrow head as fraction of the arrow width
             (display coordinates).
-        draw_head: bool, optional
+        draw_head : bool, optional
             If false, the arrow has no head. The result is a rectangle.
         shape : str, optional
             The `shape` parameter in the constructor of `FancyArrow`.
@@ -221,7 +221,7 @@ try:
             arrow_box_display = self.axes.transData.transform_bbox(arrow_box)
             head_length_display = np.abs(arrow_box_display.height * self._head_ratio)
             arrow_box_display.x1 = arrow_box_display.x0 + head_length_display
-            # Transfrom back to data coordinates for plotting
+            # Transform back to data coordinates for plotting
             arrow_box = self.axes.transData.inverted().transform_bbox(arrow_box_display)
             head_length = arrow_box.width
             arrow_length = norm((self._dx, self._dy))

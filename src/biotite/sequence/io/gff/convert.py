@@ -14,7 +14,7 @@ def get_annotation(gff_file: GFFFile) -> Annotation:
 
     The *type* column is used as the :attr:`Feature.key` attribute,
     the locations (``loc``) are taken from the *start*, *end* and
-    *strand* columns and  the *attributes* column is parsed into the
+    *strand* columns and the *attributes* column is parsed into the
     :attr:`Feature.qual` attribute.
     Multiple values of an attribute are separated by a line break in the
     qualifier value.
@@ -27,7 +27,7 @@ def get_annotation(gff_file: GFFFile) -> Annotation:
     Parameters
     ----------
     gff_file : GFFFile
-        The file tro extract the :class:`Annotation` object from.
+        The file to extract the :class:`Annotation` object from.
 
     Returns
     -------
@@ -68,7 +68,7 @@ def set_annotation(
 
     Each feature will get one entry for each location it has.
     :class:`Feature` objects with multiple locations require the ``ID``
-    qualifier in its :attr:`Feature.qual` attribute.
+    qualifier in their :attr:`Feature.qual` attribute.
     A qualifier value containing line breaks is written as attribute
     with multiple values.
 
@@ -77,7 +77,7 @@ def set_annotation(
     gff_file : GFFFile
         The GFF3 file to write into.
     annotation : Annotation
-        The annoation which is written to the GFF3 file.
+        The annotation which is written to the GFF3 file.
     seqid : str, optional
         The content for the *seqid* column.
     source : str, optional

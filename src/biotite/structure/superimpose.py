@@ -75,7 +75,7 @@ def superimpose(
     mobile : AtomArray, shape(n,) or AtomArrayStack, shape(m,n) or ndarray, shape(n,), dtype=float or ndarray, shape(m,n), dtype=float
         The structure(s) which is/are superimposed on the `fixed`
         structure.
-        Each atom at index *i* in `mobile` must correspond the
+        Each atom at index *i* in `mobile` must correspond to the
         atom at index *i* in `fixed` to obtain correct results.
         Furthermore, if both `fixed` and `mobile` are
         :class:`AtomArrayStack` objects, they must have the same
@@ -107,7 +107,7 @@ def superimpose(
     -----
     The `transformation` can come in handy, in case you want to
     superimpose two
-    structures with different amount of atoms.
+    structures with different numbers of atoms.
     Often the two structures need to be filtered in order to obtain the
     same size and annotation arrays.
 
@@ -187,14 +187,14 @@ def superimpose_without_outliers(
     mobile : AtomArray, shape(n,) or AtomArrayStack, shape(m,n) or ndarray, shape(n,), dtype=float or ndarray, shape(m,n), dtype=float
         The structure(s) which is/are superimposed on the `fixed`
         structure.
-        Each atom at index *i* in `mobile` must correspond the
+        Each atom at index *i* in `mobile` must correspond to the
         atom at index *i* in `fixed` to obtain correct results.
         Furthermore, if both `fixed` and `mobile` are
         :class:`AtomArrayStack` objects, they must have the same
         number of models.
         Alternatively coordinates can be given.
     min_anchors : int, optional
-        The outlier removal is stopped, if less than `min_anchors`
+        The outlier removal is stopped if less than `min_anchors`
         anchors would be left.
     max_iterations : int, optional
         The maximum number of iterations for removing conformational
@@ -238,7 +238,7 @@ def superimpose_without_outliers(
 
        .. math:: d^2 > P_\text{upper}(d^2) + \left( P_\text{upper}(d^2) - P_\text{lower}(d^2) \right) \cdot T
 
-       In prose this means that an anchor is considered an outlier, if
+       In prose this means that an anchor is considered an outlier if
        it is `outlier_threshold` :math:`T` times the interpercentile
        range (IPR) above the upper percentile.
        By default, this is 1.5 times the interquartile range, which is
@@ -347,7 +347,7 @@ def superimpose_homologs(
         anchor atoms.
         If the number of anchor atoms is not equal in `fixed` and
         `mobile` in this fallback case, an exception is raised.
-        Furthermore, the outlier removal is stopped, if less than
+        Furthermore, the outlier removal is stopped if less than
         `min_anchors` anchors would be left.
     terminal_penalty : bool, optional
         If set to true, gap penalties are applied to terminal gaps in the sequence

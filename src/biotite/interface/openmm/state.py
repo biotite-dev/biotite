@@ -21,7 +21,7 @@ def from_context(template: AtomArray[N], context: Context) -> AtomArray[N]:
     Parameters
     ----------
     template : AtomArray
-        This structure is used as template.
+        This structure is used as a template.
         The output :class:`AtomArray` is equal to this template with the
         exception of the coordinates and the box vectors.
     context : Context
@@ -45,7 +45,7 @@ def from_state(template: AtomArray[N], state: State) -> AtomArray[N]:
     Parameters
     ----------
     template : AtomArray
-        This structure is used as template.
+        This structure is used as a template.
         The output :class:`AtomArray` is equal to this template with the
         exception of the coordinates and the box vectors.
     state : State
@@ -74,7 +74,7 @@ def from_states(
     Parameters
     ----------
     template : AtomArray
-        This structure is used as template.
+        This structure is used as a template.
         The output :class:`AtomArray` is equal to this template with the
         exception of the coordinates and the box vectors.
     states : iterable of State
@@ -99,7 +99,7 @@ def _parse_state(
     state: State,
 ) -> tuple[NDArray2[N, XYZ, np.floating], NDArray2[XYZ, XYZ, np.floating]]:
     # `State.getPositions(asNumpy=True)` returns a `Quantity` wrapping a
-    # numpy array, but openmm's stub describes only the unwrapped ndarray.
+    # numpy array, but OpenMM's stub describes only the unwrapped ndarray.
     coord = cast(Any, state.getPositions(asNumpy=True)).value_in_unit(unit.angstrom)
     box = cast(Any, state.getPeriodicBoxVectors(asNumpy=True)).value_in_unit(
         unit.angstrom

@@ -88,7 +88,7 @@ class GeneralSequence(Sequence[Any]):
         Raises
         ------
         AlphabetError
-            If the the :class:`Alphabet` of the input `sequence` does
+            If the :class:`Alphabet` of the input `sequence` does
             not extend the :class:`Alphabet` of this sequence.
         """
         if not sequence.get_alphabet().extends(self._alphabet):
@@ -118,7 +118,7 @@ class NucleotideSequence(Sequence[str]):
         By default the sequence is empty.
     ambiguous : bool, optional
         If true, the ambiguous alphabet is used. By default the
-        object tries to use the unambiguous alphabet. If this fails due
+        object tries to use the unambiguous alphabet. If this fails due to
         ambiguous letters in the sequence, the ambiguous alphabet
         is used.
 
@@ -259,7 +259,7 @@ class NucleotideSequence(Sequence[str]):
         even if stop codons occur during the translation.
 
         Otherwise this method returns possible ORFs in the
-        sequence, even if not stop codon occurs in an ORF.
+        sequence, even if no stop codon occurs in an ORF.
 
         Parameters
         ----------
@@ -291,7 +291,7 @@ class NucleotideSequence(Sequence[str]):
             a tuple for each ORF.
             The first element of the tuple is the index of the
             :class:`NucleotideSequence`, where the translation starts.
-            The second element is the exclusive stop index, it
+            The second element is the exclusive stop index. It
             represents the first nucleotide in the
             :class:`NucleotideSequence` after a stop codon.
 
@@ -421,7 +421,7 @@ class ProteinSequence(Sequence[str]):
         representations. By default the sequence is empty.
     ambiguous : bool, optional
         If true, the ambiguous alphabet is used. By default the
-        object tries to use the unambiguous alphabet. If this fails due
+        object tries to use the unambiguous alphabet. If this fails due to
         ambiguous letters in the sequence, the ambiguous alphabet
         is used.
 

@@ -147,10 +147,9 @@ fn get_hybridization(
     if n_without_bond_type == n_atoms {
         warn::<exceptions::PyUserWarning>(
             py,
-            "Each atom's bond type is undefined. Therefore, it is \
-             resorted to the amount of binding partners for the \
-             identification of the hybridization state which can lead \
-             to erroneous results.",
+            "Each atom's bond type is undefined. Therefore, the number of \
+             binding partners is used to identify the hybridization \
+             state, which can lead to erroneous results.",
         )?;
     } else if n_without_bond_type > 0 {
         let indices_str: String = atoms_without_bond_type
@@ -161,7 +160,7 @@ fn get_hybridization(
         warn::<exceptions::PyUserWarning>(
             py,
             &format!(
-                "Some atoms' bond type is unspecified, i. e. the bond \
+                "Some atoms' bond types are unspecified, i.e. the bond \
                  type is given as `any`. For these atoms, identification \
                  of the hybridization state is performed via the amount \
                  of binding partners which can lead to erroneous results.\

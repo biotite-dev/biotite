@@ -37,7 +37,7 @@ class Alignment(object):
 
     Instead of saving a list of aligned symbols, this class saves the
     original *n* sequences, that were aligned, and a so called *trace*,
-    which indicate the aligned symbols of these sequences.
+    which indicates the aligned symbols of these sequences.
     The trace is a *(m x n)* :class:`ndarray` with alignment length
     *m* and sequence count *n*.
     Each element of the trace is the index in the corresponding
@@ -122,7 +122,7 @@ class Alignment(object):
         Parameters
         ----------
         sequence_strings : list of str
-            The strings, where each each one represents a sequence
+            The strings, where each one represents a sequence
             (with gaps) in an alignment.
             All strings must have the same length.
         sequence_factory : Callable (str -> Sequence)
@@ -172,7 +172,7 @@ class Alignment(object):
         Parameters
         ----------
         sequence_strings : list of str
-            The strings, where each each one represents a sequence
+            The strings, where each one represents a sequence
             (with gaps) in an alignment.
         gap_character : str, optional
             This character is interpreted as gap.
@@ -208,7 +208,7 @@ class Alignment(object):
         return trace  # pyright: ignore[reportReturnType]
 
     def __repr__(self) -> str:
-        """Represent Alignment a string for debugging."""
+        """Represent Alignment as a string for debugging."""
         return (
             f"Alignment([{', '.join([seq.__repr__() for seq in self.sequences])}], "
             f"np.{np.array_repr(self.trace)}, score={self.score})"
@@ -230,7 +230,7 @@ class Alignment(object):
 
     def get_gapped_sequences(self) -> list[str]:
         """
-        Get a the string representation of the gapped sequences.
+        Get the string representation of the gapped sequences.
 
         Returns
         -------
@@ -242,7 +242,7 @@ class Alignment(object):
 
     def __str__(self) -> str:
         # Check if any of the sequences
-        # has an non-single letter alphabet
+        # has a non-single letter alphabet
         all_single_letter = True
         for seq in self.sequences:
             if not _is_single_letter(seq.alphabet):
@@ -336,7 +336,7 @@ def get_codes(alignment: Alignment) -> NDArray2[N, M, np.integer]:
     -------
     codes : ndarray, dtype=int, shape=(n,m)
         The sequence codes for the alignment.
-        The shape is *(n,m)* for *n* sequences and *m* alignment cloumn.
+        The shape is *(n,m)* for *n* sequences and *m* alignment columns.
         The array uses *-1* values for gaps.
 
     Examples
@@ -718,7 +718,7 @@ def remove_terminal_gaps(alignment: Alignment) -> Alignment:
     Returns
     -------
     truncated_alignment : Alignment
-        A shallow copy of the input `alignment` with an truncated trace,
+        A shallow copy of the input `alignment` with a truncated trace,
         that does not contain alignment columns with terminal gaps.
 
     See Also
@@ -785,7 +785,7 @@ def remove_gaps(alignment: Alignment) -> Alignment:
 def _is_single_letter(alphabet: Alphabet) -> bool:
     """
     More relaxed version of :func:`biotite.sequence.alphabet.is_letter_alphabet()`:
-    It is sufficient that only only the string representation of each symbol is only
+    It is sufficient that the string representation of each symbol is only
     a single character.
     """
     if alphabet.is_letter_alphabet():

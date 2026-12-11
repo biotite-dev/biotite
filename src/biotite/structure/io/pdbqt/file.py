@@ -138,7 +138,7 @@ class PDBQTFile(TextFile):
             string from the remarks corresponding to the given
             model number (starting at 1).
             Negative values are used to index models starting from the
-            last model insted of the first model.
+            last model instead of the first model.
             If this parameter is omitted, a list of strings
             containing all models will be returned, even if the
             structure contains only one model.
@@ -220,7 +220,7 @@ class PDBQTFile(TextFile):
             :class:`AtomArray` from the atoms corresponding to the given
             model number (starting at 1).
             Negative values are used to index models starting from the
-            last model insted of the first model.
+            last model instead of the first model.
             If this parameter is omitted, an :class:`AtomArrayStack`
             containing all models will be returned, even if the
             structure contains only one model.
@@ -371,7 +371,7 @@ class PDBQTFile(TextFile):
         atom_types : ndarray, shape=(n,), dtype="U1", optional
             Custom *AutoDock* atom types for each atom in `atoms`.
         rotatable_bonds : None or 'rigid' or 'all' or BondList, optional
-            This parameter describes, how rotatable bonds are handled,
+            This parameter describes how rotatable bonds are handled
             with respect to ``ROOT``, ``BRANCH`` and ``ENDBRANCH``
             lines.
 
@@ -406,14 +406,14 @@ class PDBQTFile(TextFile):
         Returns
         -------
         mask : ndarray, shape=(n,), dtype=bool
-            A boolean mask, that is ``False`` for each atom of the input
-            ``atoms``, that was removed due to being a nonpolar
+            A boolean mask that is ``False`` for each atom of the input
+            ``atoms`` that was removed due to being a nonpolar
             hydrogen.
         """
         # Check if AtomArray is suitable for PDBQT
         max_atoms, max_residues = 99999, 9999
         if atoms.array_length() > max_atoms:
-            warnings.warn(f"More then {max_atoms:,} atoms per model")
+            warnings.warn(f"More than {max_atoms:,} atoms per model")
         if (atoms.res_id > max_residues).any():
             warnings.warn(f"Residue IDs exceed {max_residues:,}")
         if np.isnan(atoms.coord).any():
@@ -467,7 +467,7 @@ class PDBQTFile(TextFile):
                 root_index = np.where(new_indices == root)[0][0]
             except IndexError:
                 raise ValueError(
-                    "The given root atom index points to an nonpolar hydrogen "
+                    "The given root atom index points to a nonpolar hydrogen "
                     "atom, that has been removed"
                 )
             # Add bonds of the rigid root to rotatable bonds,
@@ -548,7 +548,7 @@ class PDBQTFile(TextFile):
             )
         else:
             # No rotatable bonds
-            # -> all atom are in root i.e. this branch
+            # -> all atoms are in root i.e. this branch
             this_branch_indices = np.arange(atoms.array_length())
 
         if is_root:
@@ -683,8 +683,8 @@ def convert_atoms(
     atom_types : ndarray, shape=(n,), dtype="U1"
         The *AutoDock* atom types.
     mask : ndarray, shape=(n,), dtype=bool
-        A boolean mask, that is ``False`` for each atom of the input
-        ``atoms``, that was removed due to being a nonpolar hydrogen.
+        A boolean mask that is ``False`` for each atom of the input
+        ``atoms`` that was removed due to being a nonpolar hydrogen.
     """
     charges = charges.copy()
     if atoms.bonds is None:
@@ -727,7 +727,7 @@ def convert_atoms(
                 # Aromatic carbon
                 atom_types[i] = "A"
             else:
-                # Alphatic carbon
+                # Aliphatic carbon
                 atom_types[i] = "C"
         elif element == "N":
             atom_types[i] = "NA"
@@ -739,7 +739,7 @@ def convert_atoms(
             atom_types[i] = element.capitalize()
         else:
             warnings.warn(
-                f"Element {element} is not paramtrized, "
+                f"Element {element} is not parametrized, "
                 f"using parameters for hydrogen instead"
             )
             atom_types[i] = "H"

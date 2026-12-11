@@ -148,14 +148,14 @@ automatically used.
 
 Measurements over periodic boundaries
 -------------------------------------
-A common feature (and issue) in MD simulations are
+A common feature (and issue) in MD simulations is
 *periodic boundary conditions* (PBC).
 This means the simulation box is virtually repeated in all directions, an
 infinite number of times, or in other words, an atom leaving the box on the
 right side reenters on the left side.
 Many measurement functions in :mod:`biotite.structure` accept a `periodic`
 or `box` parameter to deal with PBCs.
-If the respective parameter are set, the function considers periodic boundary
+If the respective parameter is set, the function considers periodic boundary
 conditions for the measurement, i.e. the nearest periodic copies of the atoms
 are considered.
 

@@ -1,7 +1,7 @@
 Writing the documentation
 =========================
 
-Having a good documentation on a package is arguably as important as the
+Having good documentation on a package is arguably as important as the
 code itself.
 Hence, *Biotite* provides in addition to the API reference documented in
 docstrings, a comprehensive documentation residing in the ``doc/`` directory
@@ -36,7 +36,7 @@ Documentation structure
 *Biotite* employs the
 `Divio documentation system <https://documentation.divio.com>`_.
 In short, the documentation is split into four different parts that
-addresses different purposes and audiences:
+address different purposes and audiences:
 
 .. list-table:: Documentation sections
     :widths: 10 20 20
@@ -60,7 +60,7 @@ addresses different purposes and audiences:
 
 When adding new content, please consider which part of the documentation
 it fits best and adhere to the purpose of that part.
-You might also consider to split the content into multiple parts
+You might also consider splitting the content into multiple parts
 (e.g. into an example for the gallery and a tutorial), if you think your
 content fulfills a mixture of different purposes.
 
@@ -73,7 +73,7 @@ Please refer to its
 `documentation <http://sphinx-gallery.readthedocs.io>`_
 for further information on script formatting.
 The example scripts are placed in ``doc/examples/scripts`` in the subdirectory
-that fits best topic of the example.
+that best fits the topic of the example.
 Choose a title for the example that focuses on the employed method rather than
 the biological context.
 For example,

@@ -60,7 +60,7 @@ def test_max_table_size(gap_penalty, direction, score_only, should_raise):
     large.
     """
     if should_raise:
-        # This table size is exceed in this test case...
+        # This table size is exceeded in this test case...
         max_table_size = 1_000_000
     else:
         # ... and this one is not

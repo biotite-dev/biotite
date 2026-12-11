@@ -22,7 +22,7 @@ def concatenate_ccd(
     categories: Iterable[str] | None = None,
 ) -> BinaryCIFFile:  # noqa: F405
     """
-    Create the CCD in BinaryCIF format with each category contains the
+    Create the CCD in BinaryCIF format with each category containing the
     data of all blocks.
 
     Parameters

@@ -37,7 +37,7 @@ Additionally, it is required to specify the number of atoms in the
     )
     print("Bonds (indices and type):")
     print(bond_list.as_array())
-    print("Bonds (atoms names):")
+    print("Bonds (atom names):")
     print(array.atom_name[bond_list.as_array()[:, :2]])
     ca_bonds, ca_bond_types = bond_list.get_bonds(1)
     print("Bonds of CA:", array.atom_name[ca_bonds])
@@ -55,8 +55,8 @@ Each bond is sorted so that the index with the lower index is the
 first element.
 
 Although a :class:`BondList` uses a :class:`ndarray` under the hood, indexing
-works a little bit different:
-The indexing operation is not applied to the internal :class:`ndarray`, instead
+works a little bit differently:
+The indexing operation is not applied to the internal :class:`ndarray`; instead
 it behaves like the same indexing operation was applied to a corresponding atom
 array:
 The bond list adjusts its indices so that they still point to the same atoms as
@@ -73,7 +73,7 @@ We will try that by deleting the ``C`` atom.
     print("Atoms:", sub_array.atom_name)
     print("Bonds (indices and type):")
     print(sub_bond_list.as_array())
-    print("Bonds (atoms names):")
+    print("Bonds (atom names):")
     print(sub_array.atom_name[sub_bond_list.as_array()[:, :2]])
 
 As you see, the bond involving the ``C`` atom is removed and the remaining
@@ -92,7 +92,7 @@ associated bond list.
 
     array.bonds = bond_list
     sub_array = array[array.atom_name != "C"]
-    print("Bonds (atoms names):")
+    print("Bonds (atom names):")
     print(sub_array.atom_name[sub_array.bonds.as_array()[:, :2]])
 
 Keep in mind, that some functionalities in *Biotite* even require that the
@@ -120,11 +120,11 @@ the third residue, a tyrosine.
     tyrosine = stack[:, (stack.res_id == 3)]
     print("Bonds (indices and type):")
     print(tyrosine.bonds.as_array())
-    print("Bonds (atoms names):")
+    print("Bonds (atom names):")
     print(tyrosine.atom_name[tyrosine.bonds.as_array()[:, :2]])
 
 Not only the connected atoms, but also the bond types are defined:
-Here we have both, ``BondType.SINGLE`` and ``BondType.DOUBLE`` bonds
+Here we have both ``BondType.SINGLE`` and ``BondType.DOUBLE`` bonds
 (enum values ``1`` and ``2``, respectively).
 
 Bond information can also be automatically inferred from an :class:`AtomArray`
@@ -141,14 +141,14 @@ every molecule that appears in any PDB entry.
     tyrosine = stack[:, (stack.res_id == 3)]
     print("Bonds (indices):")
     print(tyrosine.bonds.as_array())
-    print("Bonds (atoms names):")
+    print("Bonds (atom names):")
     print(tyrosine.atom_name[tyrosine.bonds.as_array()[:, :2]])
 
 Filtering and editing bonds
 ---------------------------
 The recommended way to apply changes to a :class:`BondList` (apart from adding/removing
 single bonds) is to use the :class:`ndarray` obtained via :meth:`BondList.as_array()`
-as transient representation and creating a new :class:`BondList` from the modified
+as a transient representation and create a new :class:`BondList` from the modified
 :class:`ndarray`.
 
 .. jupyter-execute::

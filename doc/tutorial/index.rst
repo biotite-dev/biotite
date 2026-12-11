@@ -7,7 +7,7 @@ Tutorial
 Getting started
 ===============
 *Biotite* is a *Python* package that facilitates everyday tasks in
-sequence and structure bioinformatics by providing a broad set of tools
+sequence and structure bioinformatics by providing a broad set of tools and
 functionalities for handling files, analyzing data and visualizing results.
 This tutorial should give newcomers a quick tour through the central
 functionalities of this package and how they can be used in combination.
@@ -56,7 +56,7 @@ working with sequence information of any kind.
 The package contains by default sequence types for nucleotides and
 proteins, but the alphabet-based implementation allows simple
 integration of own sequence types, even if they do not rely on letters.
-Beside the support for different file formats, the package includes general
+Besides the support for different file formats, the package includes general
 purpose functions for sequence manipulations and a comprehensive
 modular systems for sequence alignments.
 
@@ -67,7 +67,7 @@ and annotations (residue names, elements, charges, etc.).
 This renders operations applied to this structure representation very fast and
 scales from single models to entire ensembles (e.g. molecular dynamics
 trajectories).
-Structures can be read and written from many popular file formats - from the
+Structures can be read from and written to many popular file formats - from the
 ancient *PDB* to the modern *BinaryCIF*.
 The subpackage provides functionalities for filtering, measuring, editing,
 superimposing structures and much more.
@@ -93,7 +93,7 @@ provided by the mentioned subpackages.
 .. note::
 
     The files used in this tutorial will be stored in a temporary directory.
-    So make sure to put the files you want keep somewhere else.
+    So make sure to put the files you want to keep somewhere else.
 
 .. toctree::
     :maxdepth: 1

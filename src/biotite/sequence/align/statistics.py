@@ -25,7 +25,7 @@ class EValueEstimator:
     the score from an alignment of interest.
 
     The calculation of the E-value from score and sequence lengths
-    depend on the two parameters :math:`\lambda` and :math:`K`
+    depends on the two parameters :math:`\lambda` and :math:`K`
     :footcite:`Altschul1996`.
     These parameters are estimated from sampling a large number
     of random sequence alignments in :meth:`from_samples()`
@@ -46,9 +46,9 @@ class EValueEstimator:
     -----
     The calculated E-value is a rough estimation that gets more
     accurate the more sequences are used in the sampling process.
-    Note that the accuracy for alignment of short sequences, where the
-    average length of a sampled alignment make up a significant part of
-    the complete sampled sequence :footcite:`Altschul1996`.
+    Note that the accuracy is lower for alignments of short sequences,
+    where the average length of an alignment makes up a significant part
+    of the complete sequence :footcite:`Altschul1996`.
 
     References
     ----------
@@ -144,8 +144,8 @@ class EValueEstimator:
             The runtime scales quadratically with this parameter.
         sample_size : int
             The number of sampled sequences.
-            The accuracy of the estimated parameters and E-values,
-            but also the runtime increases with the sample size.
+            The accuracy of the estimated parameters and E-values increases
+            with the sample size, as does the runtime.
         rng : numpy.random.Generator, optional
             The random number generator used to sample the random
             sequences.
@@ -252,7 +252,7 @@ class EValueEstimator:
         Calculate the decadic logarithm of the E-value for a given
         score.
 
-        The E-value and the logarithm of the E-value is calculated as
+        The E-value and the logarithm of the E-value are calculated as
 
         .. math::
 

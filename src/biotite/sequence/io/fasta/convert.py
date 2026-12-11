@@ -131,7 +131,7 @@ def get_sequences(
     Raises
     ------
     ValueError
-        If at least on of the sequence strings can be neither converted
+        If at least one of the sequence strings can be neither converted
         into a :class:`NucleotideSequence` nor a
         :class:`ProteinSequence`.
     """
@@ -187,7 +187,7 @@ def set_sequences(
         The :class:`FastaFile` to be accessed.
     sequence_dict : dict
         A dictionary containing the sequences to be set.
-        Header are keys, :class:`Sequence` instances are values.
+        Headers are keys, :class:`Sequence` instances are values.
     as_rna : bool, optional
         If set to true, ``'T'`` will be replaced by ``'U'``,
         if a :class:`NucleotideSequence` was given.
@@ -195,7 +195,7 @@ def set_sequences(
     Raises
     ------
     ValueError
-        If the sequences alphabets uses symbols other than single
+        If the sequences' alphabets use symbols other than single
         characters.
     """
     for header, sequence in sequence_dict.items():
@@ -426,8 +426,8 @@ def _convert_to_sequence(
         return prot_seq
     except AlphabetError:
         raise ValueError(
-            "FASTA data cannot be converted either to "
-            "'NucleotideSequence' nor to 'ProteinSequence'"
+            "FASTA data cannot be converted to either "
+            "'NucleotideSequence' or 'ProteinSequence'"
         )
 
 

@@ -7,9 +7,9 @@ Annotating sequences with features
 
 Sequence features describe functional parts of a sequence, like coding or
 regulatory regions.
-One popular source to obtain information about sequence features are GenBank
+Popular sources of information about sequence features are GenBank
 (for DNA and RNA) and GenPept (for peptides) files.
-As example for sequence features we will work with the GenBank file for the
+As an example of sequence features we will work with the GenBank file for the
 avidin gene (Accession: ``AJ311647``), that we can download from the
 *NCBI Entrez* database.
 After downloading we can load the file using the :class:`GenBankFile` class
@@ -61,7 +61,7 @@ In the next example we will print the keys of the features and their locations:
 The ``'>'`` characters in the string representations of a location indicate
 that the location is on the forward strand.
 Most of the features have only one location, except the ``mRNA`` and ``CDS``
-feature, which have 4 locations joined.
+features, which have 4 locations joined.
 When we look at the rest of the features, this makes sense:
 The gene has 4 exons.
 Therefore, the mRNA (and consequently the CDS) is composed of these exons.
@@ -234,13 +234,13 @@ Now we can translate the sequence and compare it with the translation
 given by the CDS feature.
 But before we can do that, we have to prepare the data:
 The DNA sequence uses an ambiguous alphabet due to the nasty
-``'M'`` at position 28 of the original sequence, we have to remove the
+``'M'`` at position 28 of the original sequence; we have to remove the
 stop symbol after translation and we need to remove the whitespace
 characters in the translation given by the CDS feature.
 
 .. jupyter-execute::
 
-    # To make alphabet unambiguous, we create a new NucleotideSequence
+    # To make the alphabet unambiguous, we create a new NucleotideSequence
     # containing only the CDS portion, which is unambiguous
     # Thus, the resulting NucleotideSequence has an unambiguous alphabet
     cds_seq = seq.NucleotideSequence(cds_seq)

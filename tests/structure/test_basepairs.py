@@ -5,7 +5,7 @@ import biotite.structure as struc
 import biotite.structure.io.pdbx as pdbx
 
 # For ``base_pairs_edge()`` differences to a reference can be ambiguous
-# as the number hydrogen bonds between two different edges can be equal.
+# as the number of hydrogen bonds between two different edges can be equal.
 # In order to distinguish ambiguously identified edges from wrongfully
 # identified edges the full edge matrix, listing the number of hydrogen
 # bonds for each edge has to be considered.
@@ -63,7 +63,7 @@ def check_output(computed_basepairs, basepairs):
         or seen.add((base1, base2))
         for base1, base2 in computed_basepairs
     )
-    # Check if the right number of base pairs is in computed_base pairs
+    # Check if computed_basepairs contains the correct number of base pairs
     assert len(computed_basepairs) == len(basepairs)
     # Check if the right base pairs are in computed_basepairs
     for comp_basepair in computed_basepairs:
@@ -147,7 +147,7 @@ def test_base_pairs_incomplete_structure(nuc_sample_array):
 @pytest.mark.parametrize("seed", range(10))
 def test_base_pairs_reordered(nuc_sample_array, seed):
     """
-    Test the function base_pairs with structure where the atoms are not
+    Test the function base_pairs with a structure where the atoms are not
     in the RCSB-Order.
     """
     # Randomly reorder the atoms in each residue
@@ -222,7 +222,7 @@ def get_reference(pdb_id, suffix):
 def get_reference_index(pair, array):
     """
     Get the index of the row in a reference array, where the first two
-    columns match the values of ``pair``. If no match is found ``Ǹone``
+    columns match the values of ``pair``. If no match is found ``None``
     is returned.
     """
     pair = sorted(pair)
@@ -310,7 +310,7 @@ def test_base_stacking():
     """
     Test ``base_stacking()`` using the DNA-double-helix 1BNA. It is
     expected that adjacent bases are stacked. However, due to
-    distortions in the helix there are exception for this particular
+    distortions in the helix there are exceptions for this particular
     helix.
     """
     # Load the test structure (1BNA) - a DNA-double-helix
@@ -341,7 +341,7 @@ def test_base_stacking():
     for stacking_start in stacking.flatten():
         assert stacking_start in residue_starts
 
-    # Assert the number of stacking interactions is corrrect
+    # Assert the number of stacking interactions is correct
     assert len(struc.base_stacking(helix)) == len(expected_stackings)
 
     # Assert the stacking interactions are correct

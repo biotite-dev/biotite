@@ -7,7 +7,7 @@ biological interactions. Typical screenings involve the immobilization
 of diverse peptides on a solid surface to study their interactions with
 various target molecules. Specifically, arrays of peptides with
 overlapping sequences can be used to identify the epitope of antibodies
-on a protein antigen at amino acid level.
+on a protein antigen at the amino acid level.
 
 General scannings for molecular recognition using peptide arrays
 are particularly useful for epitope identification on monoclonal
@@ -20,7 +20,7 @@ The files containing peptide array data can be downloaded
 and
 :download:`here </examples/download/NF54_10ug.csv>`.
 The antigens screened span the extracellular domain of VAR2CSA, a
-virulence factor of *Plasmodiun falciparum* for the strains FCR3
+virulence factor of *Plasmodium falciparum* for the strains FCR3
 (residues 1-2659) and NF54 (residues 1-2652). The sequence of
 the two domains can be downloaded
 :download:`here </examples/download/Array_Seq.txt>`.
@@ -66,7 +66,7 @@ print(alignment)
 # --------------------
 #
 # This study used arrays of overlapping peptides to achieve high accuracy
-# in mapping the epitope. Both FCR3 and NF54 arrays, consisted of
+# in mapping the epitope. Both FCR3 and NF54 arrays consisted of
 # 20-mer peptides with an overlap of 19 and 18 amino acids respectively.
 # Arbitrary units (AU) of fluorescence intensity quantified the antibody
 # recognition for each peptide.
@@ -76,7 +76,7 @@ print(alignment)
 # The background color of the symbols on the alignment corresponds to the
 # score for the 20th amino acid at the end of the peptide.
 #
-# Lets create a function that maps the peptide score to the 20th residue
+# Let's create a function that maps the peptide score to the 20th residue
 # of the peptide:
 
 
@@ -124,11 +124,11 @@ ag1_scan.head(5)
 # that experimental errors should result in a lower score at a given spot.
 # It is easy to imagine that imperfections on the printing of the spot,
 # will rather decrease and not increase, the antibody recognition, in
-# which case the the peptide signal is better represented
+# which case the peptide signal is better represented
 # by the higher score replicate.
 #
-# Now lets write a function to combine the scores adding the flexibility
-# to choose cases for those criterias exposed above. We will flag with
+# Now let's write a function to combine the scores adding the flexibility
+# to choose cases for those criteria exposed above. We will flag with
 # 0 or 1 every peptide entry on the arrays: 1 if the deviation between
 # replicates is higher than 40%, otherwise 0.
 
@@ -217,7 +217,7 @@ def gapped_seq(dataframe, seq_trace, p_len, overlap_step=1):
     p_len : int
         The length of each overlapping peptide.
     overlap_step : int, optional
-        The step size for overlapping peptides.Default is 1.
+        The step size for overlapping peptides. Default is 1.
 
     Note:
     -----
@@ -377,7 +377,7 @@ score = signal_map(gapd_s1, gapd_s2)
 # ---------------------------------------------------------
 #
 # Now we can plot the sequence alignment using an :class:`ArrayPlotter`
-# instance that higlights sequence recognition regions at the positions
+# instance that highlights sequence recognition regions at the positions
 # of the respective score residue per alignment column.
 # To easily interpret the intensity-decorated alignment we will add a
 # colorbar scaled accordingly. The scale matches the transformation
@@ -407,7 +407,7 @@ graphics.plot_alignment_array(
 ax2 = fig.add_axes([0.13, 0.07, 0.8, 0.01])
 ax2.set_frame_on(False)
 
-# Access the colormap of the relevant instace of ArrayPlotter:
+# Access the colormap of the relevant instance of ArrayPlotter:
 colormap = graphics.ArrayPlotter(ax2, score).get_cmap()
 
 
@@ -419,7 +419,7 @@ def draw_colorbar(axes, array1, array2, colormap, orient=None, title=None):
     orientation = orient
     label = title
 
-    # custom Formtatter for tick labels on the colorbar
+    # custom Formatter for tick labels on the colorbar
     def fmt(x, pos):
         a, b = "{:.1e}".format(x).split("e")
         b = int(b)

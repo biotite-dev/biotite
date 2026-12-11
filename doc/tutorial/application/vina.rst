@@ -13,7 +13,7 @@ Let's dock biotin into its famous binding partner streptavidin.
 As we would like to check how well the docking works, we download a
 high-resolution crystal structure of the complex, which we split into the
 receptor and the reference binding pose of the ligand.
-The docking requires bonds and formal charges, hence both are included when
+The docking requires bonds and formal charges; hence both are included when
 loading the structure.
 
 .. jupyter-execute::

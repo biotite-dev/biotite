@@ -283,7 +283,7 @@ def test_lddt_custom_aggregation(models, multi_model):
 def test_lddt_aggregation_levels(models, multi_model, aggregation):
     """
     Check if the predefined aggregation levels :func:`lddt()` return the expected shape.
-    Furthermore, the average of each aggregated lDDT values should be similar to the
+    Furthermore, the average of the aggregated lDDT values should be similar to the
     global lDDT value (not exactly, as the global lDDT is weighted by the number of
     contacts in each residue/chain).
     """

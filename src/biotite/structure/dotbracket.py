@@ -81,7 +81,7 @@ def dot_bracket(
     (DBL-notation). :footcite:`Antczak2018`
 
     The nucleic acid strand is represented as nucleotide sequence,
-    where the nucleotides are counted continiously from zero.
+    where the nucleotides are counted continuously from zero.
 
     Parameters
     ----------
@@ -162,7 +162,7 @@ def base_pairs_from_dot_bracket(
     dot-bracket-letter-notation (DBL-notation). :footcite:`Antczak2018`
 
     The nucleic acid strand is represented as nucleotide sequence,
-    where the nucleotides are counted continiously from zero.
+    where the nucleotides are counted continuously from zero.
 
     Parameters
     ----------
@@ -205,7 +205,7 @@ def base_pairs_from_dot_bracket(
             opened_brackets[index].append(pos)
 
         elif symbol in _CLOSING_BRACKETS:
-            # For each closing bracket, the the base pair consists out
+            # For each closing bracket, the base pair consists
             # of the current index and the last index added to the list
             # in `opened_brackets` corresponding to the same bracket
             # type.

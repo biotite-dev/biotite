@@ -111,7 +111,7 @@ def test_cached_syncmer():
     Check if :class:`CachedSyncmerSelector` gives the same results as
     :class:`SyncmerSelector` for randomized input.
 
-    This is not included :func:`test_syncmer()` as
+    This is not included in :func:`test_syncmer()` as
     :class:`CachedSyncmerSelector` creation takes quite long and hence
     would bloat the test run time due to the large parametrization
     matrix of :func:`test_syncmer()`.

@@ -2,9 +2,9 @@
 Examples
 ########
 
-This gallery shows how to perform different kind of analyses on real data using
+This gallery shows how to perform different kinds of analyses on real data using
 *Biotite*.
-Some of them are real world examples, others are fictional applications.
+Some of them are real-world examples, others are fictional applications.
 
 .. toctree::
     :maxdepth: 1

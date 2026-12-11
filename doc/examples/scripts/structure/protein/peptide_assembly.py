@@ -7,7 +7,7 @@ builds a straight peptide structure (like a :math:`\beta`-strand) from
 it, including intramolecular bond information.
 
 The function starts by building a backbone structure (N, CA, C) for all
-residues in the sequence resulting in a '*‘zigzag’*' chain.
+residues in the sequence resulting in a *zigzag* chain.
 Then for each amino acid, the respective side chain atoms and their
 geometry are obtained from the reference PDB component dataset via
 :func:`biotite.structure.info.residue()` and are superimposed onto the
@@ -52,7 +52,7 @@ peptide_coord = np.array(
 
 def create_raw_backbone_coord(number_of_res):
     """
-    Create coordinates for straight peptide chain in z-plane.
+    Create coordinates for a straight peptide chain in z-plane.
     The peptide bonds are in trans configuration.
     """
     coord = np.zeros((number_of_res * 3, 3))
@@ -69,7 +69,7 @@ def create_raw_backbone_coord(number_of_res):
         else:
             # Rotate about z-axis -> backbone lies in z-plane
             rot_axis = [0, 0, angle_direction]
-            # Calculate the coordinates of a new atoms by rotating the previous
+            # Calculate the coordinates of new atoms by rotating the previous
             # bond by the given angle
             new_coord = struc.rotate_about_axis(
                 coord[i - 2],

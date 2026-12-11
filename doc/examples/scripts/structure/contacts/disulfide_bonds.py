@@ -8,7 +8,7 @@ Then the detected disulfide bonds are visualized and added to the
 `bonds` attribute of the :class:`AtomArray`.
 
 The employed criteria for disulfide bonds are quite simple in this case:
-the :math:`S_\gamma` atoms of two cystein residues must be in a vicinity
+the :math:`S_\gamma` atoms of two cysteine residues must be in the vicinity
 of :math:`2.05 \pm 0.05` Å and the dihedral angle of
 :math:`C_\beta - S_\gamma - S^\prime_\gamma - C^\prime_\beta` must be
 :math:`90 \pm 10 ^{\circ}`.
@@ -33,7 +33,7 @@ def detect_disulfide_bonds(
 ):
     # Array where detected disulfide bonds are stored
     disulfide_bonds = []
-    # A mask that selects only S-gamma atoms of cysteins
+    # A mask that selects only S-gamma atoms of cysteines
     sulfide_mask = (structure.res_name == "CYS") & (structure.atom_name == "SG")
     # sulfides in adjacency to other sulfides are detected in an
     # efficient manner via a cell list
@@ -57,7 +57,7 @@ def detect_disulfide_bonds(
                 # A sulfide cannot create a bond with itself:
                 continue
             # Create 'Atom' instances
-            # of the potentially bonds S-gamma atoms
+            # of the potentially bonded S-gamma atoms
             sg1 = structure[sulfide_i]
             sg2 = structure[sulfide_j]
             # For dihedral angle measurement the corresponding

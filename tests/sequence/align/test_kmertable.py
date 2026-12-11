@@ -320,7 +320,7 @@ def test_match_kmer_selection(k, random_sequences, table_class):
 @pytest.mark.parametrize("use_mask", [False, True])
 def test_match_equivalence(k, random_sequences, table_class, use_mask):
     """
-    Check if both, the :meth:`match()` and meth:`match_table()`
+    Check if both the :meth:`match()` and :meth:`match_table()`
     method, find the same matches.
     """
     query_sequence = random_sequences[0]
@@ -475,7 +475,7 @@ def test_pickle(k, random_sequences, table_class):
 @pytest.mark.parametrize("load_factor", [0.2, 1.0, 2.0])
 def test_bucket_number(n_kmers, load_factor):
     """
-    Check if the number of buckets is always maximum five percent larger
+    Check if the number of buckets is always at most five percent larger
     than the load factor corrected number of *k-mers*.
     Use larger bucket numbers for this to ensure there even exists a
     prime within the deviation threshold

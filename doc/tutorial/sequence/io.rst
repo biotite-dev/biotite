@@ -10,7 +10,7 @@ Loading sequences from FASTA files
 
 *Biotite* enables the user to load and save sequences from/to the
 popular FASTA format via the :class:`FastaFile` class.
-As each sequence in a FASTA file is identified by an unique header,
+As each sequence in a FASTA file is identified by a unique header,
 a :class:`FastaFile` is implemented in a dictionary-like fashion:
 The header strings (without the leading ``'>'``) are used as keys to access
 the respective sequence strings.
@@ -57,9 +57,9 @@ convenience function for that:
         print("Sequence:", repr(sequence))
         print()
 
-The function even automatically recognizes, if the file contains a
+The function even automatically recognizes if the file contains a
 DNA or protein sequence and returns a :class:`NucleotideSequence` or
-:class:`ProteinSequence`, instance respectively.
+:class:`ProteinSequence` instance, respectively.
 If we would be interested in only a single sequence (or the file contains only
 a single sequence anyway) we would use :func:`get_sequence()` instead.
 
@@ -94,7 +94,7 @@ In addition to sequences FASTQ files store the
 `Phred quality score <https://en.wikipedia.org/wiki/Phred_quality_score>`_
 for each base call from a sequencing run.
 Hence, the :class:`FastqFile` class works also like a dictionary, but the value
-is tuple containing both, the sequence strings and the corresponding score
+is a tuple containing both the sequence strings and the corresponding score
 array.
 
 .. jupyter-execute::

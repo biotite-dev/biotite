@@ -400,7 +400,7 @@ class RunLengthEncoding(Encoding):
     src_type : dtype or TypeCode, optional
         The data type of the array to be encoded.
         Either a NumPy dtype or a *BinaryCIF* type code is accepted.
-        The dtype must be a integer type.
+        The dtype must be an integer type.
         If omitted, the data type is taken from the data the
         first time :meth:`encode()` is called.
 
@@ -413,7 +413,7 @@ class RunLengthEncoding(Encoding):
     >>> encoded = RunLengthEncoding().encode(data)
     >>> print(encoded)
     [1 3 5 1 3 2]
-    >>> # Emphasize the the pairs
+    >>> # Emphasize the pairs
     >>> print(encoded.reshape(-1, 2))
     [[1 3]
      [5 1]
@@ -464,7 +464,7 @@ class DeltaEncoding(Encoding):
     src_type : dtype or TypeCode, optional
         The data type of the array to be encoded.
         Either a NumPy dtype or a *BinaryCIF* type code is accepted.
-        The dtype must be a integer type.
+        The dtype must be an integer type.
         If omitted, the data type is taken from the data the
         first time :meth:`encode()` is called.
     origin : int, optional
@@ -521,7 +521,7 @@ class IntegerPackingEncoding(Encoding):
     Encoding that compresses an array of 32-bit integers into an array
     of smaller sized integers.
 
-    If a value does not fit into smaller integer type,
+    If a value does not fit into a smaller integer type,
     the integer is represented by a sum of consecutive elements
     in the compressed array.
 
@@ -538,8 +538,8 @@ class IntegerPackingEncoding(Encoding):
     is_unsigned : bool, optional
         Whether the values should be packed into signed or unsigned
         integers.
-        If omitted, first time :meth:`encode()` is called, determines whether
-        the values fit into unsigned integers.
+        If omitted, whether the values fit into unsigned integers is determined
+        the first time :meth:`encode()` is called.
 
     Examples
     --------
@@ -717,7 +717,7 @@ class StringArrayEncoding(Encoding):
             sorted_indices = np.searchsorted(sorted_strings, data)
             indices = string_order[sorted_indices]
             # `"" not in self.strings` can be quite costly and is only necessary,
-            # if the the `strings` were given by the user, as otherwise we always
+            # if the `strings` were given by the user, as otherwise we always
             # include an empty string explicitly when we compute them in this function
             # -> Only run if `check_present` is True
             if check_present and "" not in strings:
@@ -791,7 +791,7 @@ def deserialize_encoding(content: dict) -> Encoding:
     Parameters
     ----------
     content : dict
-        The encoding represenet as *BinaryCIF* dictionary.
+        The encoding represented as a *BinaryCIF* dictionary.
 
     Returns
     -------
@@ -812,7 +812,7 @@ def create_uncompressed_encoding(array: NDArray1[K, np.generic]) -> list[Encodin
     Parameters
     ----------
     array : ndarray
-        The array to to create the encoding for.
+        The array to create the encoding for.
 
     Returns
     -------

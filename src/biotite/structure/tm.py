@@ -82,8 +82,8 @@ def tm_score(
 
     Notes
     -----
-    This functions takes the coordinates as they are.
-    It is recommended to use superimpose them using
+    This function takes the coordinates as they are.
+    It is recommended to superimpose them using
     :func:`superimpose_structural_homologs()` before, as that function aims to find a
     superimposition that minimizes the *TM*-score.
 
@@ -182,7 +182,7 @@ def superimpose_structural_homologs(
 
     Notes
     -----
-    The challenge of aligning two structures with different number of residues is
+    The challenge of aligning two structures with different numbers of residues is
     finding the corresponding residues between them.
     This algorithm inspired by *TM-align* :footcite:`Zhang2005` uses a 3 step heuristic:
 
@@ -236,7 +236,7 @@ def superimpose_structural_homologs(
             )
 
     # Concatenate the structural sequences for simplicity
-    # In the the sequence alignment, this will make barely a difference compared
+    # In the sequence alignment, this will make barely a difference compared
     # to separate alignments, as there is no gap extension penalty
     fixed_seq = _concatenate_sequences(conversion_function(fixed)[0])
     mobile_seq = _concatenate_sequences(conversion_function(mobile)[0])

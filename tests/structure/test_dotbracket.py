@@ -52,7 +52,7 @@ def expected_output():
 @pytest.fixture
 def basepair_residue_positions():
     """
-    The base pairs in the sample array by their residue postions.
+    The base pairs in the sample array by their residue positions.
     """
     return np.array(
         [

@@ -32,7 +32,7 @@ sequence, so we expect only a single FASTQ file.
 
 A FASTQ file provides for each read it contains
 
-    1. the sead sequence,
+    1. the read sequence,
     2. associated *Phred* quality scores.
 
 Phred scores :math:`Q` describe the accuracy of each base in the read in
@@ -162,7 +162,7 @@ fig.tight_layout()
 # In the next step we map each read to its respective position
 # in the reference genome.
 # An additional challenge is to find the correct sense of the read:
-# In the library preparation both, sense and complementary DNA, is
+# In the library preparation both sense and complementary DNA are
 # produced from the virus RNA.
 # For this reason we need to create a complementary copy for each read
 # and map both strands to the reference genome.
@@ -187,12 +187,12 @@ compl_reads = list(
 # purpose, aligning this large number of reads to even a small virus
 # genome would take hours.
 #
-# Instead we choose an heuristic alignment approach, similar to the
+# Instead we choose a heuristic alignment approach, similar to the
 # method used by software like *BLAST* :footcite:`Altschul1990`:
 # First we scan each read for *k-mer* matches with the reference
 # genome.
 # A *k-mer* match is a subsequence of length *k* that appears in both
-# the read an the reference genome.
+# the read and the reference genome.
 # If *k* is chosen sufficiently large, such matches most likely occur
 # in homologous sequence regions.
 # Then we can perform an alignment that is restricted to the region of
@@ -429,8 +429,8 @@ fig.tight_layout()
 #
 # Variant calling is the process of identifying substitutions and indels
 # in the sequencing data compared to a reference genome.
-# Generally, this task is not necessarily straight-forward: For example,
-# the sequencing data might originate from to a diploid genome, so there
+# Generally, this task is not necessarily straightforward: For example,
+# the sequencing data might originate from a diploid genome, so there
 # might be two variants for each position due to heterozygosity.
 # In our case we analyze a virus genome, so we expect only a single
 # variant, which makes the challenge much easier.
@@ -442,7 +442,7 @@ fig.tight_layout()
 #
 # Considering a single sequence location on the genome, we are
 # interested in finding the most probable base from the sequencing data,
-# or in other words the base that is least the result of a sequencing
+# or in other words the base that is least likely to be the result of a sequencing
 # error.
 # For a symbol (base) :math:`s \in \{ A, C, G, T\}` the probability
 # :math:`P` of having a genotype :math:`G \neq s` dependent on all base
@@ -458,7 +458,7 @@ fig.tight_layout()
 # ignores base calls where :math:`c_i \neq s`, because these cases do
 # not have an impact on which base is most probable.
 #
-# As we consider the base that is least the result of a sequencing
+# As we consider the base that is least likely to be the result of a sequencing
 # error as most probable genotype, we need to find :math:`s_G`, where
 #
 # .. math::
@@ -499,7 +499,7 @@ phred_sum = np.zeros((len(orig_genome), 4), dtype=int)
 # Track the sequencing depth over the genome for visualization purposes
 sequencing_depth = np.zeros(len(orig_genome), dtype=int)
 # Also track how many reads have called a deletion
-# for each genome postion
+# for each genome position
 deletion_number = np.zeros(len(orig_genome), dtype=int)
 
 for alignment, score_array in zip(correct_alignments, correct_score_arrays):
@@ -512,7 +512,7 @@ for alignment, score_array in zip(correct_alignments, correct_score_arrays):
         # The sequence code contains the integers 0 - 3;
         # one for each possible base
         # Hence, we can use these integers directly to index the second
-        # dimension of the Pred score sum
+        # dimension of the Phred score sum
         # The index for the first dimension contains simply the genome
         # positions taken from the alignment trace
         phred_sum[no_gap_trace[:, 1], seq_code] += score_array[no_gap_trace[:, 0]]
@@ -546,7 +546,7 @@ ax2.plot(
 )
 ax.axhline(0, color="silver", linewidth=0.5)
 ax.set_xlim(0, len(orig_genome))
-ax.set_xlabel("Genome postion")
+ax.set_xlabel("Genome position")
 ax.set_ylabel("Phred score sum")
 ax2.set_ylabel("Sequencing depth")
 ax.legend(
@@ -583,13 +583,13 @@ out_file.write(tempfile.NamedTemporaryFile("w"))
 
 ########################################################################
 # We have done it, the genome of the B.1.1.7 variant is assembled!
-# Now we would like to have a closer look on the difference between the
+# Now we would like to have a closer look at the difference between the
 # original and the B.1.1.7 genome.
 #
 # Mutations in the B.1.1.7 variant
 # --------------------------------
 #
-# To get an rough overview about the overall sequence identity between
+# To get a rough overview of the overall sequence identity between
 # the genomes and the locations of mutations in the B.1.1.7 variant,
 # we need to align the original genome to our assembled one.
 # As both genomes are expected to be highly similar, we can use a banded
@@ -617,7 +617,7 @@ print(f"Sequence identity: {identity * 100:.2f} %")
 
 N_BINS = 50
 
-# Get genomic coordinates for all SARS-Cov-2 genes
+# Get genomic coordinates for all SARS-CoV-2 genes
 gb_file = gb.GenBankFile.read(orig_genome_file)
 annot_seq = gb.get_annotated_sequence(gb_file, include_only=["gene"])
 
@@ -648,7 +648,7 @@ deviation_ax.set_title("Sequence deviation of SARS-CoV-2 B.1.1.7 variant")
 deviation_ax.set_yscale("log")
 deviation_ax.set_ylim(1e-3, 1e-1)
 
-# Plot genmic coordinates of the genes
+# Plot genomic coordinates of the genes
 for i, feature in enumerate(
     sorted(
         annot_seq.annotation,
@@ -677,7 +677,7 @@ feature_ax.set_frame_on(False)
 # The *S* gene codes for the infamous *spike protein*: a membrane
 # protein on the surface of SARS-CoV-2 that drives the infiltration of
 # the host cell.
-# Let's have closer look on it.
+# Let's have a closer look at it.
 #
 # Differences in the spike protein
 # --------------------------------
@@ -710,7 +710,7 @@ FEATURES = {
     "FP": (788, 806),
     # Transmembrane domain
     "TM": (1214, 1234),
-    # Cytoplasmatic tail
+    # Cytoplasmic tail
     "CT": (1269, 1273),
 }
 
@@ -719,7 +719,7 @@ for feature in annot_seq.annotation:
     if feature.qual["gene"] == "S":
         orig_spike_seq = annot_seq[feature]
 
-# Align spike protein sequence to variant genome to get the B.1.1.7
+# Align the spike protein sequence to variant genome to get the B.1.1.7
 # spike protein sequence
 alignment = align.align_optimal(
     var_genome, orig_spike_seq, matrix, gap_penalty=-10, local=True, max_number=1

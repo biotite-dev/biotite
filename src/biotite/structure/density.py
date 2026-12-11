@@ -29,7 +29,7 @@ def density(
 
     This creates a 3d histogram over the coordinates of selected atoms.
     By default, the grid for the histogram is built based on the
-    coordinates of the given `atoms` with an even gridspacing of
+    coordinates of the given `atoms` with an even grid spacing of
     `delta` in all three dimensions.
     Alternatively, a custom grid can be used.
 
@@ -69,7 +69,7 @@ def density(
     Returns
     -------
     hist : ndarray, dtype=float
-        The threedimensional histogram of the selected atoms.
+        The three-dimensional histogram of the selected atoms.
         The histogram takes the atoms in all models into account.
         The length of the histogram depends on `atoms` coordinates and
         `delta`, or the supplied `bins` input parameter.

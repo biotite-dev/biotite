@@ -150,12 +150,12 @@ def find_stacking_interactions(
     Usually, stacking two rings directly above each other is repulsive, as the pi
     orbitals above the rings repel each other, so a slight horizontal shift is
     usually required to make the interaction attractive.
-    However, in details this is strongly dependent on heteroatoms and the exact
+    However, in detail this is strongly dependent on heteroatoms and the exact
     orientation of the rings.
     Hence, this function aggregates all stacking interactions to simplify the
     conditions for pi-stacking.
 
-    The conditions for pi-stacking are :footcite:`Wojcikowski2015` :
+    The conditions for pi-stacking are :footcite:`Wojcikowski2015`:
 
         - The ring centroids must be within cutoff `centroid_cutoff` distance.
           While :footcite:`Wojcikowski2015` uses a cutoff of 5.0 Å, 6.5 Å was
@@ -163,7 +163,7 @@ def find_stacking_interactions(
           stacking interactions.
         - The planes must be parallel or perpendicular to each other within a default
           tolerance of 30°.
-        - The angle between the plane normals and the centroid difference vector must be
+        - The angle between the plane normals and the centroid difference vector must
           be either 0° or 90° within a default tolerance of 30°, to check for lateral
           shifts.
 
@@ -292,8 +292,8 @@ def find_pi_cation_interactions(
         The cutoff distance between ring centroid and cation.
     angle_tol : float, optional
         The tolerance for the angle between the ring plane normal
-        and the centroid-cation vector. Perfect pi-cation interaction
-        has 0° angle (perpendicular to ring plane).
+        and the centroid-cation vector. A perfect pi-cation interaction
+        has an angle of 0° (perpendicular to ring plane).
         Given in radians.
 
     Returns

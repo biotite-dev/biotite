@@ -57,7 +57,7 @@ def get_sequences(
     Parameters
     ----------
     fastq_file : FastqFile
-        The `Fastqile` to be accessed.
+        The `FastqFile` to be accessed.
 
     Returns
     -------

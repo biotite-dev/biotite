@@ -130,7 +130,7 @@ class Metadata(MutableMapping):
             if self.name is not None:
                 if not Metadata.Key._NAME_INPUT_REGEX.match(self.name):
                     raise ValueError(
-                        f"Invalid name '{self.name}', must only contains "
+                        f"Invalid name '{self.name}', must only contain "
                         "alphanumeric characters, underscores and periods"
                     )
             if self.number is not None:
@@ -161,7 +161,7 @@ class Metadata(MutableMapping):
             key_components = text[1:].split()
             parsed_component_dict = {}
             for component in key_components:
-                # For each component in each the key,
+                # For each component in the key,
                 # try to match it with each of the regexes
                 for attr_name, regex in cls._COMPONENT_REGEX.items():
                     pattern_match = regex.match(component)
@@ -216,7 +216,7 @@ class Metadata(MutableMapping):
     @classmethod
     def deserialize(cls, text: str) -> Self:
         """
-        Create a :class:`Metadata` objtect by deserializing the given text content.
+        Create a :class:`Metadata` object by deserializing the given text content.
 
         Parameters
         ----------
@@ -304,7 +304,7 @@ class Metadata(MutableMapping):
 
 class SDRecord:
     """
-    A record in a SD file.
+    A record in an SD file.
 
     Parameters
     ----------
@@ -584,13 +584,13 @@ class SDFile(File, MutableMapping[str, SDRecord]):
 
     Attributes
     ----------
-    record : CIFBlock
+    record : SDRecord
         The sole record of the file.
         If the file contains multiple records, an exception is raised.
 
     Examples
     --------
-    Read a SD file and parse the molecular structure:
+    Read an SD file and parse the molecular structure:
 
     >>> import os.path
     >>> file = SDFile.read(os.path.join(path_to_structure_data, "molecules", "TYR.sdf"))
@@ -652,7 +652,7 @@ class SDFile(File, MutableMapping[str, SDRecord]):
             0  TYR H10    H        -0.123   -0.399   -5.059
             0  TYR H11    H        -1.333   -0.030    4.784
 
-    Create a SD file and write it to disk:
+    Create an SD file and write it to disk:
 
     >>> another_molecule = residue("ALA")
     >>> file = SDFile()
@@ -795,7 +795,7 @@ class SDFile(File, MutableMapping[str, SDRecord]):
         if len(record_ends) == 0:
             warnings.warn(
                 "Final record delimiter missing, "
-                "maybe this is a MOL file instead of a SD file"
+                "maybe this is a MOL file instead of an SD file"
             )
             record_ends = np.array([len(lines) - 1], dtype=int)
         # The first record starts at the first line and the last
@@ -849,7 +849,7 @@ class SDFile(File, MutableMapping[str, SDRecord]):
     @classmethod
     def read(cls, file: PathLike[str] | str | IO[str]) -> Self:
         """
-        Read a SD file.
+        Read an SD file.
 
         Parameters
         ----------
@@ -875,7 +875,7 @@ class SDFile(File, MutableMapping[str, SDRecord]):
 
     def write(self, file: PathLike[str] | str | IO[str]) -> None:
         """
-        Write the contents of this object into a SD file.
+        Write the contents of this object into an SD file.
 
         Parameters
         ----------

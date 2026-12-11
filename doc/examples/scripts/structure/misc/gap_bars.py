@@ -7,7 +7,7 @@ of DNA-PKcs. The top bar indicates the missing residues in a recent
 crystal structure (PDB: 5LUQ), the bottom bar indicates missing
 residues in a recent cryo-EM structure (PDB: 5W1R).
 
-* *Green*:  Space-resolved residues
+* *Green*:  Resolved residues
 * *Yellow*: Residues with merely polyalanine annotation
 * *Red*:    Unresolved residues
 """
@@ -38,7 +38,7 @@ def plot_gaps(pdb_id, chain_id, ax):
             # not existing
             states[i] = 0
         elif residue.res_name[0] == "UNK":
-            # exisiting but polyalanine
+            # existing but polyalanine
             states[i] = 1
         else:
             # existing

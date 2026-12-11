@@ -17,7 +17,7 @@ def generate_random_bond_list(atom_count, bond_count, seed=0):
     bonds = rng.integers(atom_count, size=(bond_count, 3))
     # Clip bond types to allowed BondType values
     bonds[:, 2] %= len(struc.BondType)
-    # Remove bonds of atoms to itself
+    # Remove bonds of atoms to themselves
     bonds = bonds[bonds[:, 0] != bonds[:, 1]]
     assert len(bonds) > 0
     return struc.BondList(atom_count, bonds)
@@ -71,7 +71,7 @@ def test_empty_creation(dim):
 def test_invalid_creation():
     """
     Check for appropriate errors when invalid input is given to the
-    :class:`BondLst` constructor.
+    :class:`BondList` constructor.
     """
     # Test invalid input shapes
     with pytest.raises(ValueError):
@@ -194,7 +194,7 @@ def test_contains(bond_list):
 
 def test_access(bond_list):
     """
-    Test getting bonds from a `BondList` objects on a known example.
+    Test getting bonds from a `BondList` object on a known example.
     """
     # Bigger challenge with different bond types
     bond_list.add_bond(1, 3, 1)
@@ -381,7 +381,7 @@ def test_bond_type_matrix():
 
 def test_sorted_array_indexing():
     """
-    Test whether indexing with an sorted index array results in the
+    Test whether indexing with a sorted index array results in the
     same `BondList` as indexing with an equivalent boolean mask.
     """
     ATOM_COUNT = 100

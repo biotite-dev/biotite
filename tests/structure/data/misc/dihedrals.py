@@ -34,7 +34,7 @@ if __name__ == "__main__":
         # to handle the edge case of 'phi'
         # where the first atom stems from the previous residue
         residue_indices = struc.get_residue_positions(atoms, indices[:, 1])
-        # For testing purposes checking against the first model in sufficient
+        # For testing purposes checking against the first model is sufficient
         mapped_dihedrals[residue_indices] = dihedrals[0]
         dihedral_dict[angle_name] = mapped_dihedrals.tolist()
 

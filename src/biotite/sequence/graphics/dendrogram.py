@@ -71,7 +71,7 @@ def plot_dendrogram(
         if use_distances:
             edge_distance = tree.edges[parent, child]["distance"]
         else:
-            # Use topologic distance of the child to its parent,
+            # Use topological distance of the child to its parent,
             # which is always 1
             edge_distance = 1
         node_distances[child] = node_distances[parent] + edge_distance
@@ -135,8 +135,8 @@ def plot_dendrogram(
     else:
         sorted_labels = [str(leaf) for leaf in leaves]
     # The distance axis does not start at 0,
-    # since the root line would not properly rendered
-    # Hence the limit is set a to small fraction of the entire axis
+    # since the root line would not be rendered properly
+    # Hence the limit is set to a small fraction of the entire axis
     # beyond 0
     zero_limit = -0.01 * max_distance
     if orientation == "left":

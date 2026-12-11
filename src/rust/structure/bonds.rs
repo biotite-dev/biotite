@@ -158,7 +158,7 @@ impl Bond {
 /// atom, the second column the index of the second atom involved in the
 /// bond.
 /// The third column stores an integer that is interpreted as member
-/// of the the :class:`BondType` enum, that specifies the order of the
+/// of the :class:`BondType` enum, that specifies the order of the
 /// bond.
 ///
 /// When indexing a :class:`BondList`, the index is not forwarded to the
@@ -184,7 +184,7 @@ impl Bond {
 /// Parameters
 /// ----------
 /// atom_count : int
-///     A positive integer, that specifies the number of atoms the
+///     A positive integer that specifies the number of atoms the
 ///     :class:`BondList` refers to
 ///     (usually the length of an atom array (stack)).
 ///     Effectively, this value is the exclusive maximum for the indices
@@ -615,7 +615,7 @@ impl BondList {
         }
     }
 
-    /// Convert all occurences of a given bond type into another bond type.
+    /// Convert all occurrences of a given bond type into another bond type.
     ///
     /// Parameters
     /// ----------
@@ -650,7 +650,7 @@ impl BondList {
         }
     }
 
-    /// Get the number atoms represent by this :class:`BondList`.
+    /// Get the number of atoms represented by this :class:`BondList`.
     ///
     /// Returns
     /// -------
@@ -733,7 +733,7 @@ impl BondList {
     ///     The first dimension represents the atoms,
     ///     the second dimension represents the indices of atoms bonded
     ///     to the respective atom.
-    ///     Atoms can have have different numbers of atoms bonded to
+    ///     Atoms can have different numbers of atoms bonded to
     ///     them.
     ///     Hence, each column in the
     ///     array may be padded with ``-1`` values.
@@ -1036,7 +1036,7 @@ impl BondList {
     ///
     /// The BondList given as parameter takes precedence:
     ///
-    /// >>> # Specifiy bond type to see where a bond is taken from
+    /// >>> # Specify bond type to see where a bond is taken from
     /// >>> bond_list1 = BondList(4, np.array([
     /// ...     (0, 1, BondType.SINGLE),
     /// ...     (1, 2, BondType.SINGLE)

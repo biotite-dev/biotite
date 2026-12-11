@@ -41,11 +41,11 @@ def bucket_number(n_kmers: int, load_factor: float = 0.8) -> int:
     -----
     The function returns the closest greater prime number from a
     precomputed list of primes to use as the number of buckets.
-    The reason is that primer numbers have proven to be good hash table
+    The reason is that prime numbers have proven to be good hash table
     sizes, if the hash function is not randomized.
 
-    Let's take unambiguous nucleotide *k-mers* as example.
-    If powers of two would be used as table size (another common scheme),
+    Let's take unambiguous nucleotide *k-mers* as an example.
+    If powers of two were used as table size (another common scheme),
     taking the modulo operation on the *k-mer* code would simply erase
     the upper bits corresponding to the first nucleotide(s) in a
     *k-mer*.

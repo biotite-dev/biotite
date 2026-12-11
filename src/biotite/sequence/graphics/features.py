@@ -63,14 +63,14 @@ def plot_feature_map(
         ensuring that the entire annotation is drawn.
     multi_line : bool, optional
         If true, the annotation is segmented into multiple lines with a
-        line break all `symbols_per_line` lines.
+        line break every `symbols_per_line` symbols.
         Otherwise, the entire location range is put into a single line.
     symbols_per_line : int, optional
-        The amount of
-        Does not have an effect, if `multi_line` is false.
+        The number of symbols per line. This parameter has no effect if
+        `multi_line` is false.
     show_numbers : bool, optional
-        If true, the sequence position the base/residue of a line is
-        shown on the right side of the plot.
+        If true, the sequence position of the last base/residue on each
+        line is shown on the right side of the plot.
     number_size : float, optional
         The font size of the position numbers.
     line_width : float, optional
@@ -97,7 +97,7 @@ def plot_feature_map(
 
     Notes
     -----
-    Good visulation results are obtained only for non-overlapping
+    Good visualization results are obtained only for non-overlapping
     features.
     When two features overlap, their drawing area does also overlap.
     """
@@ -171,7 +171,7 @@ def plot_feature_map(
             if plotter is not None:
                 for loc in feature.locs:
                     loc_len = loc.last - loc.first + 1
-                    # Get start location realtive to start if line
+                    # Get start location relative to the start of the line
                     loc_in_line = loc.first - line_start_loc
                     x = loc_in_line
                     # Line width multiplied by percentage of line
@@ -338,7 +338,7 @@ class CodingPlotter(FeaturePlotter):
             loc.strand == Location.Strand.REVERSE
             and loc.defect & Location.Defect.MISS_LEFT
         ):
-            # If the feature extends into the prevoius or next line
+            # If the feature extends into the previous or next line
             # do not draw an arrow head
             draw_head = False
         else:
@@ -440,7 +440,7 @@ class PromoterPlotter(FeaturePlotter):
         The length of the arrow.
     head_height : float, optional
         The Y-position of the arrow head
-        as fraction of the halffeature drawing area height.
+        as fraction of half the feature drawing area height.
     """
 
     def __init__(

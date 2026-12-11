@@ -449,8 +449,8 @@ def as_binary(tree: nx.DiGraph) -> nx.DiGraph:
     However, guide trees usually expect each intermediate node to have
     exactly two children.
     This function creates a binary tree for the given tree:
-    Intermediate nodes that have only a single child are deleted and its
-    parent node is directly connected to its child node.
+    Intermediate nodes that have only a single child are deleted, and their
+    parent nodes are directly connected to their child nodes.
     Intermediate nodes that have more than two children are divided into
     multiple nodes (distances are preserved).
 

@@ -82,8 +82,7 @@ class TrajectoryFile(File, metaclass=abc.ABCMeta):
             indices are read from each frame.
         chunk_size : int, optional
             If this parameter is set, the trajectory is read in chunks:
-            Only the number of frames specified by this parameter are
-            read at once.
+            Only the number of frames specified by this parameter is read at once.
             The resulting chunks of frames are automatically
             concatenated, after all chunks are collected.
             Use this parameter, if a :class:`MemoryError` is raised
@@ -229,9 +228,8 @@ class TrajectoryFile(File, metaclass=abc.ABCMeta):
             If this parameter is set, only the atoms at the given
             indices are read from each frame.
         stack_size : int, optional
-            If this parameter is set, the given number of frames *m* are
-            read at once.
-            As result an additional dimension is added to the return
+            If this parameter is set, the given number of frames *m* is read at once.
+            As a result, an additional dimension is added to the return
             values.
             If the number of frames is not a multiple of `stack_size`,
             the final stack is smaller than `stack_size`.
@@ -405,7 +403,7 @@ class TrajectoryFile(File, metaclass=abc.ABCMeta):
         See Also
         --------
         read_iter :
-            Get an the raw data for each frame or for each chunk of frames instead.
+            Get the raw data for each frame or for each chunk of frames instead.
 
         Notes
         -----
@@ -468,8 +466,8 @@ class TrajectoryFile(File, metaclass=abc.ABCMeta):
         intermediate :class:`TrajectoryFile`, but is directly written
         to the file.
         Hence, this class method may save a large amount of memory if
-        a large file should be written, if `coord` are provided as
-        generator.
+        a large file should be written, if `coord` is provided as
+        a generator.
 
         Parameters
         ----------
@@ -522,7 +520,7 @@ class TrajectoryFile(File, metaclass=abc.ABCMeta):
 
     def get_time(self) -> NDArray1[Any, np.floating] | None:
         """
-        Get the simlation time in *ps* values for each frame.
+        Get the simulation time in *ps* values for each frame.
 
         Returns
         -------
@@ -603,7 +601,7 @@ class TrajectoryFile(File, metaclass=abc.ABCMeta):
         Returns
         -------
         array_stack : AtomArrayStack
-            A stack containing the annontation arrays from `template`
+            A stack containing the annotation arrays from `template`
             but the coordinates and the simulation boxes from the
             trajectory file.
         """
@@ -779,7 +777,7 @@ class TrajectoryFile(File, metaclass=abc.ABCMeta):
         """
         chunks = []
         remaining_frames = n_frames
-        # If n_frames is None, this is condition is never False
+        # If n_frames is None, this condition is never False
         # -> break out of loop when read chunk is empty (see below)
         while remaining_frames != 0:
             if remaining_frames is not None:

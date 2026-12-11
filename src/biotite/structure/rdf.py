@@ -45,7 +45,7 @@ def rdf(
     Parameters
     ----------
     center : Atom or AtomArray or AtomArrayStack or ndarray, dtype=float
-        Coordinates or atoms(s) to use as origin(s) for RDF calculation.
+        Coordinates or atom(s) to use as origin(s) for RDF calculation.
 
         - If a single :class:`Atom` or a :class:`ndarray` with shape
           *(3,)* is given, the RDF is only calculated for this position.
@@ -61,9 +61,9 @@ def rdf(
 
     atoms : AtomArray or AtomArrayStack
         The distribution is calculated based on these atoms.
-        When an an :class:`AtomArrayStack` is provided, the RDF
+        When an :class:`AtomArrayStack` is provided, the RDF
         histogram is averaged over all models.
-        Please not that `atoms` must have an associated box,
+        Please note that `atoms` must have an associated box,
         unless `box` is set.
     selection : ndarray, dtype=bool, shape=(n,), optional
         Boolean mask for `atoms` to limit the RDF calculation to
@@ -91,13 +91,13 @@ def rdf(
     bins : ndarray, dtype=float, shape=n
         The centers of the histogram bins.
         The length of the array is given by the `bins` input parameter.
-    rdf : ndarry, dtype=float, shape=n
+    rdf : ndarray, dtype=float, shape=n
         RDF values for every bin.
 
     Notes
     -----
     Since the RDF depends on the average particle density of the system,
-    this function strictly requires an box.
+    this function strictly requires a box.
 
     Examples
     --------
@@ -209,7 +209,7 @@ def rdf(
 
     # Calculate distance histogram
     edges = _calculate_edges(interval, bins)
-    # Make histogram of quared distances to save computation time
+    # Make histogram of squared distances to save computation time
     # of sqrt calculation
     sq_edges = edges**2
     threshold_dist = edges[-1]
@@ -237,7 +237,7 @@ def rdf(
                     box=dist_box,
                 )
             )
-    # Make one array from multiple arrays with different length
+    # Make one array from multiple arrays with different lengths
     disp_arr = np.concatenate(disp)
     sq_distances = vector_dot(disp_arr, disp_arr)
     hist, _ = np.histogram(sq_distances, bins=sq_edges)

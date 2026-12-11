@@ -28,11 +28,11 @@ In fact the :class:`Sequence` objects can be instances from different
 :class:`Sequence` subclasses and therefore may have different
 alphabets, although in the overwhelming number of use cases the alphabets
 of the aligned sequences will be the same.
-The only condition that must be satisfied, is that the
+The only condition that must be satisfied is that the
 :class:`SubstitutionMatrix` alphabets match the alphabets of the
 sequences to be aligned:
 A :class:`SubstitutionMatrix` maps a combination of two symbols, one from the
-first sequence the other one from the second sequence, to a similarity score.
+first sequence and the other one from the second sequence, to a similarity score.
 A :class:`SubstitutionMatrix` object contains two alphabets with
 length *n* or *m*, respectively, and an *(n,m)*-shaped
 :class:`ndarray` storing the similarity scores.
@@ -104,11 +104,11 @@ but an entire list.
 The reason is that there can be multiple optimal alignments with the same
 score.
 Each alignment is represented by an :class:`Alignment` object.
-This object saves the input sequences together with a so called trace
+This object saves the input sequences together with a so-called trace
 - the indices to symbols in these sequences that are aligned to each other
 (``-1`` for a gap).
 Additionally the alignment score is stored in this object.
-This object can also prettyprint the alignment into a human readable form as
+This object can also prettyprint the alignment into a human-readable form as
 demonstrated above.
 
 For publication purposes you can create an actual figure using *Matplotlib*.
@@ -154,7 +154,7 @@ Loading alignments from FASTA files
 
 .. currentmodule:: biotite.sequence.io.fasta
 
-You might wonder, why you should recalculate the score, when the score
+You might wonder why you should recalculate the score, when the score
 has already been directly computed via :func:`align_optimal()`.
 The answer is that you might load an alignment from a FASTA file
 using :func:`get_alignment()`, where the score is not provided.

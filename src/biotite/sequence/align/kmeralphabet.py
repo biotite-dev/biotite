@@ -21,7 +21,7 @@ class KmerAlphabet(Alphabet[tuple[S, ...]]):
     This type of alphabet uses *k-mers* as symbols, i.e. all
     combinations of *k* symbols from its *base alphabet*.
 
-    It's primary use is its :meth:`create_kmers()` method, that iterates
+    Its primary use is its :meth:`create_kmers()` method, that iterates
     over all overlapping *k-mers* in a :class:`Sequence` and encodes
     each one into its corresponding *k-mer* symbol code
     (*k-mer* code in short).
@@ -294,7 +294,7 @@ class KmerAlphabet(Alphabet[tuple[S, ...]]):
         orig_shape = codes.shape
         codes = np.atleast_2d(codes)
         kmer_code = np.sum(self._radix_multiplier * codes, axis=-1)
-        # The last dimension is removed since it collpased in np.sum
+        # The last dimension is removed since it collapsed in np.sum
         return kmer_code.reshape(orig_shape[:-1])
 
     @overload
@@ -463,7 +463,7 @@ class KmerAlphabet(Alphabet[tuple[S, ...]]):
 
 def _to_array_form(model_string: str) -> NDArray1[K, np.int64]:
     """
-    Convert the the common string representation of a *k-mer* spacing
+    Convert the common string representation of a *k-mer* spacing
     model into an array, e.g. ``'1*11'`` into ``[0, 2, 3]``.
     """
     return np.array(

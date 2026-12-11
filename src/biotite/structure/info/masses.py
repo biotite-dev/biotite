@@ -44,8 +44,8 @@ def mass(
         If set to true and a string is given for `item`, the string
         will be strictly interpreted as residue.
         If set to false, the string is strictly interpreted as element.
-        By default the string will be interpreted as element at first
-        and secondly as residue name, if the element is unknown.
+        By default the string will be interpreted first as an element
+        and then as a residue name, if the element is unknown.
 
     Returns
     -------

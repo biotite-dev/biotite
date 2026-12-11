@@ -1,4 +1,4 @@
-# Collection of structure file edges cases
+# Collection of structure file edge cases
 
 - ``hetatm.pdb``: A simple PDB file containing a custom ligand, whose name is already
   taken by the CCD.

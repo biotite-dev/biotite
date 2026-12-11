@@ -91,7 +91,7 @@ class LetterPlotter(SymbolPlotter, metaclass=abc.ABCMeta):
     font_size : float, optional
         Font size of the sequence symbols.
     font_param : dict, optional
-        Additional parameters that is given to the
+        Additional parameters that are given to the
         :class:`matplotlib.Text` instance of each symbol.
     """
 
@@ -163,7 +163,7 @@ class LetterPlotter(SymbolPlotter, metaclass=abc.ABCMeta):
         -------
         color : object
             A *Matplotlib* compatible color used for the background
-            or the symbol itself at the specifed position.
+            or the symbol itself at the specified position.
         """
         pass
 
@@ -192,16 +192,16 @@ class LetterSimilarityPlotter(LetterPlotter):
     font_size : float, optional
         Font size of the sequence symbols.
     font_param : dict, optional
-        Additional parameters that is given to the
+        Additional parameters that are given to the
         :class:`matplotlib.Text` instance of each symbol.
 
     Notes
     -----
-    For determination of the color, this a measure called
+    For determination of the color, a measure called
     *average normalized similarity* is used.
 
     The *normalized similarity* of one symbol *a* to another symbol *b*
-    (both in aphabet *X*) is defined as
+    (both in alphabet *X*) is defined as
 
     .. math:: S_{norm}(a,b) = \frac{S(a,b) - \min\limits_x(S(a,x))} {\max\limits_x(S(a,x)) - \min\limits_x(S(a,x))}
 
@@ -253,7 +253,7 @@ class LetterSimilarityPlotter(LetterPlotter):
         ----------
         color : tuple or str, optional
             A *Matplotlib* compatible color.
-            If this parameter is given, the box color in an interpolated
+            If this parameter is given, the box color is an interpolated
             value between white and the given color,
             or, if `color_symbols` is set, between the given color and
             black.
@@ -281,7 +281,7 @@ class LetterSimilarityPlotter(LetterPlotter):
     def get_color(
         self, alignment: Alignment, column_i: int, seq_i: int
     ) -> tuple[float, float, float, float]:
-        # Calculate average normalize similarity
+        # Calculate average normalized similarity
         index1 = alignment.trace[column_i, seq_i]
         if index1 == -1:
             similarity = 0.0
@@ -344,7 +344,7 @@ class LetterSimilarityPlotter(LetterPlotter):
 
 class LetterTypePlotter(LetterPlotter):
     """
-    This `SymbolPloter` colors each symbol based on the general
+    This :class:`SymbolPlotter` colors each symbol based on the general
     color of that symbol defined by a color scheme.
 
     EXPERIMENTAL: Future API changes are probable.
@@ -369,7 +369,7 @@ class LetterTypePlotter(LetterPlotter):
     font_size : float, optional
         Font size of the sequence symbols.
     font_param : dict, optional
-        Additional parameters that is given to the
+        Additional parameters that are given to the
         :class:`matplotlib.Text` instance of each symbol.
     """
 
@@ -410,7 +410,7 @@ class ArrayPlotter(LetterPlotter):
     This :class:`SymbolPlotter` quantitatively decorates sequences alignments, with molecular
     recognition data obtained from e.g. microarrays. Symbols are visualized as characters
     on a colored background box. The color of a given box represents the recognition
-    signal. The intensity of the color, is proportional to the strenght of the
+    signal. The intensity of the color is proportional to the strength of the
     recognition.
 
     Parameters
@@ -428,7 +428,7 @@ class ArrayPlotter(LetterPlotter):
     font_size : float, optional
         Font size of the sequence symbols.
     font_param : dict, optional
-        Additional parameters that is given to the
+        Additional parameters that are given to the
         :class:`matplotlib.Text` instance of each symbol.
     """
 
@@ -563,7 +563,7 @@ def plot_alignment(
     symbol_plotter : SymbolPlotter
         Defines how the symbols in the alignment are drawn.
     symbols_per_line : int, optional
-        The amount of alignment columns that are diplayed per line.
+        The amount of alignment columns that are displayed per line.
     show_numbers : bool, optional
         If true, the sequence position of the symbols in the last
         alignment column of a line is shown on the right side of the
@@ -577,7 +577,7 @@ def plot_alignment(
         parameter.
     number_size : float, optional
         The font size of the position numbers.
-    number_functions : list of [(None or Callable(int -> int)], optional
+    number_functions : list of (None or Callable(int -> int)), optional
         By default the position of the first symbol in a sequence is 1,
         i.e. the sequence position is the sequence index incremented by
         1.
@@ -620,7 +620,7 @@ def plot_alignment(
         if len(number_functions) != len(alignment.sequences):
             raise ValueError(
                 f"The amount of renumbering functions is "
-                f"{len(number_functions)} but the amount if sequences in the "
+                f"{len(number_functions)} but the amount of sequences in the "
                 f"alignment is {len(alignment.sequences)}"
             )
         for i, func in enumerate(number_functions):
@@ -770,7 +770,7 @@ def plot_alignment_similarity_based(
         The pairwise or multiple sequence alignment to be plotted.
         The alphabet of each sequence in the alignment must be the same.
     symbols_per_line : int, optional
-        The amount of alignment columns that are diplayed per line.
+        The amount of alignment columns that are displayed per line.
     show_numbers : bool, optional
         If true, the sequence position of the symbols in the last
         alignment column of a line is shown on the right side of the
@@ -784,7 +784,7 @@ def plot_alignment_similarity_based(
         parameter.
     number_size : float, optional
         The font size of the position numbers.
-    number_functions : list of [(None or Callable(int -> int)], optional
+    number_functions : list of (None or Callable(int -> int)), optional
         By default the position of the first symbol in a sequence is 1,
         i.e. the sequence position is the sequence index incremented by
         1.
@@ -809,7 +809,7 @@ def plot_alignment_similarity_based(
         is equal to the size of a symbol box.
     color : tuple or str, optional
         A *Matplotlib* compatible color.
-        If this parameter is given, the box color in an interpolated
+        If this parameter is given, the box color is an interpolated
         value between white and the given color,
         or, if `color_symbols` is set to true, between the given color
         and black.
@@ -833,7 +833,7 @@ def plot_alignment_similarity_based(
     symbol_size : float, optional
         Font size of the sequence symbols.
     symbol_param : dict
-        Additional parameters that is given to the
+        Additional parameters that are given to the
         :class:`matplotlib.Text` instance of each symbol.
 
     See Also
@@ -847,7 +847,7 @@ def plot_alignment_similarity_based(
     *average normalized similarity* is used.
 
     The *normalized similarity* of one symbol *a* to another symbol *b*
-    (both in aphabet *X*) is defined as
+    (both in alphabet *X*) is defined as
 
     .. math:: S_{norm}(a,b) = \frac{S(a,b) - \min\limits_x(S(a,x))} {\max\limits_x(S(a,x)) - \min\limits_x(S(a,x))}
 
@@ -930,7 +930,7 @@ def plot_alignment_type_based(
         The alphabet of one sequence must extend the alphabets of all
         other sequences in the alignment.
     symbols_per_line : int, optional
-        The amount of alignment columns that are diplayed per line.
+        The amount of alignment columns that are displayed per line.
     show_numbers : bool, optional
         If true, the sequence position of the symbols in the last
         alignment column of a line is shown on the right side of the
@@ -944,7 +944,7 @@ def plot_alignment_type_based(
         parameter.
     number_size : float, optional
         The font size of the position numbers.
-    number_functions : list of [(None or Callable(int -> int)], optional
+    number_functions : list of (None or Callable(int -> int)), optional
         By default the position of the first symbol in a sequence is 1,
         i.e. the sequence position is the sequence index incremented by
         1.
@@ -981,7 +981,7 @@ def plot_alignment_type_based(
     symbol_size : float, optional
         Font size of the sequence symbols.
     symbol_param : dict
-        Additional parameters that is given to the
+        Additional parameters that are given to the
         :class:`matplotlib.Text` instance of each symbol.
     symbol_spacing : int, optional
         A space is placed between each number of elements desired
@@ -1069,7 +1069,7 @@ def plot_alignment_array(
         parameter.
     number_size : float, optional
         The font size of the position numbers.
-    number_functions : list of [(None or Callable(int -> int)], optional
+    number_functions : list of (None or Callable(int -> int)), optional
         By default the position of the first symbol in a sequence is 1,
         i.e. the sequence position is the sequence index incremented by
         1.
@@ -1104,7 +1104,7 @@ def plot_alignment_array(
     symbol_size : float, optional
         Font size of the sequence symbols.
     symbol_param : dict
-        Additional parameters that is given to the
+        Additional parameters that are given to the
         :class:`matplotlib.Text` instance of each symbol.
 
     Notes

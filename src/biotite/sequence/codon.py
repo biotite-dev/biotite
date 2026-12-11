@@ -29,7 +29,7 @@ class CodonTable(object):
     A :class:`CodonTable` maps a codon (sequence of 3 nucleotides) to an
     amino acid.
     It also defines start codons. A :class:`CodonTable`
-    takes/outputs either the symbols or code of the codon/amino acid.
+    takes/outputs either the symbols or codes of the codon/amino acid.
 
     Furthermore, this class is able to give a list of codons that
     corresponds to a given amino acid.
@@ -70,7 +70,7 @@ class CodonTable(object):
     """
 
     # For efficient mapping of codon codes to amino acid codes,
-    # especially in in the 'map_codon_codes()' function, the class
+    # especially in the 'map_codon_codes()' function, the class
     # maps each possible codon into a unique number using a radix based
     # approach.
     # For example the codon (3,1,2) would be represented as
@@ -80,7 +80,7 @@ class CodonTable(object):
     _table_file = join(dirname(realpath(__file__)), "codon_tables.txt")
 
     def __init__(self, codon_dict: dict[str, str], starts: Iterable[str]) -> None:
-        # Check if 'starts' is iterable object of length 3 string
+        # Check if 'starts' is an iterable of strings of length 3
         for start in starts:
             if not isinstance(start, str) or len(start) != 3:
                 raise ValueError(f"Invalid codon '{start}' as start codon")
@@ -322,7 +322,7 @@ class CodonTable(object):
 
     def with_start_codons(self, starts: Iterable[str]) -> CodonTable:
         """
-        Create an new :class:`CodonTable` with the same codon mappings,
+        Create a new :class:`CodonTable` with the same codon mappings,
         but changed start codons.
 
         Parameters
@@ -345,7 +345,7 @@ class CodonTable(object):
 
     def with_codon_mappings(self, codon_dict: dict[str, str]) -> CodonTable:
         """
-        Create an new :class:`CodonTable` with partially changed codon
+        Create a new :class:`CodonTable` with partially changed codon
         mappings.
 
         Parameters
@@ -441,7 +441,7 @@ class CodonTable(object):
     @staticmethod
     def load(table_name: str | int) -> CodonTable:
         """
-        Load a NCBI codon table.
+        Load an NCBI codon table.
 
         Parameters
         ----------

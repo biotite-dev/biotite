@@ -57,7 +57,7 @@ hydropathy_dict = {
     "R": -4.5,
 }
 
-# Look for the Swiss-Prot entry contaning the human HCN1 channel
+# Look for the Swiss-Prot entry containing the human HCN1 channel
 query = (
     entrez.SimpleQuery("HCN1", "Gene Name")
     & entrez.SimpleQuery("homo sapiens", "Organism")
@@ -116,7 +116,7 @@ for seq_str in fasta_file.values():
 alignment = mafft.MafftApp().run(sequences).result().alignment
 
 ########################################################################
-# As measure for the positional conservation, the similarity score is
+# As a measure for the positional conservation, the similarity score is
 # used.
 # For this purpose each column is extracted from the alignment and
 # scored.

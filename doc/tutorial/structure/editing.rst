@@ -40,7 +40,7 @@ or coordinates directly.
 
 Structure superimposition
 -------------------------
-A common prerequisite to compare two structures is the superimposing them onto
+A common prerequisite to compare two structures is to superimpose them onto
 each other.
 This means translating and rotating one structure so that the
 *root mean square deviation* (RMSD) between corresponding atoms in the two

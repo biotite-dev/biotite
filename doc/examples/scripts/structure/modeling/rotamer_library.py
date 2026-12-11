@@ -33,7 +33,7 @@ bond_list = residue.bonds
 ### Identify rotatable bonds ###
 rotatable_bonds = struc.find_rotatable_bonds(residue.bonds)
 # Do not rotate about backbone bonds,
-# as these are irrelevant for a amino rotamer library
+# as these are irrelevant for an amino acid rotamer library
 for atom_name in BACKBONE:
     index = np.where(residue.atom_name == atom_name)[0][0]
     rotatable_bonds.remove_bonds_to(index)
@@ -46,7 +46,7 @@ for atom_i, atom_j, _ in rotatable_bonds.as_array():
 vdw_radii = np.zeros(residue.array_length())
 for i, element in enumerate(residue.element):
     vdw_radii[i] = info.vdw_radius_single(element)
-# The Minimum required distance between two atoms is mean of their
+# The minimum required distance between two atoms is the mean of their
 # VdW radii
 vdw_radii_mean = (vdw_radii[:, np.newaxis] + vdw_radii[np.newaxis, :]) / 2
 

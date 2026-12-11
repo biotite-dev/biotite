@@ -17,7 +17,7 @@ in the different color schemes available in *Biotite*.
         alanine fixed to gray
       - **wither** - Dark color scheme, analogous to *blossom*
       - **autumn** - Dark color scheme, analogous to *spring*
-      - **sunset** - Red-green color vision deficiency adapated color
+      - **sunset** - Red-green color vision deficiency adapted color
         scheme, based on *BLOSUM62*
       - **ocean** - Blue shifted, light color scheme, based on
         *BLOSUM62*

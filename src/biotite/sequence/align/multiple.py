@@ -33,15 +33,15 @@ def align_multiple(
     alignment algorithm. :footcite:`Feng1987`
 
     Based on pairwise sequence distances a guide tree is constructed.
-    The sequences are progessively aligned according to the tree,
+    The sequences are progressively aligned according to the tree,
     following the rule 'Once a gap, always a gap'.
 
     Parameters
     ----------
     sequences : list of Sequence
         The sequences to be aligned.
-        The alpahbet of the substitution matrix must be equal or
-        extend the alphabet of each sequence.
+        The substitution matrix's alphabet must equal or extend the
+        alphabet of each sequence.
     matrix : SubstitutionMatrix or tuple(int, int), optional
         Either a substitution matrix or a ``(match, mismatch)`` pair of
         scores.
@@ -121,7 +121,7 @@ def align_multiple(
 
     :math:`\Omega` - The sequence alphabet.
 
-    :math:`N_a(x)` - Number of occurences of symbol *x* in sequence *a*.
+    :math:`N_a(x)` - Number of occurrences of symbol *x* in sequence *a*.
 
     :math:`N_{a,b}^{open}, N_{a,b}^{ext}` - Number of gap openings/
     extensions, in the alignment of *a* and *b*.
@@ -270,7 +270,7 @@ def _get_distance_matrix(
     gap_penalty : int or tuple(int, int)
         A linear or affine gap penalty for the alignments.
     terminal_penalty : bool
-        Whether to or not count terminal gap penalties for the
+        Whether to count terminal gap penalties for the
         alignments.
 
     Returns
@@ -403,10 +403,10 @@ def _count_gaps(
 
     Parameters
     ----------
-    trace : ndarary, shape=(n,2), dtype=int
+    trace : ndarray, shape=(n,2), dtype=int
         The alignment trace.
     terminal_penalty : bool
-        Whether to or not count terminal gap penalties.
+        Whether to count terminal gap penalties.
 
     Returns
     -------
@@ -470,7 +470,7 @@ def _progressive_align(
     gap_penalty : int or tuple(int, int)
         A linear or affine gap penalty for the alignments.
     terminal_penalty : bool
-        Whether to or not count terminal gap penalties for the
+        Whether to count terminal gap penalties for the
         alignments.
 
     Returns
@@ -544,9 +544,9 @@ def _insert_gaps(
 
     Parameters
     ----------
-    seq_code : ndarary, shape=(n,)
+    seq_code : ndarray, shape=(n,)
         The sequence code representing the given sequence.
-    partial_trace : ndarary, shape=(m,), dtype=int
+    partial_trace : ndarray, shape=(m,), dtype=int
         The column of the alignment trace referring to the given
         sequence.
     gap_symbol_code : int
@@ -554,7 +554,7 @@ def _insert_gaps(
 
     Returns
     -------
-    new_seq_code : ndarary, shape=(m,)
+    new_seq_code : ndarray, shape=(m,)
         The sequence code representing a new sequence, that is the given
         sequence with inserted gap symbols.
     """

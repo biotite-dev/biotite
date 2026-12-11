@@ -118,8 +118,8 @@ def _convert_to_sequence(
         return prot_seq
     except AlphabetError:
         raise ValueError(
-            "ClustalW data cannot be converted either to "
-            "'NucleotideSequence' nor to 'ProteinSequence'"
+            "ClustalW data cannot be converted to either "
+            "'NucleotideSequence' or 'ProteinSequence'"
         )
 
 

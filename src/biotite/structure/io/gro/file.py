@@ -81,7 +81,7 @@ class GROFile(TextFile):
             :class:`AtomArray` from the atoms corresponding to the given
             model number (starting at 1).
             Negative values are used to index models starting from the
-            last model insted of the first model.
+            last model instead of the first model.
             If this parameter is omitted, an :class:`AtomArrayStack`
             containing all models will be returned, even if the
             structure contains only one model.
@@ -143,7 +143,7 @@ class GROFile(TextFile):
             if np.any(model_atom_counts != model_atom_counts[0]):
                 raise BadStructureError(
                     "The models in the file have unequal "
-                    "amount of atoms, give an explicit "
+                    "amount of atoms; give an explicit "
                     "model instead"
                 )
             depth = len(model_start_i)
@@ -333,7 +333,7 @@ def _get_gro_ids(
 
 def _is_int(string: str) -> bool:
     """
-    Return ``True`, if the string can be parsed to an int.
+    Return ``True`` if the string can be parsed to an int.
     """
     # Fast path for atom and box lines, which always contain decimal points:
     # Avoid the costly exception handling

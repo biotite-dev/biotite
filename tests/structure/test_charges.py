@@ -293,7 +293,7 @@ def test_pos_formal_charge():
     Test whether the partial charge of carbon in methane behaves as
     expected if it carries a formal charge of +1. To be more precise,
     it is expected to be smaller than 1 since this is the value which
-    negative charge is addded to during iteration and also greater than
+    negative charge is added to during iteration and also greater than
     the partial charge of carbon in methane carrying no formal charge.
     """
     pos_methane = methane.copy()
@@ -315,7 +315,7 @@ def test_valence_state_not_parametrized():
     central carbon bound to two hydrogen atoms via single bonds and to
     one sulfur atom via a double bond is created and tested.
     The expectations are the following: the sulfur's partial charge to
-    be NaN and the carbons's partial charge to be smaller than that of
+    be NaN and the carbon's partial charge to be smaller than that of
     the two hydrogens. Furthermore, the respective warning is expected
     to be raised.
     """
@@ -366,8 +366,8 @@ def test_correct_output_charged_aa():
     amount of binding partners of the respective atom, which can lead to
     an erroneous identification if the respective atom possesses a
     formal charge due to one additional binding partner or the loss of
-    one binding partner. As an example, oxygen of an hydroxyl group has
-    an formal charge of -1 if it loses the hydrogen, but still has the
+    one binding partner. As an example, oxygen of a hydroxyl group has
+    a formal charge of -1 if it loses the hydrogen, but still has the
     same hybridization state. Identification via the amount of binding
     partners would be wrong.
 
@@ -385,7 +385,7 @@ def test_correct_output_charged_aa():
     of the hybridization state via the bond type than in case of an
     erroneous identification via the amount of binding partners (cf.
     equation 2 for electronegativity and parameters listed in table 1 of
-    the respective publication of Gasteiger and Marsili). The case of
+    the respective publication of Gasteiger and Marsili). In the case of
     the positively charged nitrogen in the amino group, a correct
     identification of the hybridization state via the amount of binding
     partners is possible as an amount of four binding partners is

@@ -21,7 +21,7 @@ or
 
 Unit tests
 ----------
-The backbone of testing *Biotite* are the unit tests in the ``tests``
+The backbone of testing *Biotite* is the unit tests in the ``tests``
 directory.
 `Pytest <https://docs.pytest.org>`_ is used as the testing framework.
 To run the tests, install the local repository clone (in editable mode) and
@@ -45,7 +45,7 @@ Therefore `CodSpeed <https://docs.codspeed.io>`_ benchmarks are used to ensure c
 changes do not decrease the performance.
 The benchmarks are simply ``pytest`` functions residing in the separate ``benchmarks/``
 directory, with the addition of the ``@pytest.mark.parametrize.benchmark`` decorator.
-These can also run with the ``pytest`` command, to ensure that they work.
+These can also be run with the ``pytest`` command, to ensure that they work.
 However, the actual benchmarking is done by the respective CI job.
 
 If you introduce a change that might significantly affect the performance of a function,
@@ -64,7 +64,7 @@ They are part of the docstrings of the corresponding functions and classes.
 The doctests fulfill two purposes:
 They are automatically executed by ``pytest`` via the
 ``tests/test_doctests.py`` module and give users reading the API reference
-easily understandable examples how a function/class works.
+easily understandable examples of how a function/class works.
 If a doctest creates *Matplotlib* figures, the API reference displays them below
 the example.
 

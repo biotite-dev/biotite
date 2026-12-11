@@ -189,7 +189,7 @@ def _residue_index(category_name: str) -> dict[str, tuple[int, int]]:
 
 def _filter_category(category: BinaryCIFCategory, index: slice) -> BinaryCIFCategory:
     """
-    Reduce the category to the values for the given index.∂
+    Reduce the category to the values for the given index.
     """
     # Avoid circular import
     from biotite.structure.io.pdbx.bcif import BinaryCIFCategory

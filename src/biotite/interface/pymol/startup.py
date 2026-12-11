@@ -80,7 +80,7 @@ def launch_pymol() -> PyMOLInstance:
 
     This is the recommended way to launch *PyMOL* if no GUI is
     required.
-    This function simply creates a :class:`PymMOL` object,
+    This function simply creates a :class:`PyMOL` object,
     calls its :func:`start()` method and sets up necessary parameters using
     :func:`setup_parameters()`.
 

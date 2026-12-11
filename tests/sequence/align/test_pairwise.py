@@ -100,8 +100,8 @@ def test_align_optimal_complex(sequences, gap_penalty, seq_indices):
     except VersionError:
         pytest.skip("Invalid Muscle software version")
 
-    # Check whether the score of the optimal alignments is the same
-    # or higher as the MUSCLE alignment
+    # Check whether the score of the optimal alignments is the same as
+    # or higher than the MUSCLE alignment
     # Direct alignment comparison is not feasible,
     # since the treatment of terminal gaps is different in MUSCLE
     test_score = align.score(test_alignment, matrix, gap_penalty, terminal_penalty=True)

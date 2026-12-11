@@ -113,7 +113,7 @@ class KerasifyParser:
 @functools.cache
 def load_kerasify(file_path: str | PathLike[str]) -> tuple[Layer, ...]:
     """
-    Load the the model layers from a ``.kerasify`` file.
+    Load the model layers from a ``.kerasify`` file.
 
     Parameters
     ----------

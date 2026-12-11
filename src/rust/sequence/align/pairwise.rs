@@ -2,7 +2,7 @@
 //!
 //! The Python layer widens both sequence codes to a common unsigned integer
 //! type and passes the raw code arrays plus the scoring scheme; this module
-//! Fills the dynamic programming table, runs the traceback and returns the
+//! fills the dynamic programming table, runs the traceback and returns the
 //! resulting trace arrays and score.
 //!
 //! The [`FillRule`] for the full Needleman-Wunsch/Smith-Waterman/Gotoh table is
@@ -708,8 +708,8 @@ where
     #[inline]
     fn fill_start1(&self, from_gap2: &AffineCell<D>) -> AffineCell<D> {
         if LOCAL {
-            // Fill with negative infinity values to prevent that an
-            // alignment trace starts with a gap extension
+            // Fill with negative infinity values to prevent an
+            // alignment trace from starting with a gap extension
             // instead of a gap opening
             return AffineCell {
                 score: AffineScore {

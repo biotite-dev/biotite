@@ -88,38 +88,36 @@ class SequenceProfile(Generic[S]):
     can be created based on 'symbols' and a pseudocount.
 
     With :meth:`log_odds_matrix()` the position weight matrix can
-    be created based on the before calculated position probability
+    be created based on the previously calculated position probability
     matrix and the background frequencies.
 
     With :meth:`sequence_probability_from_matrix()` the probability of a
-    sequence can be calculated based on the before calculated position
-    probability matrix of this instance of object SequenceProfile.
+    sequence can be calculated based on the previously calculated position
+    probability matrix of this SequenceProfile instance.
 
     With :meth:`sequence_score_from_matrix()` the score of a sequence
-    can be calculated based on the before calculated position weight
-    matrix of this instance of object SequenceProfile.
+    can be calculated based on the previously calculated position weight
+    matrix of this SequenceProfile instance.
 
     All attributes of this class are publicly accessible.
 
     Parameters
     ----------
     symbols : ndarray, dtype=int, shape=(n,k)
-        This matrix simply saves for each position how often absolutely
-        each symbol is present.
+        This matrix stores how many times each symbol occurs at each position.
     gaps : ndarray, dtype=int, shape=n
         Array which indicates the number of gaps at each position.
     alphabet : Alphabet, length=k
-        Alphabet of sequences of sequence profile.
+        Alphabet of the sequences in the profile.
 
     Attributes
     ----------
     symbols : ndarray, dtype=int, shape=(n,k)
-        This matrix simply saves for each position how often absolutely
-        each symbol is present.
+        This matrix stores how many times each symbol occurs at each position.
     gaps : ndarray, dtype=int, shape=n
         Array which indicates the number of gaps at each position.
     alphabet : Alphabet, length=k
-        Alphabet of sequences of sequence profile
+        Alphabet of the sequences in the profile
 
     Notes
     -----
@@ -308,7 +306,7 @@ class SequenceProfile(Generic[S]):
             for alph in (seq.alphabet for seq in alignment.sequences):
                 if not alphabet.extends(alph):
                     raise ValueError(
-                        "The given alphabet is incompatible with a least one "
+                        "The given alphabet is incompatible with at least one "
                         "alphabet of the given sequences"
                     )
         # Gaps are counted as an additional symbol after the alphabet symbols
@@ -329,7 +327,7 @@ class SequenceProfile(Generic[S]):
         Parameters
         ----------
         as_general : bool
-            If true, returns consensus sequence as GeneralSequence
+            If true, the consensus sequence is returned as a GeneralSequence
             object.
             Otherwise, the consensus sequence object type is chosen
             based on the alphabet of this SequenceProfile object.
@@ -424,7 +422,7 @@ class SequenceProfile(Generic[S]):
         Returns
         -------
         ppm : ndarray, dtype=float, shape=(n,k)
-            The calculated the position probability matrix.
+            The calculated position probability matrix.
         """
         if pseudocount < 0:
             raise ValueError("Pseudocount can not be smaller than zero.")
@@ -466,7 +464,7 @@ class SequenceProfile(Generic[S]):
         Returns
         -------
         pwm : ndarray, dtype=float, shape=(n,k)
-            The calculated the position weight matrix.
+            The calculated position weight matrix.
         """
         if background_frequencies is None:
             background_frequencies = 1 / len(self.alphabet)
@@ -481,7 +479,7 @@ class SequenceProfile(Generic[S]):
         self, sequence: Sequence[S], pseudocount: int = 0
     ) -> float:
         r"""
-        Calculate probability of a sequence based on the
+        Calculate the probability of a sequence based on the
         position probability matrix (PPM).
 
         The sequence probability is the product of the probability of

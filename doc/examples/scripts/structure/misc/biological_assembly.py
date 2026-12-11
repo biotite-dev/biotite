@@ -3,9 +3,9 @@ Biological assembly of a structure
 ==================================
 
 Often the biological assembly (or biological unit) reveals the complete
-picture of a protein function, may it be a viral capsid or a
+picture of a protein function, whether it is a viral capsid or a
 microfilament.
-However, the usual atom records in an *PDB* or *PDBx* file usually
+However, the usual atom records in a *PDB* or *PDBx* file usually
 describe only the asymmetric unit.
 For large complexes the asymmetric unit may only display one monomer or
 one small subcomplex.
@@ -19,8 +19,8 @@ fields:
     - ``pdbx_struct_assembly`` - General information about the
       assemblies
     - ``pdbx_struct_assembly_prop`` - More specific properties
-    - ``pdbx_struct_oper_list`` - A list of tranformation operations
-    - ``pdbx_struct_assembly_gen`` - Which tranformation operations from
+    - ``pdbx_struct_oper_list`` - A list of transformation operations
+    - ``pdbx_struct_assembly_gen`` - Which transformation operations from
       ``pdbx_struct_oper_list`` need to be applied for the assemblies
 
 More information about biological assemblies is provided by the
@@ -73,7 +73,7 @@ assembly = pdbx.get_assembly(
 print("Number of protein chains:", struc.get_chain_count(assembly))
 
 ########################################################################
-# The assembly consists of two different protein types, so called entities.
+# The assembly consists of two different protein types, so-called entities.
 # Each entity may be represented by multiple chain IDs.
 
 entity_info = pdbx_file.block["entity"]

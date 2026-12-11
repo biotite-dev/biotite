@@ -17,7 +17,7 @@ def test_select(random_seed):
     pdbx_file = pdbx.BinaryCIFFile.read(data_dir("structure") / "pdb" / "1l2y.bcif")
     array = pdbx.get_structure(pdbx_file, model=1, include_bonds=True)
 
-    # Use B factor as indicator if the selection was correctly applied
+    # Use B factor as an indicator of whether the selection was correctly applied
     array.set_annotation("b_factor", np.zeros(array.array_length()))
     pymol_object = pymol_interface.PyMOLObject.from_structure(array)
 

@@ -22,7 +22,7 @@ def plot_sequence_logo(
     """
     Create a sequence logo. :footcite:`Schneider1990`
 
-    A sequence logo is visualizes the positional composition and
+    A sequence logo visualizes the positional composition and
     conservation of a profile encoded in the size of the letters.
     Each position displays all symbols that are occurring at this
     position stacked on each other, with their relative heights depicting
@@ -34,7 +34,7 @@ def plot_sequence_logo(
     Parameters
     ----------
     axes : Axes
-        The axes to draw the logo one.
+        The axes to draw the logo on.
     profile : SequenceProfile
         The logo is created based on this profile.
     scheme : str or ColorScheme, optional
@@ -69,7 +69,7 @@ def plot_sequence_logo(
             f"but got '{type(scheme).__name__}'"
         )
 
-    # 'color' and 'size' property is not passed on to text
+    # 'color' and 'size' properties are not passed on to text
     kwargs.pop("color", None)
     kwargs.pop("size", None)
 

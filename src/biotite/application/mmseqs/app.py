@@ -1603,7 +1603,7 @@ class MMseqsApp(MMseqsLikeApp):
         query_db, target_db : SequenceDatabase
             The query and target databases.
         matrix : SubstitutionMatrix, optional
-            A custom symmetric substitution matrix.By default, the standard
+            A custom symmetric substitution matrix. By default, the standard
             *MMseqs2* matrix is used.
         gap_penalty : int or tuple of (int, int), optional
             The negative gap penalty.

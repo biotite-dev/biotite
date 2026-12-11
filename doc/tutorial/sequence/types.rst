@@ -7,7 +7,7 @@ Types of sequences
 
 *Biotite* provides predefined classes for the most common types of sequences:
 nucleotide and amino acid sequences.
-In the end of this chapter we will also have a look on how to create a sequence
+At the end of this chapter we will also have a look at how to create a sequence
 with a custom alphabet.
 
 Nucleotide sequences
@@ -134,7 +134,7 @@ Feel free to define your own custom codon table via the
 Custom sequence types
 ---------------------
 
-We can also define a sequence type wit a custom alphabet on our own.
+We can also define a sequence type with a custom alphabet on our own.
 First we need to define the symbols that are allowed in the alphabet.
 Previously, we have encountered only alphabets that contain characters.
 Hence, the specialized :class:`LetterAlphabet` class is used there

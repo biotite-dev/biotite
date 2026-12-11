@@ -14,7 +14,7 @@ The :mod:`biotite.database` subpackage provides interfaces for popular
 online databases like the *RCSB PDB* or the *NCBI Entrez* database.
 These interfaces strive to work as uniform as possible, across the databases.
 This means, learning how to search and download data from one database should
-be enough to work the other database interfaces as well.
+be enough to work with the other database interfaces as well.
 
 .. toctree::
     :maxdepth: 1

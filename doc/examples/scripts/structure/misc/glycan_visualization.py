@@ -7,8 +7,8 @@ residues in an arbitrary protein.
 
 At first we need a *catalogue* of residue names that belong to
 saccharides.
-To create such a list can be quiet tedious, as each saccharide can be
-splitted into its pyranose or furanose form or into its :math:`\alpha`
+To create such a list can be quite tedious, as each saccharide can be
+split into its pyranose or furanose form or into its :math:`\alpha`
 or :math:`\beta` anomer.
 And sometimes a residue comprises multiple connected monosaccharides.
 Luckily, this work has already been done, for example by the *Mol\**
@@ -89,7 +89,7 @@ SACCHARIDE_NAMES = {
 }
 
 ########################################################################
-# We want to give each saccharide symbol an unique color-shape
+# We want to give each saccharide symbol a unique color-shape
 # combination in our plot.
 # We will use the symbol nomenclature defined
 # `here <http://csdb.glycoscience.ru/database/index.html?help=eog>`_:
@@ -160,7 +160,7 @@ SACCHARIDE_REPRESENTATION = {
 }
 
 #########################################################################
-# Now that the basix data is prepared, we can load a protein structure
+# Now that the basic data is prepared, we can load a protein structure
 # for which we will display the glycosylation.
 # Here we choose the glycosylated peroxidase *4CUO*, as it contains a
 # lot of glycans.
@@ -185,7 +185,7 @@ is_amino_acid = struc.filter_amino_acids(structure)
 
 ########################################################################
 # We will use the starting atom index, i.e. the atom index pointing to
-# the first atom in a residue, as unambiguous identifier for the
+# the first atom in a residue, as an unambiguous identifier for the
 # respective residue later.
 # The residue ID is not sufficient here, because the same residue ID
 # might appear in conjunction with different chain IDs.
@@ -196,7 +196,7 @@ is_amino_acid = struc.filter_amino_acids(structure)
 # connected via covalent bonds.
 #
 # We will use the starting atom index, i.e. the atom index pointing to
-# the first atom in a residue, as unambiguous identifier for the
+# the first atom in a residue, as an unambiguous identifier for the
 # respective residue.
 # The residue ID is not sufficient here, because the same residue ID
 # might appear in conjunction with different chain IDs.
@@ -286,8 +286,8 @@ glycosylated_residue_symbols = []
 legend_elements = {}
 for glycan_graph in glycan_graphs:
     # Convert into a directed graph for correct plot layout
-    # The root of the plotted graph should be the amino acid, which has
-    # almost always an atom index that is lower than the saccharides
+    # The root of the plotted graph should be the amino acid, which
+    # almost always has an atom index that is lower than the saccharides
     # attached to it
     glycan_graph = nx.DiGraph(
         [
@@ -316,7 +316,7 @@ for glycan_graph in glycan_graphs:
     # so that each glycan graph is at the correct position and the
     # node distances are equal
     pos = graphviz_layout(glycan_graph, prog="dot")
-    # 'graphviz_layout()' converts the nodes from integers to string
+    # 'graphviz_layout()' converts the nodes from integers to strings
     # -> revert this conversion
     nodes = [int(key) for key in pos.keys()]
     # Convert dictionary to array

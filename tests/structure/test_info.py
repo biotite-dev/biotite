@@ -79,7 +79,7 @@ def test_protor_radii():
     all atoms in the given structure, since the structure (1GYA)
     does only contain standard amino acids after the removal of
     glycosylation.
-    This means, that none of the resulting radii should be the None.
+    This means that none of the resulting radii should be None.
     """
     array = pdbx.get_structure(
         pdbx.BinaryCIFFile.read(data_dir("structure") / "pdb" / "1gya.bcif")

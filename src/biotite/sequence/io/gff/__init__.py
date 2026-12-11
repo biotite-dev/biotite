@@ -6,8 +6,10 @@ It provides the :class:`GFFFile` class, a low-level line-based
 interface to this format, and high-level functions for extracting
 :class:`Annotation` objects.
 
-.. note: This package cannot create hierarchical data structures from
-   GFF 3 files. This means, that you cannot directly access the the
+.. note::
+
+   This package cannot create hierarchical data structures from
+   GFF 3 files. This means, that you cannot directly access the
    parent or child of a feature.
    However, the ``Id`` and ``Name`` attributes are stored in the
    qualifiers of the created :class:`Feature` objects.

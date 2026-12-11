@@ -7,7 +7,7 @@ For example, if you investigate a protein family, you do not handle a single seq
 but an arbitrarily large collection of highly similar sequences.
 At some point handling those sequences as a mere collection of individual sequences
 becomes impractical for answering common questions, like which are the prevalent
-amino acids at a certain positions of the sequences.
+amino acids at certain positions of the sequences.
 
 Sequence profiles
 -----------------
@@ -20,7 +20,7 @@ frequency of each symbol at each position of the alignment.
 Hence, asking the questions such as '*How frequent is an alanine at the n-th position?*'
 becomes a trivial indexing operation.
 
-As example for profiles, we will reuse the cyclotide sequence family from the
+As an example of profiles, we will reuse the cyclotide sequence family from the
 :doc:`previous chapter <align_multiple>`.
 
 .. jupyter-execute::
@@ -48,7 +48,7 @@ As example for profiles, we will reuse the cyclotide sequence family from the
     query = sequences.pop("N")
 
 To create a profile, we first need to align the sequences, so corresponding symbols
-appear the same position.
+appear at the same position.
 Then we can create a :class:`SequenceProfile` object from the :class:`.Alignment`, which
 simply counts for each alignment column (i.e. the sequence position) the number of
 occurrences for each symbol.
@@ -118,7 +118,7 @@ conserved a certain symbol is in a family of sequences.
 
 Hence, we extend the concept of substitution matrices to *position-specific scoring
 matrices*,
-which assign a score to a symbol and a position (instead of another symbols).
+which assign a score to a symbol and a position (instead of another symbol).
 A typical way to create a position-specific scoring matrix is to use the log-odds matrix
 from a profile.
 
@@ -166,7 +166,7 @@ Further applications
 
 Using a sequence profile is only one way to create a position-specific scoring matrix.
 The combination of :class:`.PositionalSequence` objects and a corresponding
-:class:`.SubstitutionMatrix` allows to assign a score between two sequence positions
+:class:`.SubstitutionMatrix` allows assigning a score between two sequence positions
 based on any property.
 
 As a toy example, let's say we want to harness the information that cyclotides have
@@ -174,7 +174,7 @@ strongly conserved disulfide bridges.
 Hence, we want the score matrix not only to reward when cysteines are paired with
 cysteines in general, but specifically when cysteines are paired with cysteines at the
 corresponding position, i.e. the first cysteine with the first cysteine, etc.
-As template we will use the standard *BLOSUM62* substitution matrix, expanded into
+As a template we will use the standard *BLOSUM62* substitution matrix, expanded into
 a position-specific scoring matrix using :meth:`SubstitutionMatrix.as_positional()`:
 
 .. jupyter-execute::

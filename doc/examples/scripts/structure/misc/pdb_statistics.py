@@ -35,7 +35,7 @@ for i, year in enumerate(years):
     xray_query = rcsb.FieldQuery("exptl.method", exact_match="X-RAY DIFFRACTION")
     nmr_query = rcsb.FieldQuery("exptl.method", exact_match="SOLUTION NMR")
     em_query = rcsb.FieldQuery("exptl.method", exact_match="ELECTRON MICROSCOPY")
-    # Get the amount of structures, that were released in that year
+    # Get the amount of structures that were released in that year
     # AND were elucidated with the respective method
     xray_count[i], nmr_count[i], em_count[i] = [
         rcsb.count(date_query & method_query)

@@ -200,7 +200,7 @@ def _to_clepaps(chain: AtomArray[N]) -> ClepapsSequence:
     )
     # Put the array of symbol codes into actual sequence objects
     clepaps_sequence = ClepapsSequence()
-    # Since every symbols comprises 4 residues, the sequence length is shortened by 3
+    # Since each symbol comprises 4 residues, the sequence length is shortened by 3
     # By definition of CLePAPS, the first two and the last residue are undefined
     clepaps_sequence.code = np.full(
         coord_ca.shape[0],

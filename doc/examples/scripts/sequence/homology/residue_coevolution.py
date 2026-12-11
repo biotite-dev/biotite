@@ -1,10 +1,9 @@
 r"""
-Mutual information as measure for coevolution of residues
-=========================================================
+Mutual information as a measure for coevolution of residues
+===========================================================
 
-Mutual information (MI) is a broadly used measure for the coevolution
-between two residues of a sequence :footcite:`Martin2005` originated in
-information theory.
+Mutual information (MI) originated in information theory and is a broadly used
+measure for the coevolution between two residues of a sequence :footcite:`Martin2005`.
 Basically, the mutual information is a statement about how much
 knowledge one already has about a distribution :math:`Y`, knowing
 another distribution :math:`X`:
@@ -15,7 +14,7 @@ another distribution :math:`X`:
 
 In the context of a protein the amino acid sequence is aligned to
 multiple homologous sequences. The distribution is the distribution of
-amino acids in a alignment column.
+amino acids in an alignment column.
 When mutations in one column are often associated with certain
 mutations in another alignment column, the MI between these two
 positions is high.

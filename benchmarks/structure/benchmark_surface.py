@@ -16,7 +16,7 @@ def atoms():
 @pytest.fixture(scope="module")
 def chains():
     """
-    The light and heavy chain of an antibody.
+    The light and heavy chains of an antibody.
     """
     pdbx_file = pdbx.BinaryCIFFile.read(data_dir("structure") / "pdb" / "1igy.bcif")
     atoms = pdbx.get_structure(pdbx_file, model=1, use_author_fields=False)

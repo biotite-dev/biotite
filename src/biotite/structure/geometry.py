@@ -176,7 +176,7 @@ def displacement(
     if box is not None:
         # Transform difference vector
         # from coordinates into fractions of box vectors
-        # for faster calculation laster on
+        # for faster calculation later on
         fractions = coord_to_fraction(diff, box)
         # Move vectors into box
         # (equivalent to `fractions % 1`, but much faster)
@@ -221,7 +221,7 @@ def displacement(
                     box_for_model = box[i]
                     orthogonality_for_model = orthogonality[i]  # pyright: ignore[reportIndexIssue]
                 else:
-                    raise ValueError(f"{box.ndim} are to many box dimensions")
+                    raise ValueError(f"{box.ndim} are too many box dimensions")
                 if orthogonality_for_model:
                     _displacement_orthogonal_box(fractions[i], box_for_model, disp[i])  # pyright: ignore[reportArgumentType]
                 else:
@@ -280,7 +280,7 @@ def index_displacement(
     -------
     disp : ndarray, shape=(k,) or shape=(m,k)
         The pairwise displacements.
-        If `atoms` is an atom array stack, The distances are
+        If `atoms` is an atom array stack, the distances are
         calculated for each model.
 
     Warnings
@@ -308,7 +308,7 @@ def distance(
     ) = None,
 ) -> NDArray1[N, np.floating] | NDArray2[M, N, np.floating] | np.floating:
     """
-    Measure the euclidian distance between atoms.
+    Measure the Euclidean distance between atoms.
 
     Parameters
     ----------
@@ -346,7 +346,7 @@ def index_distance(
     """
     index_distance(atoms, indices, periodic=False, box=None)
 
-    Measure the euclidian distance between pairs of atoms.
+    Measure the Euclidean distance between pairs of atoms.
 
     The pairs refer to indices of a given atom array, whose pairwise
     distances should be calculated.
@@ -379,7 +379,7 @@ def index_distance(
     -------
     dist : ndarray, shape=(k,) or shape=(m,k)
         The pairwise distances.
-        If `atoms` is an atom array stack, The distances are
+        If `atoms` is an atom array stack, the distances are
         calculated for each model.
 
     Warnings
@@ -482,7 +482,7 @@ def index_angle(
     -------
     angle : ndarray, shape=(k,) or shape=(m,k)
         The triplewise angles.
-        If `atoms` is an atom array stack, The distances are
+        If `atoms` is an atom array stack, the distances are
         calculated for each model.
 
     Warnings
@@ -593,7 +593,7 @@ def index_dihedral(
     -------
     dihedral : ndarray, shape=(k,) or shape=(m,k)
         The quadruplewise dihedral angles.
-        If `atoms` is an atom array stack, The distances are
+        If `atoms` is an atom array stack, the distances are
         calculated for each model.
 
     Warnings

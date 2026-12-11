@@ -183,7 +183,7 @@ def test_score_scaling(sequences):
 def test_invalid_scoring_scheme():
     """
     Check if `from_samples()` raises an exception when the expected
-    similarity score between to random symbols is positive.
+    similarity score between two random symbols is positive.
     """
     alph = seq.ProteinSequence.alphabet_ambiguous
     matrix = align.SubstitutionMatrix(

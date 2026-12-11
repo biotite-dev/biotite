@@ -2,7 +2,7 @@
 Partial charge distribution
 ===========================
 
-This examples shows how partial charges are distributed in a
+This example shows how partial charges are distributed in a
 small molecule.
 The charges are calculated using the PEOE method
 :footcite:`Gasteiger1980`.
@@ -27,7 +27,7 @@ MOLECULE_NAME = "AIN"
 
 # The number of iterations for the PEOE algorithm
 ITERATION_NUMBER = 6
-# The size of the element lables
+# The size of the element labels
 ELEMENT_FONT_SIZE = 10
 # The scaling factor of the atom 'balls'
 BALL_SCALE = 20
@@ -59,7 +59,7 @@ normalized_charges = charges.copy()
 # Show no partial charge for atoms
 # that are not parametrized for the PEOE algorithm
 normalized_charges[np.isnan(normalized_charges)] = 0
-# Norm charge values to highest absolute value
+# Normalize charge values to highest absolute value
 max_charge = np.max(np.abs(normalized_charges))
 normalized_charges /= max_charge
 # Transform range (-1, 1) to range (0, 1)
@@ -90,7 +90,7 @@ ax = fig.add_subplot(111, projection="3d")
 
 # Plot the atoms
 # As 'axes.scatter()' uses sizes in points**2,
-# the VdW-radii as also squared
+# the VdW-radii are also squared
 graphics.plot_ball_and_stick_model(
     ax,
     molecule,

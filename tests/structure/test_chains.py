@@ -15,11 +15,11 @@ def array():
 def test_get_chain_starts(array):
     """
     Compare :func:`test_get_chain_starts()` with :func:`np.unique` in a
-    case where chain ID unambiguously identify chains.
+    case where chain IDs unambiguously identify chains.
     """
     _, ref_starts = np.unique(array.chain_id, return_index=True)
     test_starts = struc.get_chain_starts(array)
-    # All first occurences of a chain id are automatically chain starts
+    # All first occurrences of a chain id are automatically chain starts
     assert set(ref_starts).issubset(set(test_starts))
 
 

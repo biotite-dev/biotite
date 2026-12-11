@@ -23,9 +23,9 @@ def standardize_order(
     The standard atom order is determined from the reference residues in
     the official *Chemical Component Dictionary*.
     If a residue of the input structure contains additional atoms that
-    are not present in the reference residue, these indices to these
+    are not present in the reference residue, indices for these
     atoms are appended to the end of the respective residue.
-    A example for this are optional hydrogen atoms, that appear due to
+    Examples are optional hydrogen atoms, which appear due to
     protonation.
 
     Parameters
@@ -50,7 +50,7 @@ def standardize_order(
     Examples
     --------
 
-    Use as single residue as example.
+    Use a single residue as an example.
 
     >>> residue = atom_array[atom_array.res_id == 1]
     >>> print(residue)
@@ -144,7 +144,7 @@ def _reorder(
     target: NDArray1[Any, np.str_],
 ) -> NDArray1[K, np.integer]:
     """
-    Create indices to `origin`, that changes the order of `origin`,
+    Create indices for `origin` that change the order of `origin`,
     so that the order is the same as in `target`.
 
     Indices for elements of `target` that are not in `origin`
@@ -163,7 +163,7 @@ def _reorder(
     Returns
     -------
     indices : ndarray, dtype=int
-        Indices for `origin` that that changes the order of `origin`
+        Indices for `origin` that change the order of `origin`
         to the order of `target`.
     """
     target_hits, origin_hits = np.where(target[:, np.newaxis] == origin[np.newaxis, :])

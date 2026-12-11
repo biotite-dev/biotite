@@ -24,7 +24,7 @@ import biotite.structure.graphics as graphics
 import biotite.structure.info as info
 
 # Get an atom array for caffeine
-# Caffeine has the PDB reside name 'CFF'
+# Caffeine has the PDB residue name 'CFF'
 caffeine = info.residue("CFF")
 
 # For cosmetic purposes align central rings to x-y plane

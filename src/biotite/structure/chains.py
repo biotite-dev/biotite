@@ -1,5 +1,5 @@
 """
-This module provides utility for handling data on chain level, rather than
+This module provides utilities for handling data on chain level, rather than
 atom level.
 """
 
@@ -58,7 +58,7 @@ def get_chain_starts(
         start indices as last element.
     extra_categories : tuple of str, optional
         Additional annotation categories that induce the start of a new chain,
-        when their value change from one atom to the next.
+        when their value changes from one atom to the next.
 
     Returns
     -------
@@ -91,7 +91,7 @@ def apply_chain_wise(
     Apply a function to intervals of data, where each interval
     corresponds to one chain.
 
-    The function takes an atom array (stack) and an data array
+    The function takes an atom array (stack) and a data array
     (`ndarray`) of the same length. The function iterates through the
     chain IDs of the atom array (stack) and identifies intervals of
     the same ID. Then the data is
@@ -221,7 +221,7 @@ def get_chain_positions(
     corresponding to this index in the input `array`.
 
     For example, the position of the first chain in the atom array is
-    ``0``, the the position of the second chain is ``1``, etc.
+    ``0``, the position of the second chain is ``1``, etc.
 
     Parameters
     ----------
@@ -254,7 +254,7 @@ def get_all_chain_positions(
     corresponding to this atom in the input `array`.
 
     For example, the position of the first chain in the atom array is
-    ``0``, the the position of the second chain is ``1``, etc.
+    ``0``, the position of the second chain is ``1``, etc.
 
     Parameters
     ----------

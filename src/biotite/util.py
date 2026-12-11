@@ -24,7 +24,7 @@ def map_unique(
     once per unique element.
 
     This is much faster than calling `function` for each element, if the
-    arrays contain only few unique elements, which is usually the case for
+    arrays contain only a few unique elements, which is usually the case for
     annotation arrays of an :class:`AtomArray`.
 
     Parameters

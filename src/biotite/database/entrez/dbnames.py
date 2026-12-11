@@ -73,7 +73,7 @@ def sanitize_database_name(db_name: str) -> str:
     """
     Map a common NCBI Entrez database name to an E-utility database
     name, return E-utility database name, or raise an exception if the
-    database name is not existing.
+    database name does not exist.
 
     Only for internal usage in ``download.py`` and ``query.py``.
 
@@ -94,4 +94,4 @@ def sanitize_database_name(db_name: str) -> str:
         # Is already E-utility database name
         return db_name
     else:
-        raise ValueError("Database '{db_name}' is not existing")
+        raise ValueError(f"Database '{db_name}' does not exist")

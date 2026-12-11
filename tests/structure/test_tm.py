@@ -132,7 +132,7 @@ def test_superimpose_identical(without_tm_gap_penalty, seed, structural_alphabet
 )
 def test_superimpose_consistency(fixed_pdb_id, mobile_pdb_id, ref_tm_score):
     """
-    Check if two complexes with high structure similarity, can be properly superimposed
+    Check if two complexes with high structure similarity can be properly superimposed
     with :func:`superimpose_structural_homologs()`, even if sequence homology is low.
     The performance is evaluated in terms of the TM-score compared to the result of
     *US-align*.

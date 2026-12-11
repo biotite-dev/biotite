@@ -65,7 +65,7 @@ class File(Copyable, metaclass=abc.ABCMeta):
 class TextFile(File, metaclass=abc.ABCMeta):
     """
     Base class for all line based text files.
-    When reading a file, the text content is saved as list of strings,
+    When reading a file, the text content is saved as a list of strings,
     one for each line.
     When writing a file, this list is written into the file.
 

@@ -6,7 +6,7 @@ This script determines whether a protein structure contains
 L- or D-amino acids.
 D-amino acids would suggest, that there is something wrong with the
 protein structure.
-As example the miniprotein TC5b (PDB: 1L2Y) was chosen.
+As an example, the miniprotein TC5b (PDB: 1L2Y) was chosen.
 
 * L = 1
 * D = -1
@@ -44,7 +44,7 @@ def analyze_chirality(array):
     for i, id in enumerate(ids):
         coord = array.coord[array.res_id == id]
         if len(coord) != 4:
-            # Glyine -> no chirality
+            # Glycine -> no chirality
             enantiomers[i] = 0
         else:
             enantiomers[i] = get_enantiomer(coord[0], coord[1], coord[2], coord[3])

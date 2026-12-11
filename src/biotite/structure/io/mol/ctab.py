@@ -178,7 +178,7 @@ def _read_structure_from_ctab_v2000(ctab_lines: list[str]) -> AtomArray[Any]:
     for line in charge_lines:
         # Remove 'M  CHGnn8' prefix
         line = line[9:]
-        # The lines contains atom index and charge alternatingly
+        # The lines contain atom indices and charges alternately
         for atom_i_str, charge_str in itertools.batched(line.split(), 2):
             atom_index = int(atom_i_str) - 1
             charge = int(charge_str)

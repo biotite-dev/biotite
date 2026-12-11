@@ -30,7 +30,7 @@ class MOLFile(TextFile):
     less atom annotation information than the macromolecular structure
     formats:
     Only the atom positions, charges, elements and bonds can be read
-    from the file, chain and and residue information is missing.
+    from the file, chain and residue information is missing.
 
     This class can also be used to parse the first structure from an SDF
     file, as the SDF format extends the MOL format.

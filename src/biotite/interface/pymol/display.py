@@ -54,7 +54,7 @@ def show(
         The width and height of the rendered image in pixels.
         By default, the size of the current *PyMOL* viewport is used.
     use_ray : bool, optional
-        If set to true, the a ray-traced image is created.
+        If set to true, a ray-traced image is created.
         This will also increase the rendering time.
     timeout : float
         The number of seconds to wait for image output from *PyMOL*.
@@ -122,7 +122,7 @@ def play(
     pymol_instance: PyMOLInstance | None = None,
 ) -> Image | Video:
     """
-    Render an video of the *PyMOL* video frames and display it in the current
+    Render a video of the *PyMOL* video frames and display it in the current
     *Jupyter* notebook.
 
     Note that this function works only in a *Jupyter* notebook.
@@ -188,14 +188,14 @@ def play(
 
 def _create_video(input_dir: str, fps: int, format: Literal["gif", "mp4"]) -> bytes:
     """
-    Create a video from the images in the given directory using ``ffmpeg```
+    Create a video from the images in the given directory using ``ffmpeg``
     or ``imagemagick``.
 
     Parameters
     ----------
     input_dir : str
         The directory containing the frames to be concatenated into a video.
-        The images are consumed in lexographical order.
+        The images are consumed in lexicographical order.
     fps : int
         The number of frames per second.
     format : {"gif", "mp4"}

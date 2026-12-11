@@ -12,7 +12,7 @@ Each of them is interfaced by a separate class in the
 The most prominent one is ``RNAfold``, that predicts the secondary structure
 with the minimum free energy for a given sequence.
 Its interface is the :class:`FoldApp`.
-As example we take the famous tRNA-Phe from yeast, which forms the cloverleaf
+As an example, we take the famous tRNA-Phe from yeast, which forms the cloverleaf
 structure found in tRNAs.
 
 .. jupyter-execute::
@@ -64,7 +64,7 @@ The dot-bracket notation is not very intuitive to read.
 Fortunately, *ViennaRNA* also provides ``RNAplot``, that computes 2D
 coordinates for each base, so that the structure can be drawn as a
 graph.
-The corresponding :class:`PlotApp` returns these coordinates as array, that
+The corresponding :class:`PlotApp` returns these coordinates as an array, that
 can be plotted with *Matplotlib*.
 
 .. jupyter-execute::

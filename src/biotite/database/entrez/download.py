@@ -89,7 +89,7 @@ def fetch(
     suffix : str
         The file suffix of the downloaded files. This value is
         independent of the retrieval type.
-    db_name : str:
+    db_name : str
         E-utility or common database name.
     ret_type : str
         Retrieval type.
@@ -218,7 +218,7 @@ def fetch_single_file(
     file_name : str or PathLike or None
         The file path, including file name, to the target file.
         If ``None``, the file content is stored in a :class:`StringIO` object.
-    db_name : str:
+    db_name : str
         E-utility or common database name.
     ret_type : str
         Retrieval type.

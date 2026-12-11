@@ -55,10 +55,10 @@ def get_residue_starts(
     add_exclusive_stop : bool, optional
         If true, the exclusive stop of the input atom array, i.e.
         ``array.array_length()``, is added to the returned array of
-        start indices as last element.
+        start indices as the last element.
     extra_categories : tuple of str, optional
         Additional annotation categories that induce the start of a new residue,
-        when their value change from one atom to the next.
+        when their value changes from one atom to the next.
 
     Returns
     -------
@@ -96,7 +96,7 @@ def apply_residue_wise(
     Apply a function to intervals of data, where each interval
     corresponds to one residue.
 
-    The function takes an atom array (stack) and an data array
+    The function takes an atom array (stack) and a data array
     (`ndarray`) of the same length. The function iterates through the
     residue IDs of the atom array (stack) and identifies intervals of
     the same ID. Then the data is
@@ -111,7 +111,7 @@ def apply_residue_wise(
         The atom array (stack) to determine the residues from.
     data : ndarray
         The data, whose intervals are the parameter for `function`. Must
-        have same length as `array`.
+        have the same length as `array`.
     function : function
         The `function` must have either the form *f(data)* or
         *f(data, axis)* in case `axis` is given. Every `function` call
@@ -361,7 +361,7 @@ def get_residue_positions(
     corresponding to this index in the input `array`.
 
     For example, the position of the first residue in the atom array is
-    ``0``, the the position of the second residue is ``1``, etc.
+    ``0``, the position of the second residue is ``1``, etc.
 
     Parameters
     ----------
@@ -409,7 +409,7 @@ def get_all_residue_positions(
     corresponding to this atom in the input `array`.
 
     For example, the position of the first residue in the atom array is
-    ``0``, the the position of the second residue is ``1``, etc.
+    ``0``, the position of the second residue is ``1``, etc.
 
     Parameters
     ----------

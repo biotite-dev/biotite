@@ -82,7 +82,7 @@ fig, (ax1, ax2) = plt.subplots(
     2,
     1,
     figsize=(8.0, 16.0),
-    # Share both axes to ensure eqaul scaling of bath secondary structures
+    # Share both axes to ensure equal scaling of both secondary structures
     sharex=True,
     sharey=True,
 )

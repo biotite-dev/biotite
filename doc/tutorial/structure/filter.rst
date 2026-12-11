@@ -6,9 +6,9 @@ Array indexing and filtering
 .. currentmodule:: biotite.structure
 
 :class:`AtomArray` and :class:`AtomArrayStack` objects can be indexed in a
-similar way a :class:`ndarray` is indexed.
+similar way to a :class:`ndarray`.
 In fact, the index is propagated to the coordinates and the annotation arrays.
-Therefore, all *NumPy* compatible types of indices can be used, like boolean
+Therefore, all *NumPy*-compatible types of indices can be used, like boolean
 arrays, index arrays/lists, slices and, of course, integer values.
 Integer indices have a special role here, as they reduce the dimensionality of
 the data type:

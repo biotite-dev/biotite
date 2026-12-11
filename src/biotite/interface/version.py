@@ -78,7 +78,7 @@ def requires_version(
             if function_for_version is None:
                 raise VersionError(
                     f"No variant of '{function.__name__}()' "
-                    f"found for installed '{package}'=={package_version}'"
+                    f"found for installed '{package}'=={package_version}"
                 )
             return function_for_version(*args, **kwargs)
 

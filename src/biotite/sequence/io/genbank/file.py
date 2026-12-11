@@ -458,7 +458,7 @@ class GenBankFile(TextFile):
 
     def _to_lines(self, record: GenBankRecord) -> list[str]:
         """
-        Convert the field name, field content und subfield dictionary
+        Convert the field name, field content and subfield dictionary
         into text lines
         """
         if not isinstance(record, GenBankRecord):
@@ -468,7 +468,7 @@ class GenBankFile(TextFile):
         name = record.name.strip().upper()
         content = record.content
         if len(name) == 0:
-            raise ValueError("Must give a non emtpy name")
+            raise ValueError("Must give a non-empty name")
         subfields = {
             subfield_name.upper().strip(): subfield_lines
             for subfield_name, subfield_lines in record.subfields.items()
@@ -523,8 +523,7 @@ class MultiFile(TextFile):
     This class represents a file in *GenBank* or *GenPept* format,
     that contains multiple entries, for more than one UID.
 
-    The information for each UID are appended to each other in such a
-    file.
+    The information for each UID is concatenated in such a file.
     Objects of this class can be iterated to obtain a
     :class:`GenBankFile` for each entry in the file.
 

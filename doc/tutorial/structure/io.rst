@@ -70,7 +70,7 @@ The :mod:`biotite.structure.io.pdbx` subpackage provides classes for
 interacting with both formats, :class:`CIFFile` and :class:`BinaryCIFFile`,
 respectively.
 In the following section we will focus on :class:`CIFFile`, but
-:class:`BinaryCIFFile` works analogous.
+:class:`BinaryCIFFile` works analogously.
 
 .. jupyter-execute::
 
@@ -79,7 +79,7 @@ In the following section we will focus on :class:`CIFFile`, but
     cif_file_path = rcsb.fetch("1l2y", "cif", gettempdir())
     cif_file = pdbx.CIFFile.read(cif_file_path)
 
-*PDBx* can be imagined as hierarchical dictionary, with several
+*PDBx* can be imagined as a hierarchical dictionary, with several
 levels:
 
   #. **File**: The entirety of the *PDBx* file.
@@ -88,11 +88,11 @@ levels:
      (e.g. `atom_site` describes the atoms).
      Each column in the category must have the same length.
   #. **Column**: Contains values of a specific type
-     (e.g `atom_site.Cartn_x` contains the *x* coordinates for each atom).
+     (e.g. `atom_site.Cartn_x` contains the *x* coordinates for each atom).
      Contains two *Data* instances, one for the actual data and one
      for a mask.
      In a lot of categories a column contains only a single value.
-  #. **Data**: The actual data in form of a :class:`ndarray`.
+  #. **Data**: The actual data in the form of a :class:`ndarray`.
 
 Each level may contain multiple instances of the next lower level, e.g. a
 category may contain multiple columns.

@@ -39,7 +39,7 @@ def check_atom_id_continuity(
     Check if the atom IDs are incremented by more than 1 or
     decremented, from one atom to the next one.
 
-    An increment by more than 1 is as strong clue for missing atoms.
+    An increment by more than 1 is a strong clue for missing atoms.
 
     Parameters
     ----------
@@ -62,7 +62,7 @@ def check_res_id_continuity(
     Check if the residue IDs are incremented by more than 1 or
     decremented, from one atom to the next one.
 
-    An increment by more than 1 is as strong clue for missing residues,
+    An increment by more than 1 is a strong clue for missing residues,
     a decrement means probably a start of a new chain.
 
     Parameters
@@ -174,7 +174,7 @@ def check_duplicate_atoms(
     -------
     duplicate : ndarray, dtype=int
         Contains the indices of duplicate atoms.
-        The first occurrence of an atom is not counted as duplicate.
+        The first occurrence of an atom is not counted as a duplicate.
     """
     # Map each annotation to integer codes and find the first occurrence of each
     # unique combination of codes; all other atoms are duplicates

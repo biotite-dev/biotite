@@ -5,7 +5,7 @@ BinaryCIF as trajectory format
 This example demonstrates how the BinaryCIF format can be used as an
 alternative to classical trajectory formats (TRR, XTC, etc.).
 
-For this purpose a trajectory file obtained from a MD simulation
+For this purpose a trajectory file obtained from an MD simulation
 (Gromacs) of lysozyme (PDB: 1AKI) was loaded
 (101 frames, 50949 atoms), and the coordinates along with the frame
 number are put into a custom BinaryCIF category.
@@ -18,8 +18,8 @@ The trajectory file can be downloaded
 
 Using BinaryCIF for macromolecular trajectories takes advantage
 of the precise and open specification of the format and the wide support
-by a multitude of software.
-This comes at cost of a higher file size compared to XTC.
+by a multitude of software packages.
+This comes at the cost of a higher file size compared to XTC.
 """
 
 # Code source: Patrick Kunzmann

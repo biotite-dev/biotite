@@ -45,7 +45,7 @@ ESCAPE_STRINGS = [
 @pytest.mark.parametrize("format", ["cif", "bcif"])
 def test_get_model_count(format):
     """
-    Check of :func:`get_model_count()`gives the same number of models
+    Check of :func:`get_model_count()` gives the same number of models
     as :func:`get_structure()`.
     """
     base_path = data_dir("structure") / "pdb" / "1l2y"
@@ -265,7 +265,7 @@ def test_filter_altloc_edge_case(altloc):
     test_atoms = pdbx.get_structure(pdbx_file, model=1, altloc=altloc)
     ref_atoms = pdbx.get_structure(pdbx_file, model=1, altloc="all")
 
-    # Check if the any of the alternatives matches the test structure
+    # Check if any of the alternatives matches the test structure
     passed = False
     for altloc_id in np.unique(ref_atoms.altloc_id):
         altloc_atoms = ref_atoms[ref_atoms.altloc_id == altloc_id]
@@ -336,7 +336,7 @@ def test_lowercase_bond_order_in_component():
 def test_metal_coordination_bonds():
     """
     Test if metal coordination bonds are properly written and read,
-    based on an known example.
+    based on a known example.
     """
     pdbx_file = pdbx.BinaryCIFFile.read(data_dir("structure") / "pdb" / "1crr.bcif")
     atoms = pdbx.get_structure(pdbx_file, model=1, include_bonds=True)
@@ -940,7 +940,7 @@ def test_get_sse():
 
     ref_sse = np.full(TOTAL_LENGTH, struc.PSeaElement.COIL, dtype=int)
     for helix_range in HELIX_RANGES:
-        # Conver to zero-based indexing
+        # Convert to zero-based indexing
         ref_sse[helix_range[0] - 1 : helix_range[1]] = struc.PSeaElement.HELIX
     for sheet_range in SHEET_RANGES:
         ref_sse[sheet_range[0] - 1 : sheet_range[1]] = struc.PSeaElement.STRAND
@@ -1233,7 +1233,7 @@ def test_compress_data():
 def test_compress_file(path):
     """
     Check if the content read from a BinaryCIF file created by :func:`compress()`, is
-    the same as from the uncompressed file, while the file size it at least as small
+    the same as from the uncompressed file, while the file size is at least as small
     as the file compressed by the RCSB PDB.
     """
     # Use a relatively high precision to increase strictness of the equality check
@@ -1321,7 +1321,7 @@ def test_extreme_float_compression(value):
 )
 def test_decimal_places(number, ref_decimals):
     """
-    Check if :func`:_get_decimal_places()` returns the correct number of decimal places
+    Check if :func:`_get_decimal_places()` returns the correct number of decimal places
     for known examples.
     """
     test_decimals = get_decimal_places(np.array([number]), 1e-6, 1e-4)

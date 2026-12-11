@@ -27,7 +27,7 @@ class PlotApp(LocalApp):
     A handle to *ViennaRNA's* ``RNAplot``.
 
     The structure has to be provided either in dot bracket notation or
-    as a ``ndarray`` of base pairs and the total sequence length.
+    as an ``ndarray`` of base pairs and the total sequence length.
 
     Parameters
     ----------

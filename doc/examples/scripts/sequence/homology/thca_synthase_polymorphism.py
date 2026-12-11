@@ -8,8 +8,8 @@ tetrahydrocannabinol (THC).
 
 Two types of *cannabis sativa* are distinguished: While the *drug-type*
 strains produce high levels of THCA, *fiber-type* strains produce a low
-amount. One molecular difference between these two types are
-polymorphisms in THCA synthase gene :footcite:`Kojoma2006`.
+amount. One molecular difference between these two types is
+the presence of polymorphisms in THCA synthase gene :footcite:`Kojoma2006`.
 
 This script takes THCA synthase gene sequences from different
 *cannabis sativa* strains, translates them into protein sequences and

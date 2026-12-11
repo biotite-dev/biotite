@@ -13,7 +13,7 @@ import warnings
 from biotite.application import *  # noqa: F403
 
 warnings.warn(
-    "'biotite.application_v2' is deprecated, use 'biotite.application' instead",
+    "'biotite.application_v2' is deprecated; use 'biotite.application' instead",
     DeprecationWarning,
     stacklevel=2,
 )

@@ -57,7 +57,7 @@ def compress(
         The compressed data with the same type as the input data.
         If no improved compression is found for a :class:`BinaryCIFData` array,
         the input data is kept.
-        Hence, the return value is no deep copy of the input data.
+        Hence, the return value is not a deep copy of the input data.
 
     Examples
     --------

@@ -63,7 +63,7 @@ def hbond(
 
     This function identifies hydrogen bonds based on the bond angle
     :math:`\theta` and the bond distance :math:`d_{H,A}`.
-    The default criteria is :math:`\theta > 120^{\circ}`
+    The default criteria are :math:`\theta > 120^{\circ}`
     and :math:`d_{H,A} \le 2.5 \mathring{A}`.
     Consequently, the given structure must contain hydrogen atoms.
     Otherwise, no hydrogen bonds will be found.
@@ -103,7 +103,7 @@ def hbond(
         The three matrix columns are *D_index*, *H_index*, *A_index*.
         If only one model (`AtomArray`) is given, `triplets` contains
         all of its hydrogen bonds.
-    mask : ndarry, dtype=bool, shape=(m,n)
+    mask : ndarray, dtype=bool, shape=(m,n)
         *m x n* matrix that shows if an interaction with index *n* in
         `triplets` is present in the model *m* of the input `atoms`.
         Only returned if `atoms` is an :class:`AtomArrayStack`.
@@ -115,11 +115,11 @@ def hbond(
     Notes
     -----
     The result of this function may include false positives:
-    Only the chemical elements and the bond geometry is checked.
+    Only the chemical elements and the bond geometry are checked.
     However, there are some cases where a hydrogen bond is still not
     reasonable.
     For example, a nitrogen atom with positive charge could be
-    considered as acceptor atom by this method, although this does
+    considered as acceptor atom by this method, although this does not
     make sense from a chemical perspective.
 
     References
@@ -196,11 +196,11 @@ def hbond(
 
     if selection1_type == "both":
         # The two selections are separated into three selections:
-        # the original ones without the overlaping part
+        # the original ones without the overlapping part
         # and one containing the overlap
         # This prevents redundant triplets and unnecessary computation
         overlap_selection = selection1 & selection2
-        # Original selections without overlaping part
+        # Original selections without overlapping part
         exclusive_selection1 = selection1 & (~overlap_selection)
         exclusive_selection2 = selection2 & (~overlap_selection)
 
@@ -216,7 +216,7 @@ def hbond(
             (1, 2),
             (2, 0),
             (2, 1),
-            (2, 2),  # overlaping part, combination is necessary
+            (2, 2),  # overlapping part, combination is necessary
         ]
 
         # Start with empty results, in case no combination contains any atoms
@@ -372,7 +372,7 @@ def _get_bonded_h(
     """
     Helper function to find indices of associated hydrogens in atoms for
     all donors in atoms[donor_mask].
-    A `BondsList` is used for detecting bonded hydrogen atoms.
+    A `BondList` is used for detecting bonded hydrogen atoms.
     """
     hydrogen_mask = ~filter_heavy(array)
 
@@ -404,7 +404,7 @@ def _get_bonded_h_via_distance(
     """
     Helper function to find indices of associated hydrogens in atoms for
     all donors in atoms[donor_mask].
-    The criterium is that the hydrogen must be in the same residue and
+    The criterion is that the hydrogen must be in the same residue and
     the distance must be smaller than the cutoff.
     """
     CUTOFF = 1.5
@@ -480,8 +480,8 @@ def hbond_frequency(mask: NDArray2[M, K, np.bool_]) -> NDArray1[K, np.floating]:
     Get the relative frequency of each hydrogen bond in a multi-model
     structure.
 
-    The frequency is the amount of models, where the respective bond
-    exists divided by the total amount of models.
+    The frequency is the amount of models where the respective bond
+    exists, divided by the total amount of models.
 
     Parameters
     ----------

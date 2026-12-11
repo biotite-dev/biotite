@@ -813,7 +813,7 @@ impl<K: TableKind> GenericKmerTable<K> {
             }
             if first.n_slots != table.n_slots {
                 return Err(PyValueError::new_err(
-                    "The number of buckets of the tables are not equal to each other",
+                    "The tables must have the same number of buckets",
                 ));
             }
         }
@@ -846,7 +846,7 @@ impl<K: TableKind> GenericKmerTable<K> {
         }
         if self.n_slots != other.n_slots {
             return Err(PyValueError::new_err(
-                "The number of buckets of the tables are not equal to each other",
+                "The tables must have the same number of buckets",
             ));
         }
 
@@ -1278,7 +1278,7 @@ fn get_alphabet<'py>(
                     .extract::<bool>()?
                 {
                     return Err(PyValueError::new_err(
-                        "The given alphabet is incompatible with a least one \
+                        "The given alphabet is incompatible with at least one \
                          alphabet of the given sequences",
                     ));
                 }
@@ -1399,7 +1399,7 @@ fn check_position_shape(
 ///       apply subset selectors, such as :class:`MinimizerSelector`.
 ///     - :meth:`from_tables()` merges the entries from multiple
 ///       :class:`KmerTable` objects into a new table.
-///     - :meth:`from_positions()` let's the user provide manual
+///     - :meth:`from_positions()` lets the user provide manual
 ///       *k-mer* positions, which can be useful for loading a
 ///       :class:`KmerTable` from file.
 ///
@@ -1457,7 +1457,7 @@ fn check_position_shape(
 /// 2. An accompanying array that maps each *k-mer* to the index range in the
 ///    first array, where the corresponding *k-mer* positions are stored.
 ///
-/// The required memory space :math:`S` in byte is
+/// The required memory space :math:`S` in bytes is
 ///
 /// .. math::
 ///
@@ -1470,7 +1470,7 @@ fn check_position_shape(
 ///
 /// :class:`KmerTable` objects can be used in multi-processed setups:
 /// Adding a large database of sequences to a table can be sped up by
-/// splitting the database into smaller chunks and create a separate
+/// splitting the database into smaller chunks and creating a separate
 /// table for each chunk in separate processes.
 /// Eventually, the tables can be merged to one large table using
 /// :meth:`from_tables()`.
@@ -1484,7 +1484,7 @@ fn check_position_shape(
 /// The most time efficient way to read/write a :class:`KmerTable` is
 /// the *pickle* format.
 /// If a custom format is desired, the user needs to extract the
-/// reference IDs and position for each *k-mer*.
+/// reference IDs and positions for each *k-mer*.
 /// To restrict this task to all *k-mers* that have at least one match
 /// :meth:`get_kmers()` can be used.
 /// Conversely, the reference IDs and positions can be restored via
@@ -1608,7 +1608,7 @@ impl KmerTable {
     ///     to the table.
     ///     This is used e.g. to skip repeat regions.
     ///     If provided, the list must contain one boolean mask
-    ///     (or ``None``) for each sequence, and each bolean mask must
+    ///     (or ``None``) for each sequence, and each Boolean mask must
     ///     have the same length as the sequence.
     ///     By default, no sequence position is ignored.
     /// alphabet : Alphabet, optional
@@ -1815,7 +1815,7 @@ impl KmerTable {
     /// Use the same :class:`MinimizerSelector` to select the minimizers
     /// from the query sequence and match them against the table.
     /// Although the amount of *k-mers* is reduced, matching is still
-    /// guanrateed to work, if the two sequences share identity in the
+    /// guaranteed to work if the two sequences share identity in the
     /// given window:
     ///
     /// >>> sequence2 = ProteinSequence("ANQTHER*SEQVENCE")
@@ -1952,7 +1952,7 @@ impl KmerTable {
         )?))
     }
 
-    /// Find matches between the *k-mers* in this table with the
+    /// Find matches between the *k-mers* in this table and the
     /// *k-mers* in another `table`.
     ///
     /// This means that for each *k-mer* the cartesian product between
@@ -2028,7 +2028,7 @@ impl KmerTable {
         self.0.match_table(py, &table.0, similarity_rule.as_ref())
     }
 
-    /// Find matches between the *k-mers* in this table with all
+    /// Find matches between the *k-mers* in this table and all
     /// overlapping *k-mers* in the given `sequence`.
     /// *k* is determined by the table.
     ///
@@ -2097,7 +2097,7 @@ impl KmerTable {
         )
     }
 
-    /// Find matches between the *k-mers* in this table with the given
+    /// Find matches between the *k-mers* in this table and the given
     /// *k-mer* selection.
     ///
     /// It is intended to use this method to find matches in a table
@@ -2132,7 +2132,7 @@ impl KmerTable {
         self.0.match_kmer_selection(py, &positions, &kmers)
     }
 
-    /// Count the number of occurences for each *k-mer* in the table.
+    /// Count the number of occurrences for each *k-mer* in the table.
     ///
     /// Parameters
     /// ----------
@@ -2259,7 +2259,7 @@ impl KmerTable {
 /// k : int
 ///     The length of the *k-mers*.
 /// n_buckets : int
-///     The number of buckets, the *k-mers* are divided into.
+///     The number of buckets into which the *k-mers* are divided.
 ///
 /// See Also
 /// --------
@@ -2278,7 +2278,7 @@ impl KmerTable {
 ///
 /// As buckets are used, the memory requirements are limited to the number
 /// of buckets instead of scaling with the :class:`KmerAlphabet` size.
-/// If each bucket is used, the required memory space :math:`S` in byte
+/// If each bucket is used, the required memory space :math:`S` in bytes
 /// is
 ///
 /// .. math::
@@ -2293,8 +2293,8 @@ impl KmerTable {
 /// The ratio :math:`L/B` is called *load_factor*.
 /// By default :class:`BucketKmerTable` uses a load factor of
 /// approximately 0.8 to ensure efficient *k-mer* matching.
-/// The number fo buckets can be adjusted by setting the
-/// `n_buckets` parameters on :class:`BucketKmerTable` creation.
+/// The number of buckets can be adjusted by setting the
+/// `n_buckets` parameter when creating a :class:`BucketKmerTable`.
 /// It is recommended to use :func:`bucket_number()` to compute an
 /// appropriate number of buckets.
 ///
@@ -2303,7 +2303,7 @@ impl KmerTable {
 /// :class:`BucketKmerTable` objects can be used in multi-processed
 /// setups:
 /// Adding a large database of sequences to a table can be sped up by
-/// splitting the database into smaller chunks and create a separate
+/// splitting the database into smaller chunks and creating a separate
 /// table for each chunk in separate processes.
 /// Eventually, the tables can be merged to one large table using
 /// :meth:`from_tables()`.
@@ -2619,7 +2619,7 @@ impl BucketKmerTable {
     /// ----------
     /// tables : iterable object of BucketKmerTable
     ///     The tables to be merged.
-    ///     All tables must have equal number of buckets and equal
+    ///     All tables must have an equal number of buckets and equal
     ///     :class:`KmerAlphabet` objects, i.e. the same *k* and equal
     ///     base alphabets.
     ///
@@ -2633,14 +2633,14 @@ impl BucketKmerTable {
         Ok(BucketKmerTable(GenericKmerTable::from_tables(py, &refs)?))
     }
 
-    /// Find matches between the *k-mers* in this table with the
+    /// Find matches between the *k-mers* in this table and the
     /// *k-mers* in another `table`.
     ///
     /// Parameters
     /// ----------
     /// table : BucketKmerTable
     ///     The table to be matched.
-    ///     Both tables must have equal number of buckets and equal
+    ///     Both tables must have an equal number of buckets and equal
     ///     :class:`KmerAlphabet` objects.
     /// similarity_rule : SimilarityRule, optional
     ///     If this parameter is given, not only exact *k-mer* matches
@@ -2667,7 +2667,7 @@ impl BucketKmerTable {
         self.0.match_table(py, &table.0, similarity_rule.as_ref())
     }
 
-    /// Find matches between the *k-mers* in this table with all
+    /// Find matches between the *k-mers* in this table and all
     /// overlapping *k-mers* in the given `sequence`.
     ///
     /// Parameters
@@ -2707,7 +2707,7 @@ impl BucketKmerTable {
         )
     }
 
-    /// Find matches between the *k-mers* in this table with the given
+    /// Find matches between the *k-mers* in this table and the given
     /// *k-mer* selection.
     ///
     /// Parameters
@@ -2731,7 +2731,7 @@ impl BucketKmerTable {
         self.0.match_kmer_selection(py, &positions, &kmers)
     }
 
-    /// Count the number of occurences for each given *k-mer* in the
+    /// Count the number of occurrences for each given *k-mer* in the
     /// table.
     ///
     /// Parameters
@@ -2746,7 +2746,7 @@ impl BucketKmerTable {
     ///
     /// Notes
     /// -----
-    /// As each bucket need to be inspected for the actual *k-mer*
+    /// As each bucket needs to be inspected for the actual *k-mer*
     /// entries, this method requires far more computation time than its
     /// :class:`KmerTable` equivalent.
     fn count<'py>(
@@ -2767,7 +2767,7 @@ impl BucketKmerTable {
     ///
     /// Notes
     /// -----
-    /// As each bucket need to be inspected for the actual *k-mer*
+    /// As each bucket needs to be inspected for the actual *k-mer*
     /// entries, this method requires far more computation time than its
     /// :class:`KmerTable` equivalent.
     fn get_kmers<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray1<i64>> {

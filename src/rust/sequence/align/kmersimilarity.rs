@@ -13,7 +13,7 @@ use pyo3::prelude::*;
 
 /// similar_kmers(matrix, max_scores, kmer, k, alphabet_length, threshold)
 ///
-/// Find all *k-mers* whose substitution score against `split_kmer` is greater
+/// Find all *k-mers* whose substitution score against `kmer` is greater
 /// than or equal to `threshold`.
 ///
 /// Parameters

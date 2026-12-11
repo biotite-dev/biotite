@@ -77,7 +77,7 @@ def save_sequence(file_path: PathLike[str] | str, sequence: Sequence) -> None:
     Parameters
     ----------
     file_path : str
-        The path to structure file.
+        The path to the sequence file.
     sequence : Sequence
         The sequence to be saved.
     """
@@ -184,10 +184,10 @@ def save_sequences(
     Parameters
     ----------
     file_path : str
-        The path to structure file.
+        The path to the sequence file.
     sequences : dict of (str, Sequence)
         The sequences to be saved. The dictionary maps a header name
-        to asequence.
+        to a sequence.
     """
     # We only need the suffix here
     filename, suffix = os.path.splitext(file_path)

@@ -312,8 +312,8 @@ def test_remove_pbc_restore(multi_model, seed):
 @pytest.mark.parametrize("multi_model", [True, False])
 def test_remove_pbc_selection(multi_model):
     """
-    This test makes no assertions, it only test whether an exception
-    occurs, when the `selection` parameter is given in `remove_pbc()`.
+    This test makes no assertions, it only tests whether an exception
+    occurs when the `selection` parameter is given in `remove_pbc()`.
     """
     array = pdbx.get_structure(
         pdbx.BinaryCIFFile.read(data_dir("structure") / "pdb" / "3o5r.bcif"), model=1

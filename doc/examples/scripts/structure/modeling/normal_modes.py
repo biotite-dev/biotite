@@ -11,7 +11,7 @@ between adjacent residues.
 Via *normal mode analysis* distinct movements/oscillations can be
 extracted from the model.
 
-An *anisotropic network model* (ANM), is an ENM that includes
+An *anisotropic network model* (ANM) is an ENM that includes
 directional information.
 Hence, the normal mode analysis yields eigenvectors, where each atom is
 represented by three vector components (*x*, *y*, *z*).
@@ -50,7 +50,7 @@ MODE = -1
 # The amount of frames (models) per oscillation
 FRAMES = 60
 # The maximum oscillation amplitude for an atom
-# (The length of the ANM's eigenvectors make only sense when compared
+# (The length of the ANM's eigenvectors makes only sense when compared
 # relative to each other, the absolute values have no significance)
 MAX_AMPLITUDE = 5
 

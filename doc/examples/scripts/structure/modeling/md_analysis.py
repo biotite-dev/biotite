@@ -1,6 +1,6 @@
 r"""
-Basic analysis of a MD simulation
-=================================
+Basic analysis of an MD simulation
+==================================
 
 In this example, we will analyze a trajectory of a *Gromacs* MD
 simulation:
@@ -37,8 +37,8 @@ traj_file_path = "../../../download/lysozyme_md.xtc"
 # but Biotite guesses the element names from the atom names,
 # emitting a warning
 template = strucio.load_structure(templ_file_path)
-# The structure still has water and ions, that are not needed for our
-# calculations, we are only interested in the protein itself
+# The structure still has water and ions that are not needed for our
+# calculations; we are only interested in the protein itself
 # These are removed for the sake of computational speed using a boolean
 # mask
 protein_mask = struc.filter_amino_acids(template)
@@ -60,7 +60,7 @@ time = xtc_file.get_time()
 # segmented over the box boundary.
 # For further analysis we need to reassemble the protein chain into a
 # whole molecule, without periodic boundaries.
-# in *Gromacs* we could have used ``gmx trjconv`` for this, but this
+# In *Gromacs* we could have used ``gmx trjconv`` for this, but this
 # problem can be handled in *Biotite*, too.
 
 trajectory = struc.remove_pbc(trajectory)
@@ -69,7 +69,7 @@ trajectory = struc.remove_pbc(trajectory)
 # Now our trajectory is ready for some analysis!
 # At first we want to see if the simulation converged.
 # For this purpose we take the RMSD of a frame compared to the initial
-# model as measure. In order to calculate the RMSD we must
+# model as a measure. In order to calculate the RMSD we must
 # superimpose all models onto a reference, in this case we also choose
 # the initial structure.
 
@@ -89,7 +89,7 @@ figure.tight_layout()
 ########################################################################
 # As we can see the simulation seems to converge already early in the
 # simulation.
-# After a about 200 ps the RMSD stays in a range of approx. 1 - 2 Å.
+# After about 200 ps the RMSD stays in a range of approx. 1 - 2 Å.
 #
 # In order to further evaluate the unfolding of our enzyme in the
 # course of simulation, we calculate and plot the radius of gyration
@@ -118,7 +118,7 @@ figure.tight_layout()
 # It is similar to the RMSD, but instead of averaging over the atoms
 # and looking at each time step, we average over the time and look at
 # each residue.
-# Usually the average model is taken as reference
+# Usually the average model is taken as a reference
 # (compared to the starting model for RMSD).
 #
 # Since side chain atoms fluctuate quite a lot, they are not suitable

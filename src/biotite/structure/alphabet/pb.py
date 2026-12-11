@@ -164,7 +164,7 @@ def _to_protein_blocks(chain: AtomArray[N]) -> ProteinBlocksSequence:
     # Where RMSDA is NaN, (missing atoms/residues or chain ends) set symbol to unknown
     pb_seq_code = np.full(len(pb_angles), undefined_code, dtype=np.uint8)
     pb_available_mask = ~np.isnan(rmsda).any(axis=0)
-    # Chose PB, where the RMSDA to the reference angle is lowest
+    # Choose PB, where the RMSDA to the reference angle is lowest
     # Due to the definition of Biotite symbol codes
     # the index of the chosen PB is directly the symbol code
     pb_seq_code[pb_available_mask] = np.argmin(rmsda[:, pb_available_mask], axis=0)

@@ -12,7 +12,7 @@ PUBCHEM_URL = "https://pubchem.ncbi.nlm.nih.gov/"
 
 def accept_busy_pubchem(func):
     """
-    Accept that PubChem is currently busy. and the test fails for this reason.
+    Accept that PubChem is currently busy and the test fails for this reason.
 
     Although the
     `Dynamic Request Throttling <https://pubchem.ncbi.nlm.nih.gov/docs/dynamic-request-throttling>`_

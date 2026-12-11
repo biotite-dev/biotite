@@ -26,7 +26,7 @@ def test_conversion_to_symbols():
         "HA----DDADWKLHH",
     ]
     alignment = align.Alignment.from_strings(seq_strings, seq.ProteinSequence)
-    # Test the conversion bach to strings of symbols
+    # Test the conversion back to strings of symbols
     symbols = align.get_symbols(alignment)
     symbols = [
         "".join([sym if sym is not None else "-" for sym in sym_list])

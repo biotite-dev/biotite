@@ -6,7 +6,7 @@ Interface to PyMOL
 .. currentmodule:: biotite.interface.pymol
 
 `PyMOL <https://pymol.org/>`_ is a prominent molecular visualization software.
-Arguably most users interact with it via it graphical user interface, but it also offers
+Arguably most users interact with it via its graphical user interface, but it also offers
 an extensive Python API.
 This API is interfaced by the :mod:`biotite.interface.pymol` subpackage to transfer
 structures to PyMOL and back again for convenient visualization.
@@ -17,7 +17,7 @@ By default :mod:`biotite.interface.pymol` starts *PyMOL* in object-oriented
 *library mode*.
 This means that there is no *graphical user interface* (GUI) available, by default:
 The interaction with *PyMOL* purely happens via its Python API and the resulting image
-can be inspected by saving it as PNG file.
+can be inspected by saving it as a PNG file.
 There is also the option to start an interactive *PyMOL* GUI by running
 
 .. code-block:: python
@@ -65,7 +65,7 @@ Conversely, :meth:`PyMOLObject.to_structure()` would convert a :class:`PyMOLObje
 object back into an :class:`.AtomArray` or :class:`.AtomArrayStack`.
 
 From now on we can run any usual *PyMOL* commands on this *PyMOL* object by referring
-to its name and eventually render the image and save it as PNG file.
+to its name and eventually render the image and save it as a PNG file.
 For convenience, :mod:`biotite.interface.pymol` allows displaying the current canvas in
 a Jupyter notebook.
 
@@ -81,8 +81,8 @@ Atom selections
 *PyMOL* uses selection expressions (strings) to select atoms for its commands.
 On the other side, *Biotite* uses *NumPy*-compatible indices to select atoms:
 boolean masks, integer arrays and single indices.
-To bring these two worlds together, *NumPy*-compatible indices can be converted to
-These boolean masks can be converted into selection expressions via the
+To bring these two worlds together, *NumPy*-compatible indices can be converted
+into selection expressions via the
 :meth:`PyMOLObject.where()` method.
 
 .. jupyter-execute::
@@ -178,7 +178,7 @@ a color gradient from red to blue, you can call
             pymol_interface.get_sphere_cgo(pos=(5, 0, 0), radius=1.0, color=BLUE),
         ],
     )
-    # Zomm a little bit out
+    # Zoom a little bit out
     gradient_bond.zoom(buffer=2)
     pymol_interface.show(PNG_SIZE, use_ray=True)
 
