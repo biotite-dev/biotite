@@ -248,6 +248,16 @@
 
     /* Render the given MVSJ string into a PNG image, returned as data URL. */
     async function render(mvsj, fit, width, height) {
+        // As this function only runs when the documentation is built,
+        // this lets the build fail for states that violate the MolViewSpec
+        const issues = molstar.PluginExtensions.mvs.MVSData.validationIssues(
+            JSON.parse(mvsj), { noExtra: true }
+        );
+        if (issues) {
+            throw new Error(
+                "Invalid MolViewSpec state:\n" + issues.join("\n")
+            );
+        }
         const element = document.createElement("div");
         element.style.position = "relative";
         element.style.width = `${width}px`;
