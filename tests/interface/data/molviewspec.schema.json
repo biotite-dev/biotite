@@ -1,0 +1,6413 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "MolViewSpec state (MVSJ)",
+ "description": "Generated from the tree schema of Mol* 5.13.1. Stricter than the validation of Mol* in some aspects, see the README in this directory.",
+ "oneOf": [
+  {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "single"
+    },
+    "root": {
+     "$ref": "#/$defs/node_root"
+    },
+    "metadata": {
+     "$ref": "#/$defs/global_metadata"
+    }
+   },
+   "required": [
+    "kind",
+    "root",
+    "metadata"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "multiple"
+    },
+    "snapshots": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/snapshot"
+     },
+     "minItems": 1
+    },
+    "metadata": {
+     "$ref": "#/$defs/global_metadata"
+    }
+   },
+   "required": [
+    "kind",
+    "snapshots",
+    "metadata"
+   ],
+   "additionalProperties": false
+  }
+ ],
+ "$defs": {
+  "vector": {
+   "type": "array",
+   "prefixItems": [
+    {
+     "type": "number"
+    },
+    {
+     "type": "number"
+    },
+    {
+     "type": "number"
+    }
+   ],
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "global_metadata": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "description_format": {
+     "enum": [
+      "markdown",
+      "plaintext"
+     ]
+    },
+    "timestamp": {
+     "type": "string"
+    },
+    "version": {
+     "type": "string",
+     "pattern": "^\\d+(\\.\\d+)*$"
+    }
+   },
+   "required": [
+    "timestamp",
+    "version"
+   ],
+   "additionalProperties": false
+  },
+  "snapshot_metadata": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "description_format": {
+     "enum": [
+      "markdown",
+      "plaintext"
+     ]
+    },
+    "key": {
+     "type": "string"
+    },
+    "duration_ms": {
+     "type": "number",
+     "minimum": 0
+    },
+    "linger_duration_ms": {
+     "type": "number",
+     "minimum": 0,
+     "deprecated": true
+    },
+    "transition_duration_ms": {
+     "type": "number",
+     "minimum": 0,
+     "deprecated": true
+    }
+   },
+   "additionalProperties": false
+  },
+  "snapshot": {
+   "type": "object",
+   "properties": {
+    "root": {
+     "$ref": "#/$defs/node_root"
+    },
+    "metadata": {
+     "$ref": "#/$defs/snapshot_metadata"
+    },
+    "animation": {
+     "$ref": "#/$defs/animation_node_animation"
+    }
+   },
+   "required": [
+    "root",
+    "metadata"
+   ],
+   "additionalProperties": false
+  },
+  "color": {
+   "anyOf": [
+    {
+     "type": "string",
+     "pattern": "^#([0-9A-Fa-f]{3}){1,2}$"
+    },
+    {
+     "enum": [
+      "aliceblue",
+      "antiquewhite",
+      "aqua",
+      "aquamarine",
+      "azure",
+      "beige",
+      "bisque",
+      "black",
+      "blanchedalmond",
+      "blue",
+      "blueviolet",
+      "brown",
+      "burlywood",
+      "cadetblue",
+      "chartreuse",
+      "chocolate",
+      "coral",
+      "cornflower",
+      "cornflowerblue",
+      "cornsilk",
+      "crimson",
+      "cyan",
+      "darkblue",
+      "darkcyan",
+      "darkgoldenrod",
+      "darkgray",
+      "darkgreen",
+      "darkgrey",
+      "darkkhaki",
+      "darkmagenta",
+      "darkolivegreen",
+      "darkorange",
+      "darkorchid",
+      "darkred",
+      "darksalmon",
+      "darkseagreen",
+      "darkslateblue",
+      "darkslategray",
+      "darkslategrey",
+      "darkturquoise",
+      "darkviolet",
+      "deeppink",
+      "deepskyblue",
+      "dimgray",
+      "dimgrey",
+      "dodgerblue",
+      "firebrick",
+      "floralwhite",
+      "forestgreen",
+      "fuchsia",
+      "gainsboro",
+      "ghostwhite",
+      "gold",
+      "goldenrod",
+      "gray",
+      "green",
+      "greenyellow",
+      "grey",
+      "honeydew",
+      "hotpink",
+      "indianred",
+      "indigo",
+      "ivory",
+      "khaki",
+      "laserlemon",
+      "lavender",
+      "lavenderblush",
+      "lawngreen",
+      "lemonchiffon",
+      "lightblue",
+      "lightcoral",
+      "lightcyan",
+      "lightgoldenrod",
+      "lightgoldenrodyellow",
+      "lightgray",
+      "lightgreen",
+      "lightgrey",
+      "lightpink",
+      "lightsalmon",
+      "lightseagreen",
+      "lightskyblue",
+      "lightslategray",
+      "lightslategrey",
+      "lightsteelblue",
+      "lightyellow",
+      "lime",
+      "limegreen",
+      "linen",
+      "magenta",
+      "maroon",
+      "maroon2",
+      "maroon3",
+      "mediumaquamarine",
+      "mediumblue",
+      "mediumorchid",
+      "mediumpurple",
+      "mediumseagreen",
+      "mediumslateblue",
+      "mediumspringgreen",
+      "mediumturquoise",
+      "mediumvioletred",
+      "midnightblue",
+      "mintcream",
+      "mistyrose",
+      "moccasin",
+      "navajowhite",
+      "navy",
+      "oldlace",
+      "olive",
+      "olivedrab",
+      "orange",
+      "orangered",
+      "orchid",
+      "palegoldenrod",
+      "palegreen",
+      "paleturquoise",
+      "palevioletred",
+      "papayawhip",
+      "peachpuff",
+      "peru",
+      "pink",
+      "plum",
+      "powderblue",
+      "purple",
+      "purple2",
+      "purple3",
+      "rebeccapurple",
+      "red",
+      "rosybrown",
+      "royalblue",
+      "saddlebrown",
+      "salmon",
+      "sandybrown",
+      "seagreen",
+      "seashell",
+      "sienna",
+      "silver",
+      "skyblue",
+      "slateblue",
+      "slategray",
+      "slategrey",
+      "snow",
+      "springgreen",
+      "steelblue",
+      "tan",
+      "teal",
+      "thistle",
+      "tomato",
+      "turquoise",
+      "violet",
+      "wheat",
+      "white",
+      "whitesmoke",
+      "yellow",
+      "yellowgreen"
+     ]
+    }
+   ]
+  },
+  "component_expression": {
+   "type": "object",
+   "properties": {
+    "label_entity_id": {
+     "type": "string"
+    },
+    "label_asym_id": {
+     "type": "string"
+    },
+    "auth_asym_id": {
+     "type": "string"
+    },
+    "pdbx_PDB_ins_code": {
+     "type": "string"
+    },
+    "label_comp_id": {
+     "type": "string"
+    },
+    "auth_comp_id": {
+     "type": "string"
+    },
+    "label_atom_id": {
+     "type": "string"
+    },
+    "auth_atom_id": {
+     "type": "string"
+    },
+    "type_symbol": {
+     "type": "string"
+    },
+    "instance_id": {
+     "type": "string"
+    },
+    "label_seq_id": {
+     "type": "integer"
+    },
+    "auth_seq_id": {
+     "type": "integer"
+    },
+    "beg_label_seq_id": {
+     "type": "integer"
+    },
+    "end_label_seq_id": {
+     "type": "integer"
+    },
+    "beg_auth_seq_id": {
+     "type": "integer"
+    },
+    "end_auth_seq_id": {
+     "type": "integer"
+    },
+    "residue_index": {
+     "type": "integer"
+    },
+    "atom_id": {
+     "type": "integer"
+    },
+    "atom_index": {
+     "type": "integer"
+    }
+   },
+   "additionalProperties": false
+  },
+  "molql_expression": {
+   "type": "object",
+   "properties": {
+    "molql": {}
+   },
+   "required": [
+    "molql"
+   ],
+   "additionalProperties": false
+  },
+  "primitive_component_expression": {
+   "type": "object",
+   "properties": {
+    "structure_ref": {
+     "type": "string"
+    },
+    "expression_schema": {
+     "enum": [
+      "whole_structure",
+      "entity",
+      "chain",
+      "auth_chain",
+      "residue",
+      "auth_residue",
+      "residue_range",
+      "auth_residue_range",
+      "atom",
+      "auth_atom",
+      "all_atomic"
+     ]
+    },
+    "expressions": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/component_expression"
+     }
+    }
+   },
+   "anyOf": [
+    {
+     "required": [
+      "expressions"
+     ]
+    },
+    {
+     "required": [
+      "structure_ref"
+     ]
+    }
+   ],
+   "additionalProperties": false
+  },
+  "primitive_molql_expression": {
+   "type": "object",
+   "properties": {
+    "molql": {},
+    "structure_ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "molql"
+   ],
+   "additionalProperties": false
+  },
+  "node_root": {
+   "description": "Auxiliary node kind that only appears as the tree root.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "root"
+    },
+    "params": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node_download"
+       },
+       {
+        "$ref": "#/$defs/node_focus"
+       },
+       {
+        "$ref": "#/$defs/node_primitives"
+       },
+       {
+        "$ref": "#/$defs/node_primitives_from_uri"
+       },
+       {
+        "$ref": "#/$defs/node_camera"
+       },
+       {
+        "$ref": "#/$defs/node_canvas"
+       },
+       {
+        "$ref": "#/$defs/node_transition"
+       }
+      ]
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "node_download": {
+   "description": "This node instructs to retrieve a data resource.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "download"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "url": {
+       "description": "URL of the data resource.",
+       "type": "string"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "url"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/node_parse"
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_parse": {
+   "description": "This node instructs to parse a data resource.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "parse"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "format": {
+       "description": "Format of the input data resource.",
+       "enum": [
+        "mmcif",
+        "bcif",
+        "pdb",
+        "pdbqt",
+        "gro",
+        "xyz",
+        "mol",
+        "sdf",
+        "mol2",
+        "lammpstrj",
+        "xtc",
+        "nctraj",
+        "dcd",
+        "trr",
+        "psf",
+        "prmtop",
+        "top",
+        "map",
+        "dx",
+        "dxbin",
+        "vtp",
+        "ply",
+        "obj"
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "format"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node_coordinates"
+       },
+       {
+        "$ref": "#/$defs/node_structure"
+       },
+       {
+        "$ref": "#/$defs/node_volume"
+       },
+       {
+        "$ref": "#/$defs/node_shape"
+       }
+      ]
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_coordinates": {
+   "description": "This node instructs to retrieve molecular coordinates from a parsed data resource.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "coordinates"
+    },
+    "params": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "node_structure": {
+   "description": "This node instructs to create a structure from a parsed data resource. \"Structure\" refers to an internal representation of molecular coordinates without any visual representation.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "structure"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "description": "Type of structure to be created (`\"model\"` for original model coordinates, `\"assembly\"` for assembly structure, `\"symmetry\"` for a set of crystal unit cells based on Miller indices, `\"symmetry_mates\"` for a set of asymmetric units within a radius from the original model).",
+       "enum": [
+        "model",
+        "assembly",
+        "symmetry",
+        "symmetry_mates"
+       ]
+      },
+      "block_header": {
+       "description": "Header of the CIF block to read coordinates from (only applies when the input data are from CIF or BinaryCIF). If `null`, block is selected based on `block_index`.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "block_index": {
+       "description": "0-based index of the CIF block to read coordinates from (only applies when the input data are from CIF or BinaryCIF and `block_header` is `null`).",
+       "type": "integer"
+      },
+      "model_index": {
+       "description": "0-based index of model in case the input data contain multiple models.",
+       "type": "integer"
+      },
+      "assembly_id": {
+       "description": "Assembly identifier (only applies when `kind` is `\"assembly\"`). If `null`, the first assembly is selected.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "radius": {
+       "description": "Distance (in Angstroms) from the original model in which asymmetric units should be included (only applies when `kind` is `\"symmetry_mates\"`).",
+       "type": "number"
+      },
+      "ijk_min": {
+       "description": "Miller indices of the bottom-left unit cell to be included (only applies when `kind` is `\"symmetry\"`).",
+       "type": "array",
+       "prefixItems": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "integer"
+        }
+       ],
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "ijk_max": {
+       "description": "Miller indices of the top-right unit cell to be included (only applies when `kind` is `\"symmetry\"`).",
+       "type": "array",
+       "prefixItems": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "integer"
+        }
+       ],
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "coordinates_ref": {
+       "description": "Reference to a specific set of coordinates.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "type"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node_transform"
+       },
+       {
+        "$ref": "#/$defs/node_instance"
+       },
+       {
+        "$ref": "#/$defs/node_component"
+       },
+       {
+        "$ref": "#/$defs/node_component_from_uri"
+       },
+       {
+        "$ref": "#/$defs/node_component_from_source"
+       },
+       {
+        "$ref": "#/$defs/node_label_from_uri"
+       },
+       {
+        "$ref": "#/$defs/node_label_from_source"
+       },
+       {
+        "$ref": "#/$defs/node_tooltip_from_uri"
+       },
+       {
+        "$ref": "#/$defs/node_tooltip_from_source"
+       },
+       {
+        "$ref": "#/$defs/node_primitives"
+       },
+       {
+        "$ref": "#/$defs/node_primitives_from_uri"
+       }
+      ]
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_transform": {
+   "description": "This node instructs to rotate and/or translate coordinates OR provide a transformation matrix.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "transform"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "rotation": {
+       "description": "Rotation matrix (3x3 matrix flattened in column major format (j*3+i indexing), this is equivalent to Fortran-order in numpy). This matrix will multiply the structure coordinates from the left. The default value is the identity matrix (corresponds to no rotation).",
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 9,
+       "maxItems": 9
+      },
+      "translation": {
+       "description": "Translation vector, applied to the structure coordinates after rotation. The default value is the zero vector (corresponds to no translation).",
+       "$ref": "#/$defs/vector"
+      },
+      "rotation_center": {
+       "description": "Point to rotate the object around. Can be either a 3D vector or dynamically computed object centroid.",
+       "anyOf": [
+        {
+         "const": "centroid"
+        },
+        {
+         "$ref": "#/$defs/vector"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "matrix": {
+       "description": "Transform matrix (4x4 matrix flattened in column major format (j*4+i indexing), this is equivalent to Fortran-order in numpy). This matrix will multiply the structure coordinates from the left. Takes precedence over `rotation` and `translation`.",
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 16,
+         "maxItems": 16
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "node_instance": {
+   "description": "This node allows instantiation using the provided transformation parameters.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "instance"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "rotation": {
+       "description": "Rotation matrix (3x3 matrix flattened in column major format (j*3+i indexing), this is equivalent to Fortran-order in numpy). This matrix will multiply the structure coordinates from the left. The default value is the identity matrix (corresponds to no rotation).",
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 9,
+       "maxItems": 9
+      },
+      "translation": {
+       "description": "Translation vector, applied to the structure coordinates after rotation. The default value is the zero vector (corresponds to no translation).",
+       "$ref": "#/$defs/vector"
+      },
+      "rotation_center": {
+       "description": "Point to rotate the object around. Can be either a 3D vector or dynamically computed object centroid.",
+       "anyOf": [
+        {
+         "const": "centroid"
+        },
+        {
+         "$ref": "#/$defs/vector"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "matrix": {
+       "description": "Transform matrix (4x4 matrix flattened in column major format (j*4+i indexing), this is equivalent to Fortran-order in numpy). This matrix will multiply the structure coordinates from the left. Takes precedence over `rotation` and `translation`.",
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 16,
+         "maxItems": 16
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "node_component": {
+   "description": "This node instructs to create a component (i.e. a subset of the parent structure).",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "component"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "selector": {
+       "description": "Defines what part of the parent structure should be included in this component.",
+       "anyOf": [
+        {
+         "enum": [
+          "all",
+          "polymer",
+          "protein",
+          "nucleic",
+          "branched",
+          "ligand",
+          "ion",
+          "water",
+          "coarse"
+         ]
+        },
+        {
+         "$ref": "#/$defs/component_expression"
+        },
+        {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/component_expression"
+         }
+        },
+        {
+         "$ref": "#/$defs/molql_expression"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "selector"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node_transform"
+       },
+       {
+        "$ref": "#/$defs/node_instance"
+       },
+       {
+        "$ref": "#/$defs/node_representation"
+       },
+       {
+        "$ref": "#/$defs/node_label"
+       },
+       {
+        "$ref": "#/$defs/node_tooltip"
+       },
+       {
+        "$ref": "#/$defs/node_focus"
+       }
+      ]
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_component_from_uri": {
+   "description": "This node instructs to create a component defined by an external annotation resource.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "component_from_uri"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "uri": {
+       "description": "URL of the annotation resource.",
+       "type": "string"
+      },
+      "format": {
+       "description": "Format of the annotation resource.",
+       "enum": [
+        "cif",
+        "bcif",
+        "json"
+       ]
+      },
+      "schema": {
+       "description": "Annotation schema defines what fields in the annotation will be taken into account.",
+       "enum": [
+        "whole_structure",
+        "entity",
+        "chain",
+        "auth_chain",
+        "residue",
+        "auth_residue",
+        "residue_range",
+        "auth_residue_range",
+        "atom",
+        "auth_atom",
+        "all_atomic"
+       ]
+      },
+      "block_header": {
+       "description": "Header of the CIF block to read annotation from (only applies when `format` is `\"cif\"` or `\"bcif\"`). If `null`, block is selected based on `block_index`.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "block_index": {
+       "description": "0-based index of the CIF block to read annotation from (only applies when `format` is `\"cif\"` or `\"bcif\"` and `block_header` is `null`).",
+       "type": "integer"
+      },
+      "category_name": {
+       "description": "Name of the CIF category to read annotation from (only applies when `format` is `\"cif\"` or `\"bcif\"`). If `null`, the first category in the block is used.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "field_name": {
+       "description": "Name of the column in CIF or field name (key) in JSON that contains the component identifier.",
+       "type": "string"
+      },
+      "field_remapping": {
+       "description": "Optional remapping of annotation field names `{ standardName1: actualName1, ... }`. Use `{ \"label_asym_id\": \"X\" }` to load actual field \"X\" as \"label_asym_id\". Use `{ \"label_asym_id\": null }` to ignore actual field \"label_asym_id\". Fields not mentioned here are mapped implicitely (i.e. actual name = standard name).",
+       "type": "object",
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "field_values": {
+       "description": "List of component identifiers (i.e. values in the field given by `field_name`) which should be included in this component. If `null`, component identifiers are ignored (all annotation rows are included), and `field_name` field can be dropped from the annotation.",
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "uri",
+      "format",
+      "schema"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node_representation"
+       },
+       {
+        "$ref": "#/$defs/node_label"
+       },
+       {
+        "$ref": "#/$defs/node_tooltip"
+       },
+       {
+        "$ref": "#/$defs/node_focus"
+       }
+      ]
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_component_from_source": {
+   "description": "This node instructs to create a component defined by an annotation resource included in the same file this structure was loaded from. Only applicable if the structure was loaded from an mmCIF or BinaryCIF file.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "component_from_source"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "schema": {
+       "description": "Annotation schema defines what fields in the annotation will be taken into account.",
+       "enum": [
+        "whole_structure",
+        "entity",
+        "chain",
+        "auth_chain",
+        "residue",
+        "auth_residue",
+        "residue_range",
+        "auth_residue_range",
+        "atom",
+        "auth_atom",
+        "all_atomic"
+       ]
+      },
+      "block_header": {
+       "description": "Header of the CIF block to read annotation from. If `null`, block is selected based on `block_index`.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "block_index": {
+       "description": "0-based index of the CIF block to read annotation from (only applies when `block_header` is `null`).",
+       "type": "integer"
+      },
+      "category_name": {
+       "description": "Name of the CIF category to read annotation from. If `null`, the first category in the block is used.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "field_name": {
+       "description": "Name of the column in CIF or field name (key) in JSON that contains the component identifier.",
+       "type": "string"
+      },
+      "field_remapping": {
+       "description": "Optional remapping of annotation field names `{ standardName1: actualName1, ... }`. Use `{ \"label_asym_id\": \"X\" }` to load actual field \"X\" as \"label_asym_id\". Use `{ \"label_asym_id\": null }` to ignore actual field \"label_asym_id\". Fields not mentioned here are mapped implicitely (i.e. actual name = standard name).",
+       "type": "object",
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "field_values": {
+       "description": "List of component identifiers (i.e. values in the field given by `field_name`) which should be included in this component. If `null`, component identifiers are ignored (all annotation rows are included), and `field_name` field can be dropped from the annotation.",
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "schema"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node_representation"
+       },
+       {
+        "$ref": "#/$defs/node_label"
+       },
+       {
+        "$ref": "#/$defs/node_tooltip"
+       },
+       {
+        "$ref": "#/$defs/node_focus"
+       }
+      ]
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_representation": {
+   "description": "This node instructs to create a visual representation of a component.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "representation"
+    },
+    "params": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "cartoon"
+        },
+        "size_factor": {
+         "description": "Scales the corresponding visuals.",
+         "type": "number",
+         "minimum": 0
+        },
+        "tubular_helices": {
+         "description": "Simplify corkscrew helices to tubes.",
+         "type": "boolean"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "backbone"
+        },
+        "size_factor": {
+         "description": "Scales the corresponding visuals.",
+         "type": "number",
+         "minimum": 0
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "ball_and_stick"
+        },
+        "size_factor": {
+         "description": "Scales the corresponding visuals.",
+         "type": "number",
+         "minimum": 0
+        },
+        "ignore_hydrogens": {
+         "description": "Controls whether hydrogen atoms are drawn.",
+         "type": "boolean"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "line"
+        },
+        "size_factor": {
+         "description": "Scales the corresponding visuals.",
+         "type": "number",
+         "minimum": 0
+        },
+        "ignore_hydrogens": {
+         "description": "Controls whether hydrogen atoms are drawn.",
+         "type": "boolean"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "spacefill"
+        },
+        "size_factor": {
+         "description": "Scales the corresponding visuals.",
+         "type": "number",
+         "minimum": 0
+        },
+        "ignore_hydrogens": {
+         "description": "Controls whether hydrogen atoms are drawn.",
+         "type": "boolean"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "carbohydrate"
+        },
+        "size_factor": {
+         "description": "Scales the corresponding visuals.",
+         "type": "number",
+         "minimum": 0
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "surface"
+        },
+        "surface_type": {
+         "description": "Type of surface representation. (Default is 'molecular')",
+         "enum": [
+          "molecular",
+          "gaussian"
+         ]
+        },
+        "size_factor": {
+         "description": "Scales the corresponding visuals.",
+         "type": "number",
+         "minimum": 0
+        },
+        "ignore_hydrogens": {
+         "description": "Controls whether hydrogen atoms are drawn.",
+         "type": "boolean"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "putty"
+        },
+        "size_factor": {
+         "description": "Scales the corresponding visuals.",
+         "type": "number",
+         "minimum": 0
+        },
+        "size_theme": {
+         "description": "Controls how the tube radius is determined. 'uniform' uses a constant radius scaled by size_factor. 'uncertainty' drives the radius from per-residue B-factor/RMSF values.",
+         "enum": [
+          "uniform",
+          "uncertainty"
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type"
+       ]
+      }
+     ]
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node_color"
+       },
+       {
+        "$ref": "#/$defs/node_color_from_uri"
+       },
+       {
+        "$ref": "#/$defs/node_color_from_source"
+       },
+       {
+        "$ref": "#/$defs/node_clip"
+       },
+       {
+        "$ref": "#/$defs/node_opacity"
+       }
+      ]
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_volume": {
+   "description": "This node instructs to create a volume from a parsed data resource. \"Volume\" refers to an internal representation of volumetric data without any visual representation.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "volume"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "channel_id": {
+       "description": "Channel identifier (only applies when the input data contain multiple channels).",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node_transform"
+       },
+       {
+        "$ref": "#/$defs/node_instance"
+       },
+       {
+        "$ref": "#/$defs/node_volume_representation"
+       },
+       {
+        "$ref": "#/$defs/node_focus"
+       }
+      ]
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "node_volume_representation": {
+   "description": "This node instructs to create a visual representation of a volume.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "volume_representation"
+    },
+    "params": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "isosurface"
+        },
+        "relative_isovalue": {
+         "description": "Relative isovalue.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "absolute_isovalue": {
+         "description": "Absolute isovalue. Overrides `relative_isovalue`.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "show_wireframe": {
+         "description": "Show mesh wireframe. Defaults to false.",
+         "type": "boolean"
+        },
+        "show_faces": {
+         "description": "Show mesh faces. Defaults to true.",
+         "type": "boolean"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "grid_slice"
+        },
+        "dimension": {
+         "description": "Dimension of the grid slice, i.e. 'x', 'y', or 'z'.",
+         "enum": [
+          "x",
+          "y",
+          "z"
+         ]
+        },
+        "absolute_index": {
+         "description": "Index of the grid slice in the specified dimension. 0-based index, i.e. 0 is the first slice.",
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "relative_index": {
+         "description": "Relative index of the grid slice in the specified dimension. 0.0 is the first slice, 1.0 is the last slice. Overrides `absolute_index`.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "relative_isovalue": {
+         "description": "Relative isovalue.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "absolute_isovalue": {
+         "description": "Absolute isovalue. Overrides `relative_isovalue`.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type",
+        "dimension"
+       ]
+      }
+     ]
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node_color"
+       },
+       {
+        "$ref": "#/$defs/node_clip"
+       },
+       {
+        "$ref": "#/$defs/node_opacity"
+       },
+       {
+        "$ref": "#/$defs/node_focus"
+       }
+      ]
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_shape": {
+   "description": "This node instructs to create a mesh from a parsed 3D geometry resource (VTP, PLY, or OBJ). Color is applied via child `color` nodes; format-specific options (e.g. coloring a VTP by one of its data arrays) are carried as prefixed custom properties.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "shape"
+    },
+    "params": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node_transform"
+       },
+       {
+        "$ref": "#/$defs/node_instance"
+       },
+       {
+        "$ref": "#/$defs/node_color"
+       },
+       {
+        "$ref": "#/$defs/node_clip"
+       },
+       {
+        "$ref": "#/$defs/node_opacity"
+       },
+       {
+        "$ref": "#/$defs/node_focus"
+       }
+      ]
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "node_color": {
+   "description": "This node instructs to apply color to a visual representation.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "color"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "color": {
+       "description": "Color to apply to the representation. Can be either an X11 color name (e.g. `\"red\"`) or a hexadecimal code (e.g. `\"#FF0011\"`).",
+       "$ref": "#/$defs/color"
+      },
+      "selector": {
+       "description": "Defines to what part of the representation this color should be applied.",
+       "anyOf": [
+        {
+         "enum": [
+          "all",
+          "polymer",
+          "protein",
+          "nucleic",
+          "branched",
+          "ligand",
+          "ion",
+          "water",
+          "coarse"
+         ]
+        },
+        {
+         "$ref": "#/$defs/component_expression"
+        },
+        {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/component_expression"
+         }
+        },
+        {
+         "$ref": "#/$defs/molql_expression"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "node_color_from_uri": {
+   "description": "This node instructs to apply colors to a visual representation. The colors are defined by an external annotation resource.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "color_from_uri"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "uri": {
+       "description": "URL of the annotation resource.",
+       "type": "string"
+      },
+      "format": {
+       "description": "Format of the annotation resource.",
+       "enum": [
+        "cif",
+        "bcif",
+        "json"
+       ]
+      },
+      "schema": {
+       "description": "Annotation schema defines what fields in the annotation will be taken into account.",
+       "enum": [
+        "whole_structure",
+        "entity",
+        "chain",
+        "auth_chain",
+        "residue",
+        "auth_residue",
+        "residue_range",
+        "auth_residue_range",
+        "atom",
+        "auth_atom",
+        "all_atomic"
+       ]
+      },
+      "block_header": {
+       "description": "Header of the CIF block to read annotation from (only applies when `format` is `\"cif\"` or `\"bcif\"`). If `null`, block is selected based on `block_index`.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "block_index": {
+       "description": "0-based index of the CIF block to read annotation from (only applies when `format` is `\"cif\"` or `\"bcif\"` and `block_header` is `null`).",
+       "type": "integer"
+      },
+      "category_name": {
+       "description": "Name of the CIF category to read annotation from (only applies when `format` is `\"cif\"` or `\"bcif\"`). If `null`, the first category in the block is used.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "field_name": {
+       "description": "Name of the column in CIF or field name (key) in JSON that contains the color.",
+       "type": "string"
+      },
+      "field_remapping": {
+       "description": "Optional remapping of annotation field names `{ standardName1: actualName1, ... }`. Use `{ \"label_asym_id\": \"X\" }` to load actual field \"X\" as \"label_asym_id\". Use `{ \"label_asym_id\": null }` to ignore actual field \"label_asym_id\". Fields not mentioned here are mapped implicitely (i.e. actual name = standard name).",
+       "type": "object",
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "palette": {
+       "description": "Customize mapping of annotation values to colors.",
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "const": "categorical"
+          },
+          "colors": {
+           "anyOf": [
+            {
+             "enum": [
+              "Reds",
+              "Oranges",
+              "Greens",
+              "Blues",
+              "Purples",
+              "Greys",
+              "OrRd",
+              "BuGn",
+              "PuBuGn",
+              "GnBu",
+              "PuBu",
+              "BuPu",
+              "RdPu",
+              "PuRd",
+              "YlOrRd",
+              "YlOrBr",
+              "YlGn",
+              "YlGnBu",
+              "Magma",
+              "Inferno",
+              "Plasma",
+              "Viridis",
+              "Cividis",
+              "Turbo",
+              "Warm",
+              "Cool",
+              "CubehelixDefault",
+              "Rainbow",
+              "Sinebow",
+              "RdBu",
+              "RdGy",
+              "PiYG",
+              "BrBG",
+              "PRGn",
+              "PuOr",
+              "RdYlGn",
+              "RdYlBu",
+              "Spectral",
+              "Category10",
+              "Observable10",
+              "Tableau10",
+              "Set1",
+              "Set2",
+              "Set3",
+              "Pastel1",
+              "Pastel2",
+              "Dark2",
+              "Paired",
+              "Accent",
+              "Chainbow",
+              "ElementSymbol",
+              "ResidueName",
+              "ResidueProperties",
+              "SecondaryStructure",
+              "CarbohydrateSymbol"
+             ]
+            },
+            {
+             "type": "array",
+             "items": {
+              "$ref": "#/$defs/color"
+             }
+            },
+            {
+             "type": "object",
+             "additionalProperties": {
+              "$ref": "#/$defs/color"
+             }
+            }
+           ]
+          },
+          "repeat_color_list": {
+           "type": "boolean"
+          },
+          "sort": {
+           "enum": [
+            "none",
+            "lexical",
+            "numeric"
+           ]
+          },
+          "sort_direction": {
+           "enum": [
+            "ascending",
+            "descending"
+           ]
+          },
+          "case_insensitive": {
+           "type": "boolean"
+          },
+          "missing_color": {
+           "anyOf": [
+            {
+             "$ref": "#/$defs/color"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "kind"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "const": "discrete"
+          },
+          "colors": {
+           "anyOf": [
+            {
+             "enum": [
+              "Reds",
+              "Oranges",
+              "Greens",
+              "Blues",
+              "Purples",
+              "Greys",
+              "OrRd",
+              "BuGn",
+              "PuBuGn",
+              "GnBu",
+              "PuBu",
+              "BuPu",
+              "RdPu",
+              "PuRd",
+              "YlOrRd",
+              "YlOrBr",
+              "YlGn",
+              "YlGnBu",
+              "Magma",
+              "Inferno",
+              "Plasma",
+              "Viridis",
+              "Cividis",
+              "Turbo",
+              "Warm",
+              "Cool",
+              "CubehelixDefault",
+              "Rainbow",
+              "Sinebow",
+              "RdBu",
+              "RdGy",
+              "PiYG",
+              "BrBG",
+              "PRGn",
+              "PuOr",
+              "RdYlGn",
+              "RdYlBu",
+              "Spectral",
+              "Category10",
+              "Observable10",
+              "Tableau10",
+              "Set1",
+              "Set2",
+              "Set3",
+              "Pastel1",
+              "Pastel2",
+              "Dark2",
+              "Paired",
+              "Accent",
+              "Chainbow"
+             ]
+            },
+            {
+             "type": "array",
+             "items": {
+              "$ref": "#/$defs/color"
+             }
+            },
+            {
+             "type": "array",
+             "items": {
+              "type": "array",
+              "prefixItems": [
+               {
+                "$ref": "#/$defs/color"
+               },
+               {
+                "type": "number"
+               }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+             }
+            },
+            {
+             "type": "array",
+             "items": {
+              "type": "array",
+              "prefixItems": [
+               {
+                "anyOf": [
+                 {
+                  "$ref": "#/$defs/color"
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               },
+               {
+                "anyOf": [
+                 {
+                  "type": "number"
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               },
+               {
+                "anyOf": [
+                 {
+                  "type": "number"
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+             }
+            }
+           ]
+          },
+          "reverse": {
+           "type": "boolean"
+          },
+          "mode": {
+           "enum": [
+            "normalized",
+            "absolute"
+           ]
+          },
+          "value_domain": {
+           "type": "array",
+           "prefixItems": [
+            {
+             "anyOf": [
+              {
+               "type": "number"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            {
+             "anyOf": [
+              {
+               "type": "number"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           ],
+           "minItems": 2,
+           "maxItems": 2
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "kind"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "const": "continuous"
+          },
+          "colors": {
+           "anyOf": [
+            {
+             "enum": [
+              "Reds",
+              "Oranges",
+              "Greens",
+              "Blues",
+              "Purples",
+              "Greys",
+              "OrRd",
+              "BuGn",
+              "PuBuGn",
+              "GnBu",
+              "PuBu",
+              "BuPu",
+              "RdPu",
+              "PuRd",
+              "YlOrRd",
+              "YlOrBr",
+              "YlGn",
+              "YlGnBu",
+              "Magma",
+              "Inferno",
+              "Plasma",
+              "Viridis",
+              "Cividis",
+              "Turbo",
+              "Warm",
+              "Cool",
+              "CubehelixDefault",
+              "Rainbow",
+              "Sinebow",
+              "RdBu",
+              "RdGy",
+              "PiYG",
+              "BrBG",
+              "PRGn",
+              "PuOr",
+              "RdYlGn",
+              "RdYlBu",
+              "Spectral",
+              "Category10",
+              "Observable10",
+              "Tableau10",
+              "Set1",
+              "Set2",
+              "Set3",
+              "Pastel1",
+              "Pastel2",
+              "Dark2",
+              "Paired",
+              "Accent",
+              "Chainbow"
+             ]
+            },
+            {
+             "type": "array",
+             "items": {
+              "$ref": "#/$defs/color"
+             }
+            },
+            {
+             "type": "array",
+             "items": {
+              "type": "array",
+              "prefixItems": [
+               {
+                "$ref": "#/$defs/color"
+               },
+               {
+                "type": "number"
+               }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+             }
+            }
+           ]
+          },
+          "reverse": {
+           "type": "boolean"
+          },
+          "mode": {
+           "enum": [
+            "normalized",
+            "absolute"
+           ]
+          },
+          "value_domain": {
+           "type": "array",
+           "prefixItems": [
+            {
+             "anyOf": [
+              {
+               "type": "number"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            {
+             "anyOf": [
+              {
+               "type": "number"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           ],
+           "minItems": 2,
+           "maxItems": 2
+          },
+          "underflow_color": {
+           "anyOf": [
+            {
+             "const": "auto"
+            },
+            {
+             "$ref": "#/$defs/color"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "overflow_color": {
+           "anyOf": [
+            {
+             "const": "auto"
+            },
+            {
+             "$ref": "#/$defs/color"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "kind"
+         ]
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "selector": {
+       "description": "Defines to what part of the representation this coloring should be applied.",
+       "anyOf": [
+        {
+         "enum": [
+          "all",
+          "polymer",
+          "protein",
+          "nucleic",
+          "branched",
+          "ligand",
+          "ion",
+          "water",
+          "coarse"
+         ]
+        },
+        {
+         "$ref": "#/$defs/component_expression"
+        },
+        {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/component_expression"
+         }
+        },
+        {
+         "$ref": "#/$defs/molql_expression"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "uri",
+      "format",
+      "schema"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_color_from_source": {
+   "description": "This node instructs to apply colors to a visual representation. The colors are defined by an annotation resource included in the same file this structure was loaded from. Only applicable if the structure was loaded from an mmCIF or BinaryCIF file.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "color_from_source"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "schema": {
+       "description": "Annotation schema defines what fields in the annotation will be taken into account.",
+       "enum": [
+        "whole_structure",
+        "entity",
+        "chain",
+        "auth_chain",
+        "residue",
+        "auth_residue",
+        "residue_range",
+        "auth_residue_range",
+        "atom",
+        "auth_atom",
+        "all_atomic"
+       ]
+      },
+      "block_header": {
+       "description": "Header of the CIF block to read annotation from. If `null`, block is selected based on `block_index`.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "block_index": {
+       "description": "0-based index of the CIF block to read annotation from (only applies when `block_header` is `null`).",
+       "type": "integer"
+      },
+      "category_name": {
+       "description": "Name of the CIF category to read annotation from. If `null`, the first category in the block is used.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "field_name": {
+       "description": "Name of the column in CIF or field name (key) in JSON that contains the color.",
+       "type": "string"
+      },
+      "field_remapping": {
+       "description": "Optional remapping of annotation field names `{ standardName1: actualName1, ... }`. Use `{ \"label_asym_id\": \"X\" }` to load actual field \"X\" as \"label_asym_id\". Use `{ \"label_asym_id\": null }` to ignore actual field \"label_asym_id\". Fields not mentioned here are mapped implicitely (i.e. actual name = standard name).",
+       "type": "object",
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "palette": {
+       "description": "Customize mapping of annotation values to colors.",
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "const": "categorical"
+          },
+          "colors": {
+           "anyOf": [
+            {
+             "enum": [
+              "Reds",
+              "Oranges",
+              "Greens",
+              "Blues",
+              "Purples",
+              "Greys",
+              "OrRd",
+              "BuGn",
+              "PuBuGn",
+              "GnBu",
+              "PuBu",
+              "BuPu",
+              "RdPu",
+              "PuRd",
+              "YlOrRd",
+              "YlOrBr",
+              "YlGn",
+              "YlGnBu",
+              "Magma",
+              "Inferno",
+              "Plasma",
+              "Viridis",
+              "Cividis",
+              "Turbo",
+              "Warm",
+              "Cool",
+              "CubehelixDefault",
+              "Rainbow",
+              "Sinebow",
+              "RdBu",
+              "RdGy",
+              "PiYG",
+              "BrBG",
+              "PRGn",
+              "PuOr",
+              "RdYlGn",
+              "RdYlBu",
+              "Spectral",
+              "Category10",
+              "Observable10",
+              "Tableau10",
+              "Set1",
+              "Set2",
+              "Set3",
+              "Pastel1",
+              "Pastel2",
+              "Dark2",
+              "Paired",
+              "Accent",
+              "Chainbow",
+              "ElementSymbol",
+              "ResidueName",
+              "ResidueProperties",
+              "SecondaryStructure",
+              "CarbohydrateSymbol"
+             ]
+            },
+            {
+             "type": "array",
+             "items": {
+              "$ref": "#/$defs/color"
+             }
+            },
+            {
+             "type": "object",
+             "additionalProperties": {
+              "$ref": "#/$defs/color"
+             }
+            }
+           ]
+          },
+          "repeat_color_list": {
+           "type": "boolean"
+          },
+          "sort": {
+           "enum": [
+            "none",
+            "lexical",
+            "numeric"
+           ]
+          },
+          "sort_direction": {
+           "enum": [
+            "ascending",
+            "descending"
+           ]
+          },
+          "case_insensitive": {
+           "type": "boolean"
+          },
+          "missing_color": {
+           "anyOf": [
+            {
+             "$ref": "#/$defs/color"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "kind"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "const": "discrete"
+          },
+          "colors": {
+           "anyOf": [
+            {
+             "enum": [
+              "Reds",
+              "Oranges",
+              "Greens",
+              "Blues",
+              "Purples",
+              "Greys",
+              "OrRd",
+              "BuGn",
+              "PuBuGn",
+              "GnBu",
+              "PuBu",
+              "BuPu",
+              "RdPu",
+              "PuRd",
+              "YlOrRd",
+              "YlOrBr",
+              "YlGn",
+              "YlGnBu",
+              "Magma",
+              "Inferno",
+              "Plasma",
+              "Viridis",
+              "Cividis",
+              "Turbo",
+              "Warm",
+              "Cool",
+              "CubehelixDefault",
+              "Rainbow",
+              "Sinebow",
+              "RdBu",
+              "RdGy",
+              "PiYG",
+              "BrBG",
+              "PRGn",
+              "PuOr",
+              "RdYlGn",
+              "RdYlBu",
+              "Spectral",
+              "Category10",
+              "Observable10",
+              "Tableau10",
+              "Set1",
+              "Set2",
+              "Set3",
+              "Pastel1",
+              "Pastel2",
+              "Dark2",
+              "Paired",
+              "Accent",
+              "Chainbow"
+             ]
+            },
+            {
+             "type": "array",
+             "items": {
+              "$ref": "#/$defs/color"
+             }
+            },
+            {
+             "type": "array",
+             "items": {
+              "type": "array",
+              "prefixItems": [
+               {
+                "$ref": "#/$defs/color"
+               },
+               {
+                "type": "number"
+               }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+             }
+            },
+            {
+             "type": "array",
+             "items": {
+              "type": "array",
+              "prefixItems": [
+               {
+                "anyOf": [
+                 {
+                  "$ref": "#/$defs/color"
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               },
+               {
+                "anyOf": [
+                 {
+                  "type": "number"
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               },
+               {
+                "anyOf": [
+                 {
+                  "type": "number"
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+             }
+            }
+           ]
+          },
+          "reverse": {
+           "type": "boolean"
+          },
+          "mode": {
+           "enum": [
+            "normalized",
+            "absolute"
+           ]
+          },
+          "value_domain": {
+           "type": "array",
+           "prefixItems": [
+            {
+             "anyOf": [
+              {
+               "type": "number"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            {
+             "anyOf": [
+              {
+               "type": "number"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           ],
+           "minItems": 2,
+           "maxItems": 2
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "kind"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "const": "continuous"
+          },
+          "colors": {
+           "anyOf": [
+            {
+             "enum": [
+              "Reds",
+              "Oranges",
+              "Greens",
+              "Blues",
+              "Purples",
+              "Greys",
+              "OrRd",
+              "BuGn",
+              "PuBuGn",
+              "GnBu",
+              "PuBu",
+              "BuPu",
+              "RdPu",
+              "PuRd",
+              "YlOrRd",
+              "YlOrBr",
+              "YlGn",
+              "YlGnBu",
+              "Magma",
+              "Inferno",
+              "Plasma",
+              "Viridis",
+              "Cividis",
+              "Turbo",
+              "Warm",
+              "Cool",
+              "CubehelixDefault",
+              "Rainbow",
+              "Sinebow",
+              "RdBu",
+              "RdGy",
+              "PiYG",
+              "BrBG",
+              "PRGn",
+              "PuOr",
+              "RdYlGn",
+              "RdYlBu",
+              "Spectral",
+              "Category10",
+              "Observable10",
+              "Tableau10",
+              "Set1",
+              "Set2",
+              "Set3",
+              "Pastel1",
+              "Pastel2",
+              "Dark2",
+              "Paired",
+              "Accent",
+              "Chainbow"
+             ]
+            },
+            {
+             "type": "array",
+             "items": {
+              "$ref": "#/$defs/color"
+             }
+            },
+            {
+             "type": "array",
+             "items": {
+              "type": "array",
+              "prefixItems": [
+               {
+                "$ref": "#/$defs/color"
+               },
+               {
+                "type": "number"
+               }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+             }
+            }
+           ]
+          },
+          "reverse": {
+           "type": "boolean"
+          },
+          "mode": {
+           "enum": [
+            "normalized",
+            "absolute"
+           ]
+          },
+          "value_domain": {
+           "type": "array",
+           "prefixItems": [
+            {
+             "anyOf": [
+              {
+               "type": "number"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            {
+             "anyOf": [
+              {
+               "type": "number"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           ],
+           "minItems": 2,
+           "maxItems": 2
+          },
+          "underflow_color": {
+           "anyOf": [
+            {
+             "const": "auto"
+            },
+            {
+             "$ref": "#/$defs/color"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "overflow_color": {
+           "anyOf": [
+            {
+             "const": "auto"
+            },
+            {
+             "$ref": "#/$defs/color"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "kind"
+         ]
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "selector": {
+       "description": "Defines to what part of the representation this coloring should be applied.",
+       "anyOf": [
+        {
+         "enum": [
+          "all",
+          "polymer",
+          "protein",
+          "nucleic",
+          "branched",
+          "ligand",
+          "ion",
+          "water",
+          "coarse"
+         ]
+        },
+        {
+         "$ref": "#/$defs/component_expression"
+        },
+        {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/component_expression"
+         }
+        },
+        {
+         "$ref": "#/$defs/molql_expression"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "schema"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_clip": {
+   "description": "This node instructs to apply clipping to a visual representation.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "clip"
+    },
+    "params": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "plane"
+        },
+        "check_transform": {
+         "description": "Transformation matrix to applied to each point before clipping. For example, can be used to clip volumes in the grid/fractional space. Default is null.",
+         "anyOf": [
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "invert": {
+         "description": "Inverts the clipping region. Default is false",
+         "type": "boolean"
+        },
+        "variant": {
+         "description": "Variant of the clip node, either \"object\" or \"pixel\"",
+         "enum": [
+          "object",
+          "pixel"
+         ]
+        },
+        "normal": {
+         "description": "Normal vector of the clipping plane.",
+         "$ref": "#/$defs/vector"
+        },
+        "point": {
+         "description": "Point on the clipping plane.",
+         "$ref": "#/$defs/vector"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type",
+        "normal",
+        "point"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "sphere"
+        },
+        "check_transform": {
+         "description": "Transformation matrix to applied to each point before clipping. For example, can be used to clip volumes in the grid/fractional space. Default is null.",
+         "anyOf": [
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "invert": {
+         "description": "Inverts the clipping region. Default is false",
+         "type": "boolean"
+        },
+        "variant": {
+         "description": "Variant of the clip node, either \"object\" or \"pixel\"",
+         "enum": [
+          "object",
+          "pixel"
+         ]
+        },
+        "center": {
+         "description": "Center of the clipping sphere.",
+         "$ref": "#/$defs/vector"
+        },
+        "radius": {
+         "description": "Radius of the clipping sphere.",
+         "type": "number"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type",
+        "center"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "box"
+        },
+        "check_transform": {
+         "description": "Transformation matrix to applied to each point before clipping. For example, can be used to clip volumes in the grid/fractional space. Default is null.",
+         "anyOf": [
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "invert": {
+         "description": "Inverts the clipping region. Default is false",
+         "type": "boolean"
+        },
+        "variant": {
+         "description": "Variant of the clip node, either \"object\" or \"pixel\"",
+         "enum": [
+          "object",
+          "pixel"
+         ]
+        },
+        "center": {
+         "description": "Center of the clipping box.",
+         "$ref": "#/$defs/vector"
+        },
+        "size": {
+         "description": "Size of the clipping box.",
+         "$ref": "#/$defs/vector"
+        },
+        "rotation": {
+         "description": "Rotation matrix (3x3 matrix flattened in column major format (j*3+i indexing), this is equivalent to Fortran-order in numpy). This matrix will multiply the structure coordinates from the left. The default value is the identity matrix (corresponds to no rotation).",
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 9,
+         "maxItems": 9
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type",
+        "center"
+       ]
+      }
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_opacity": {
+   "description": "This node instructs to apply opacity/transparency to a visual representation.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "opacity"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "opacity": {
+       "description": "Opacity of a representation. 0.0: fully transparent, 1.0: fully opaque.",
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "opacity"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_label": {
+   "description": "This node instructs to add a label (textual visual representation) to a component.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "label"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "description": "Content of the shown label.",
+       "type": "string"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "text"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_label_from_uri": {
+   "description": "This node instructs to add labels (textual visual representations) to parts of a structure. The labels are defined by an external annotation resource.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "label_from_uri"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "uri": {
+       "description": "URL of the annotation resource.",
+       "type": "string"
+      },
+      "format": {
+       "description": "Format of the annotation resource.",
+       "enum": [
+        "cif",
+        "bcif",
+        "json"
+       ]
+      },
+      "schema": {
+       "description": "Annotation schema defines what fields in the annotation will be taken into account.",
+       "enum": [
+        "whole_structure",
+        "entity",
+        "chain",
+        "auth_chain",
+        "residue",
+        "auth_residue",
+        "residue_range",
+        "auth_residue_range",
+        "atom",
+        "auth_atom",
+        "all_atomic"
+       ]
+      },
+      "block_header": {
+       "description": "Header of the CIF block to read annotation from (only applies when `format` is `\"cif\"` or `\"bcif\"`). If `null`, block is selected based on `block_index`.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "block_index": {
+       "description": "0-based index of the CIF block to read annotation from (only applies when `format` is `\"cif\"` or `\"bcif\"` and `block_header` is `null`).",
+       "type": "integer"
+      },
+      "category_name": {
+       "description": "Name of the CIF category to read annotation from (only applies when `format` is `\"cif\"` or `\"bcif\"`). If `null`, the first category in the block is used.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "field_name": {
+       "description": "Name of the column in CIF or field name (key) in JSON that contains the label text.",
+       "type": "string"
+      },
+      "field_remapping": {
+       "description": "Optional remapping of annotation field names `{ standardName1: actualName1, ... }`. Use `{ \"label_asym_id\": \"X\" }` to load actual field \"X\" as \"label_asym_id\". Use `{ \"label_asym_id\": null }` to ignore actual field \"label_asym_id\". Fields not mentioned here are mapped implicitely (i.e. actual name = standard name).",
+       "type": "object",
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "text_format": {
+       "description": "Formatting template for the label text. Supports simplified f-string syntax.",
+       "type": "string"
+      },
+      "group_by_fields": {
+       "description": "Set of annotation fields for grouping annotation rows into label instances (i.e. annotation rows with the same values in all group-by fields will yield one label instance). Annotation row with undefined value in any group-by field is considered a separate label instance.",
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "uri",
+      "format",
+      "schema"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_label_from_source": {
+   "description": "This node instructs to add labels (textual visual representations) to parts of a structure. The labels are defined by an annotation resource included in the same file this structure was loaded from. Only applicable if the structure was loaded from an mmCIF or BinaryCIF file.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "label_from_source"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "schema": {
+       "description": "Annotation schema defines what fields in the annotation will be taken into account.",
+       "enum": [
+        "whole_structure",
+        "entity",
+        "chain",
+        "auth_chain",
+        "residue",
+        "auth_residue",
+        "residue_range",
+        "auth_residue_range",
+        "atom",
+        "auth_atom",
+        "all_atomic"
+       ]
+      },
+      "block_header": {
+       "description": "Header of the CIF block to read annotation from. If `null`, block is selected based on `block_index`.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "block_index": {
+       "description": "0-based index of the CIF block to read annotation from (only applies when `block_header` is `null`).",
+       "type": "integer"
+      },
+      "category_name": {
+       "description": "Name of the CIF category to read annotation from. If `null`, the first category in the block is used.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "field_name": {
+       "description": "Name of the column in CIF or field name (key) in JSON that contains the label text.",
+       "type": "string"
+      },
+      "field_remapping": {
+       "description": "Optional remapping of annotation field names `{ standardName1: actualName1, ... }`. Use `{ \"label_asym_id\": \"X\" }` to load actual field \"X\" as \"label_asym_id\". Use `{ \"label_asym_id\": null }` to ignore actual field \"label_asym_id\". Fields not mentioned here are mapped implicitely (i.e. actual name = standard name).",
+       "type": "object",
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "text_format": {
+       "description": "Formatting template for the label text. Supports simplified f-string syntax.",
+       "type": "string"
+      },
+      "group_by_fields": {
+       "description": "Set of annotation fields for grouping annotation rows into label instances (i.e. annotation rows with the same values in all group-by fields will yield one label instance). Annotation row with undefined value in any group-by field is considered a separate label instance.",
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "schema"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_tooltip": {
+   "description": "This node instructs to add a tooltip to a component. \"Tooltip\" is a text which is not a part of the visualization but should be presented to the users when they interact with the component (typically, the tooltip will be shown somewhere on the screen when the user hovers over a visual representation of the component).",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "tooltip"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "description": "Content of the shown tooltip.",
+       "type": "string"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "text"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_tooltip_from_uri": {
+   "description": "This node instructs to add tooltips to parts of a structure. The tooltips are defined by an external annotation resource.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "tooltip_from_uri"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "uri": {
+       "description": "URL of the annotation resource.",
+       "type": "string"
+      },
+      "format": {
+       "description": "Format of the annotation resource.",
+       "enum": [
+        "cif",
+        "bcif",
+        "json"
+       ]
+      },
+      "schema": {
+       "description": "Annotation schema defines what fields in the annotation will be taken into account.",
+       "enum": [
+        "whole_structure",
+        "entity",
+        "chain",
+        "auth_chain",
+        "residue",
+        "auth_residue",
+        "residue_range",
+        "auth_residue_range",
+        "atom",
+        "auth_atom",
+        "all_atomic"
+       ]
+      },
+      "block_header": {
+       "description": "Header of the CIF block to read annotation from (only applies when `format` is `\"cif\"` or `\"bcif\"`). If `null`, block is selected based on `block_index`.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "block_index": {
+       "description": "0-based index of the CIF block to read annotation from (only applies when `format` is `\"cif\"` or `\"bcif\"` and `block_header` is `null`).",
+       "type": "integer"
+      },
+      "category_name": {
+       "description": "Name of the CIF category to read annotation from (only applies when `format` is `\"cif\"` or `\"bcif\"`). If `null`, the first category in the block is used.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "field_name": {
+       "description": "Name of the column in CIF or field name (key) in JSON that contains the tooltip text.",
+       "type": "string"
+      },
+      "field_remapping": {
+       "description": "Optional remapping of annotation field names `{ standardName1: actualName1, ... }`. Use `{ \"label_asym_id\": \"X\" }` to load actual field \"X\" as \"label_asym_id\". Use `{ \"label_asym_id\": null }` to ignore actual field \"label_asym_id\". Fields not mentioned here are mapped implicitely (i.e. actual name = standard name).",
+       "type": "object",
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "text_format": {
+       "description": "Formatting template for the tooltip text. Supports simplified f-string syntax.",
+       "type": "string"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "uri",
+      "format",
+      "schema"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_tooltip_from_source": {
+   "description": "This node instructs to add tooltips to parts of a structure. The tooltips are defined by an annotation resource included in the same file this structure was loaded from. Only applicable if the structure was loaded from an mmCIF or BinaryCIF file.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "tooltip_from_source"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "schema": {
+       "description": "Annotation schema defines what fields in the annotation will be taken into account.",
+       "enum": [
+        "whole_structure",
+        "entity",
+        "chain",
+        "auth_chain",
+        "residue",
+        "auth_residue",
+        "residue_range",
+        "auth_residue_range",
+        "atom",
+        "auth_atom",
+        "all_atomic"
+       ]
+      },
+      "block_header": {
+       "description": "Header of the CIF block to read annotation from. If `null`, block is selected based on `block_index`.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "block_index": {
+       "description": "0-based index of the CIF block to read annotation from (only applies when `block_header` is `null`).",
+       "type": "integer"
+      },
+      "category_name": {
+       "description": "Name of the CIF category to read annotation from. If `null`, the first category in the block is used.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "field_name": {
+       "description": "Name of the column in CIF or field name (key) in JSON that contains the tooltip text.",
+       "type": "string"
+      },
+      "field_remapping": {
+       "description": "Optional remapping of annotation field names `{ standardName1: actualName1, ... }`. Use `{ \"label_asym_id\": \"X\" }` to load actual field \"X\" as \"label_asym_id\". Use `{ \"label_asym_id\": null }` to ignore actual field \"label_asym_id\". Fields not mentioned here are mapped implicitely (i.e. actual name = standard name).",
+       "type": "object",
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "text_format": {
+       "description": "Formatting template for the tooltip text. Supports simplified f-string syntax.",
+       "type": "string"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "schema"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_focus": {
+   "description": "This node instructs to set the camera focus to a component (zoom in).",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "focus"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "direction": {
+       "description": "Vector describing the direction of the view (camera position -> focused target).",
+       "$ref": "#/$defs/vector"
+      },
+      "up": {
+       "description": "Vector which will be aligned with the screen Y axis.",
+       "$ref": "#/$defs/vector"
+      },
+      "radius": {
+       "description": "Radius of the focused sphere (overrides `radius_factor` and `radius_extra`).",
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "radius_factor": {
+       "description": "Radius of the focused sphere relative to the radius of parent component (default: 1). Focused radius = component_radius * radius_factor + radius_extent.",
+       "type": "number",
+       "minimum": 0
+      },
+      "radius_extent": {
+       "description": "Addition to the radius of the focused sphere, if computed from the radius of parent component (default: 0). Focused radius = component_radius * radius_factor + radius_extent.",
+       "type": "number"
+      }
+     },
+     "additionalProperties": false
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "node_primitives": {
+   "description": "This node groups a list of geometrical primitives",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "primitives"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "color": {
+       "description": "Default color for primitives in this group.",
+       "$ref": "#/$defs/color"
+      },
+      "label_color": {
+       "description": "Default label color for primitives in this group.",
+       "$ref": "#/$defs/color"
+      },
+      "tooltip": {
+       "description": "Default tooltip for primitives in this group.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "opacity": {
+       "description": "Opacity of primitive geometry in this group.",
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "label_opacity": {
+       "description": "Opacity of primitive labels in this group.",
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "label_show_tether": {
+       "description": "Whether to show a tether line between the label and the target. Defaults to false.",
+       "type": "boolean"
+      },
+      "label_tether_length": {
+       "description": "Length of the tether line between the label and the target. Defaults to 1 (Angstrom).",
+       "type": "number"
+      },
+      "label_attachment": {
+       "description": "How to attach the label to the target. Defaults to \"middle-center\".",
+       "enum": [
+        "bottom-left",
+        "bottom-center",
+        "bottom-right",
+        "middle-left",
+        "middle-center",
+        "middle-right",
+        "top-left",
+        "top-center",
+        "top-right"
+       ]
+      },
+      "label_background_color": {
+       "description": "Background color of the label. Defaults to none/transparent.",
+       "anyOf": [
+        {
+         "$ref": "#/$defs/color"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "snapshot_key": {
+       "description": "Load snapshot with the provided key when interacting with this primitives group.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "instances": {
+       "description": "Instances of this primitive group defined as 4x4 column major (j * 4 + i indexing) transformation matrices.",
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node_clip"
+       },
+       {
+        "$ref": "#/$defs/node_focus"
+       },
+       {
+        "$ref": "#/$defs/node_primitive"
+       }
+      ]
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "node_primitives_from_uri": {
+   "description": "This node loads a list of primitives from URI",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "primitives_from_uri"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "uri": {
+       "description": "Location of the resource.",
+       "type": "string"
+      },
+      "format": {
+       "description": "Format of the data.",
+       "const": "mvs-node-json"
+      },
+      "references": {
+       "description": "List of nodes the data are referencing.",
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "uri",
+      "format"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node_clip"
+       },
+       {
+        "$ref": "#/$defs/node_focus"
+       }
+      ]
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_primitive": {
+   "description": "This node represents a geometrical primitive",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "primitive"
+    },
+    "params": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "mesh"
+        },
+        "vertices": {
+         "description": "3*n_vertices length array of floats with vertex position (x1, y1, z1, ...).",
+         "type": "array",
+         "items": {
+          "type": "number"
+         }
+        },
+        "indices": {
+         "description": "3*n_triangles length array of indices into vertices that form triangles (t1_1, t1_2, t1_3, ...).",
+         "type": "array",
+         "items": {
+          "type": "integer"
+         }
+        },
+        "triangle_groups": {
+         "description": "Assign a number to each triangle to group them. If not specified, each triangle is considered a separate group (triangle i = group i).",
+         "anyOf": [
+          {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "group_colors": {
+         "description": "Assign a color to each group. Where not assigned, uses `color`.",
+         "type": "object",
+         "patternProperties": {
+          "^-?\\d+$": {
+           "$ref": "#/$defs/color"
+          }
+         },
+         "additionalProperties": false
+        },
+        "group_tooltips": {
+         "description": "Assign a tooltip to each group. Where not assigned, uses `tooltip`.",
+         "type": "object",
+         "patternProperties": {
+          "^-?\\d+$": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        },
+        "color": {
+         "description": "Color of the triangles and wireframe. Can be overwritten by `group_colors`. If not specified, uses the parent primitives group `color`.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "tooltip": {
+         "description": "Tooltip shown when hovering over the mesh. Can be overwritten by `group_tooltips`. If not specified, uses the parent primitives group `tooltip`.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "show_triangles": {
+         "description": "Determine whether to render triangles of the mesh.",
+         "type": "boolean"
+        },
+        "show_wireframe": {
+         "description": "Determine whether to render wireframe of the mesh.",
+         "type": "boolean"
+        },
+        "wireframe_width": {
+         "description": "Wireframe line width (in screen-space units).",
+         "type": "number"
+        },
+        "wireframe_color": {
+         "description": "Wireframe color. If not specified, uses `group_colors`.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "vertices",
+        "indices"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "lines"
+        },
+        "vertices": {
+         "description": "3*n_vertices length array of floats with vertex position (x1, y1, z1, ...).",
+         "type": "array",
+         "items": {
+          "type": "number"
+         }
+        },
+        "indices": {
+         "description": "2*n_lines length array of indices into vertices that form lines (l1_1, l1_2, ...).",
+         "type": "array",
+         "items": {
+          "type": "integer"
+         }
+        },
+        "line_groups": {
+         "description": "Assign a number to each triangle to group them. If not specified, each line is considered a separate group (line i = group i).",
+         "anyOf": [
+          {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "group_colors": {
+         "description": "Assign a color to each group. Where not assigned, uses `color`.",
+         "type": "object",
+         "patternProperties": {
+          "^-?\\d+$": {
+           "$ref": "#/$defs/color"
+          }
+         },
+         "additionalProperties": false
+        },
+        "group_tooltips": {
+         "description": "Assign a tooltip to each group. Where not assigned, uses `tooltip`.",
+         "type": "object",
+         "patternProperties": {
+          "^-?\\d+$": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        },
+        "group_widths": {
+         "description": "Assign a line width to each group. Where not assigned, uses `width`.",
+         "type": "object",
+         "patternProperties": {
+          "^-?\\d+$": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false
+        },
+        "color": {
+         "description": "Color of the lines. Can be overwritten by `group_colors`. If not specified, uses the parent primitives group `color`.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "tooltip": {
+         "description": "Tooltip shown when hovering over the lines. Can be overwritten by `group_tooltips`. If not specified, uses the parent primitives group `tooltip`.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "width": {
+         "description": "Line width (in screen-space units). Can be overwritten by `group_widths`.",
+         "type": "number"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "vertices",
+        "indices"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "tube"
+        },
+        "start": {
+         "description": "Start point of the tube.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          }
+         ]
+        },
+        "end": {
+         "description": "End point of the tube.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          }
+         ]
+        },
+        "radius": {
+         "description": "Tube radius (in Angstroms).",
+         "type": "number"
+        },
+        "dash_length": {
+         "description": "Length of each dash and gap between dashes. If not specified (null), draw full line.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "color": {
+         "description": "Color of the tube. If not specified, uses the parent primitives group `color`.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "tooltip": {
+         "description": "Tooltip to show when hovering over the tube. If not specified, uses the parent primitives group `tooltip`.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "start",
+        "end"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "arrow"
+        },
+        "start": {
+         "description": "Start point of the arrow.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          }
+         ]
+        },
+        "end": {
+         "description": "End point of the arrow.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "direction": {
+         "description": "If specified, the endpoint is computed as start + direction.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "length": {
+         "description": "Length of the arrow. If unset, the distance between start and end is used.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "show_start_cap": {
+         "description": "Draw a cap at the start of the arrow.",
+         "type": "boolean"
+        },
+        "start_cap_length": {
+         "description": "Length of the start cap. If not provided, will be 2 * start_cap_radius.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "start_cap_radius": {
+         "description": "Radius of the start cap. If not provided, will be 2 * tube_radius.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "show_end_cap": {
+         "description": "Draw a cap at the end of the arrow.",
+         "type": "boolean"
+        },
+        "end_cap_length": {
+         "description": "Length of the end cap. If not provided, will be 2 * end_cap_radius.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "end_cap_radius": {
+         "description": "Radius of the end cap. If not provided, will be 2 * tube_radius.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "show_tube": {
+         "description": "Draw a tube connecting the start and end points.",
+         "type": "boolean"
+        },
+        "tube_radius": {
+         "description": "Tube radius (in Angstroms).",
+         "type": "number"
+        },
+        "tube_dash_length": {
+         "description": "Length of each dash and gap between dashes. If not specified (null), draw full line.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "color": {
+         "description": "Color of the tube. If not specified, uses the parent primitives group `color`.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "tooltip": {
+         "description": "Tooltip to show when hovering over the arrow. If not specified, uses the parent primitives group `tooltip`.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "start"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "distance_measurement"
+        },
+        "start": {
+         "description": "Start point of the tube.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          }
+         ]
+        },
+        "end": {
+         "description": "End point of the tube.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          }
+         ]
+        },
+        "radius": {
+         "description": "Tube radius (in Angstroms).",
+         "type": "number"
+        },
+        "dash_length": {
+         "description": "Length of each dash and gap between dashes. If not specified (null), draw full line.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "color": {
+         "description": "Color of the tube. If not specified, uses the parent primitives group `color`.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "label_template": {
+         "description": "Template used to construct the label. Use {{distance}} as placeholder for the distance.",
+         "type": "string"
+        },
+        "label_size": {
+         "description": "Size of the label (text height in Angstroms). If not specified, size will be relative to the distance (see label_auto_size_scale, label_auto_size_min).",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "label_auto_size_scale": {
+         "description": "Scaling factor for relative size.",
+         "type": "number"
+        },
+        "label_auto_size_min": {
+         "description": "Minimum size for relative size.",
+         "type": "number"
+        },
+        "label_color": {
+         "description": "Color of the label. If not specified, uses the parent primitives group `label_color`.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "start",
+        "end"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "angle_measurement"
+        },
+        "a": {
+         "description": "Point A.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          }
+         ]
+        },
+        "b": {
+         "description": "Point B.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          }
+         ]
+        },
+        "c": {
+         "description": "Point C.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          }
+         ]
+        },
+        "label_template": {
+         "description": "Template used to construct the label. Use {{angle}} as placeholder for the angle in radians.",
+         "type": "string"
+        },
+        "label_size": {
+         "description": "Size of the label (text height in Angstroms). If not specified, size will be relative to the distance (see label_auto_size_scale, label_auto_size_min).",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "label_auto_size_scale": {
+         "description": "Scaling factor for relative size.",
+         "type": "number"
+        },
+        "label_auto_size_min": {
+         "description": "Minimum size for relative size.",
+         "type": "number"
+        },
+        "label_color": {
+         "description": "Color of the label. If not specified, uses the parent primitives group `label_color`.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "show_vector": {
+         "description": "Draw vectors between (a, b) and (b, c).",
+         "type": "boolean"
+        },
+        "vector_color": {
+         "description": "Color of the vectors.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "vector_radius": {
+         "description": "Radius of the vectors.",
+         "type": "number"
+        },
+        "show_section": {
+         "description": "Draw a filled circle section representing the angle.",
+         "type": "boolean"
+        },
+        "section_color": {
+         "description": "Color of the angle section. If not specified, the primitives group color is used.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "section_radius": {
+         "description": "Radius of the angle section. In angstroms.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "section_radius_scale": {
+         "description": "Factor to scale the radius of the angle section. Ignored if section_radius is set.",
+         "type": "number"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "a",
+        "b",
+        "c"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "label"
+        },
+        "position": {
+         "description": "Position of this label.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          }
+         ]
+        },
+        "text": {
+         "description": "The label.",
+         "type": "string"
+        },
+        "label_size": {
+         "description": "Size of the label (text height in Angstroms).",
+         "type": "number"
+        },
+        "label_color": {
+         "description": "Color of the label. If not specified, uses the parent primitives group `label_color`.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "label_offset": {
+         "description": "Camera-facing offset to prevent overlap with geometry.",
+         "type": "number"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "position",
+        "text"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "ellipse"
+        },
+        "color": {
+         "description": "Color of the ellipse. If not specified, uses the parent primitives group `color`.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "as_circle": {
+         "description": "If true, ignores radius_minor/magnitude of the minor axis.",
+         "type": "boolean"
+        },
+        "center": {
+         "description": "The center of the ellipse.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          }
+         ]
+        },
+        "major_axis": {
+         "description": "Major axis of this ellipse.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "minor_axis": {
+         "description": "Minor axis of this ellipse.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "major_axis_endpoint": {
+         "description": "Major axis endpoint. If specified, overrides major axis to be major_axis_endpoint - center.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "minor_axis_endpoint": {
+         "description": "Minor axis endpoint. If specified, overrides minor axis to be minor_axis_endpoint - center.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "radius_major": {
+         "description": "Radius of the major axis. If unset, the length of the major axis is used.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "radius_minor": {
+         "description": "Radius of the minor axis. If unset, the length of the minor axis is used.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "theta_start": {
+         "description": "Start of the arc. In radians",
+         "type": "number"
+        },
+        "theta_end": {
+         "description": "End of the arc. In radians",
+         "type": "number"
+        },
+        "tooltip": {
+         "description": "Tooltip to show when hovering over the tube. If not specified, uses the parent primitives group `tooltip`.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "center"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "ellipsoid"
+        },
+        "color": {
+         "description": "Color of the ellipsoid. If not specified, uses the parent primitives group `color`.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "center": {
+         "description": "The center of the ellipsoid.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          }
+         ]
+        },
+        "major_axis": {
+         "description": "Major axis of this ellipsoid.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "minor_axis": {
+         "description": "Minor axis of this ellipsoid.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "major_axis_endpoint": {
+         "description": "Major axis endpoint. If specified, overrides major axis to be major_axis_endpoint - center.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "minor_axis_endpoint": {
+         "description": "Minor axis endpoint. If specified, overrides minor axis to be minor_axis_endpoint - center.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "radius": {
+         "description": "Radii of the ellipsoid along each axis.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "radius_extent": {
+         "description": "Added to the radii of the ellipsoid along each axis.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "tooltip": {
+         "description": "Tooltip to show when hovering over the tube. If not specified, uses the parent primitives group `tooltip`.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "center"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "box"
+        },
+        "center": {
+         "description": "The center of the box.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "$ref": "#/$defs/primitive_component_expression"
+          },
+          {
+           "$ref": "#/$defs/component_expression"
+          },
+          {
+           "$ref": "#/$defs/primitive_molql_expression"
+          }
+         ]
+        },
+        "extent": {
+         "description": "The width, the height, and the depth of the box. Added to the bounding box determined by the center.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "show_faces": {
+         "description": "Determine whether to render the faces of the box.",
+         "type": "boolean"
+        },
+        "face_color": {
+         "description": "Color of the box faces.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "show_edges": {
+         "description": "Determine whether to render the edges of the box.",
+         "type": "boolean"
+        },
+        "edge_radius": {
+         "description": "Radius of the box edges. In angstroms.",
+         "type": "number"
+        },
+        "edge_color": {
+         "description": "Color of the edges.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "tooltip": {
+         "description": "Tooltip to show when hovering over the tube. If not specified, uses the parent primitives group `tooltip`.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "center"
+       ]
+      }
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_camera": {
+   "description": "This node instructs to set the camera position and orientation.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "camera"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "target": {
+       "description": "Coordinates of the point in space at which the camera is pointing.",
+       "$ref": "#/$defs/vector"
+      },
+      "position": {
+       "description": "Coordinates of the camera.",
+       "$ref": "#/$defs/vector"
+      },
+      "up": {
+       "description": "Vector which will be aligned with the screen Y axis.",
+       "$ref": "#/$defs/vector"
+      },
+      "near": {
+       "description": "Near clipping plane distance from the position.",
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "target",
+      "position"
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "node_canvas": {
+   "description": "This node sets canvas properties.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "canvas"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "background_color": {
+       "description": "Color of the canvas background. Can be either an X11 color name (e.g. `\"red\"`) or a hexadecimal code (e.g. `\"#FF0011\"`). Defaults to white.",
+       "$ref": "#/$defs/color"
+      }
+     },
+     "additionalProperties": false
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "node_transition": {
+   "description": "This node specifies camera transition when entering this MVS snapshot.",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "transition"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "duration_ms": {
+       "description": "Duration of the transition from the previous snapshot to this snapshot, in milliseconds. This overrides the deprecated `transition_duration_ms` in the snapshot metadata (which applies to the transition from this snapshot to the next snapshot). Defaults to 0.",
+       "type": "number",
+       "minimum": 0
+      },
+      "trajectory": {
+       "description": "Camera transition trajectory shape. \"linear\": interpolates along a straight line with constant absolute speed; \"linear-relative\": like \"linear\" but moves relatively slower when zoomed-in more; \"leap\": zooms out during the transition to capture both the initial and the final camera target (becomes linear if the targets are near); \"leap-relative\": like \"leap\" but moves relatively slower when zoomed-in more. Defaults to \"linear\".",
+       "enum": [
+        "linear",
+        "linear-relative",
+        "leap",
+        "leap-relative"
+       ]
+      },
+      "easing": {
+       "description": "Transition easing function. Adjusts transition speed near the beginning and end of the transition to create smoother camera motion. Defaults to \"linear\".",
+       "enum": [
+        "linear",
+        "bounce-in",
+        "bounce-out",
+        "bounce-in-out",
+        "circle-in",
+        "circle-out",
+        "circle-in-out",
+        "cubic-in",
+        "cubic-out",
+        "cubic-in-out",
+        "exp-in",
+        "exp-out",
+        "exp-in-out",
+        "quad-in",
+        "quad-out",
+        "quad-in-out",
+        "sin-in",
+        "sin-out",
+        "sin-in-out"
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "animation_node_animation": {
+   "description": "Animation root node",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "animation"
+    },
+    "params": {
+     "type": "object",
+     "properties": {
+      "frame_time_ms": {
+       "description": "Frame time in milliseconds.",
+       "type": "number",
+       "minimum": 0
+      },
+      "duration_ms": {
+       "description": "Total duration of the animation. If not specified, computed as maximum of all transitions.",
+       "anyOf": [
+        {
+         "type": "number",
+         "minimum": 0
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "autoplay": {
+       "description": "Determines whether the animation should autoplay when a snapshot is loaded.",
+       "type": "boolean"
+      },
+      "loop": {
+       "description": "Determines whether the animation should loop when it reaches the end.",
+       "type": "boolean"
+      },
+      "include_camera": {
+       "description": "Determines whether the camera state should be included in the animation.",
+       "type": "boolean"
+      },
+      "include_canvas": {
+       "description": "Determines whether the canvas state should be included in the animation.",
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/animation_node_interpolate"
+     }
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "animation_node_interpolate": {
+   "description": "This node enables interpolating between values",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "interpolate"
+    },
+    "params": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "scalar"
+        },
+        "target_ref": {
+         "description": "Reference to the node.",
+         "type": "string"
+        },
+        "property": {
+         "description": "Value accessor.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "array",
+           "items": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "integer"
+             }
+            ]
+           }
+          }
+         ]
+        },
+        "start_ms": {
+         "description": "Start time of the transition in milliseconds.",
+         "type": "number",
+         "minimum": 0
+        },
+        "duration_ms": {
+         "description": "Duration of the transition in milliseconds.",
+         "type": "number",
+         "minimum": 0
+        },
+        "frequency": {
+         "description": "Determines how many times the interpolation loops. Current T = frequency * t mod 1.",
+         "type": "integer"
+        },
+        "alternate_direction": {
+         "description": "Whether to alternate the direction of the interpolation for frequency > 1.",
+         "type": "boolean"
+        },
+        "easing": {
+         "description": "Easing function to use for the transition.",
+         "enum": [
+          "linear",
+          "bounce-in",
+          "bounce-out",
+          "bounce-in-out",
+          "circle-in",
+          "circle-out",
+          "circle-in-out",
+          "cubic-in",
+          "cubic-out",
+          "cubic-in-out",
+          "exp-in",
+          "exp-out",
+          "exp-in-out",
+          "quad-in",
+          "quad-out",
+          "quad-in-out",
+          "sin-in",
+          "sin-out",
+          "sin-in-out"
+         ]
+        },
+        "start": {
+         "description": "Start value. If a list of values is provided, each element will be interpolated separately. If unset, parent state value is used.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "end": {
+         "description": "End value. If a list of values is provided, each element will be interpolated separately. If unset, only noise is applied.",
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "discrete": {
+         "description": "Whether to round the values to the closest integer. Useful for example for trajectory animation.",
+         "type": "boolean"
+        },
+        "noise_magnitude": {
+         "description": "Magnitude of the noise to apply to the interpolated value.",
+         "type": "number"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "target_ref",
+        "property",
+        "duration_ms"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "vec3"
+        },
+        "target_ref": {
+         "description": "Reference to the node.",
+         "type": "string"
+        },
+        "property": {
+         "description": "Value accessor.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "array",
+           "items": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "integer"
+             }
+            ]
+           }
+          }
+         ]
+        },
+        "start_ms": {
+         "description": "Start time of the transition in milliseconds.",
+         "type": "number",
+         "minimum": 0
+        },
+        "duration_ms": {
+         "description": "Duration of the transition in milliseconds.",
+         "type": "number",
+         "minimum": 0
+        },
+        "frequency": {
+         "description": "Determines how many times the interpolation loops. Current T = frequency * t mod 1.",
+         "type": "integer"
+        },
+        "alternate_direction": {
+         "description": "Whether to alternate the direction of the interpolation for frequency > 1.",
+         "type": "boolean"
+        },
+        "easing": {
+         "description": "Easing function to use for the transition.",
+         "enum": [
+          "linear",
+          "bounce-in",
+          "bounce-out",
+          "bounce-in-out",
+          "circle-in",
+          "circle-out",
+          "circle-in-out",
+          "cubic-in",
+          "cubic-out",
+          "cubic-in-out",
+          "exp-in",
+          "exp-out",
+          "exp-in-out",
+          "quad-in",
+          "quad-out",
+          "quad-in-out",
+          "sin-in",
+          "sin-out",
+          "sin-in-out"
+         ]
+        },
+        "start": {
+         "description": "Start value. If unset, parent state value is used. Must be array of length 3N (x1, y1, z1, x2, y2, z2, ...).",
+         "anyOf": [
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "end": {
+         "description": "End value. Must be array of length 3N (x1, y1, z1, x2, y2, z2, ...). If unset, only noise is applied.",
+         "anyOf": [
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "spherical": {
+         "description": "Whether to use spherical interpolation.",
+         "type": "boolean"
+        },
+        "noise_magnitude": {
+         "description": "Magnitude of the noise to apply to the interpolated value.",
+         "type": "number"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "target_ref",
+        "property",
+        "duration_ms"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "rotation_matrix"
+        },
+        "target_ref": {
+         "description": "Reference to the node.",
+         "type": "string"
+        },
+        "property": {
+         "description": "Value accessor.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "array",
+           "items": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "integer"
+             }
+            ]
+           }
+          }
+         ]
+        },
+        "start_ms": {
+         "description": "Start time of the transition in milliseconds.",
+         "type": "number",
+         "minimum": 0
+        },
+        "duration_ms": {
+         "description": "Duration of the transition in milliseconds.",
+         "type": "number",
+         "minimum": 0
+        },
+        "frequency": {
+         "description": "Determines how many times the interpolation loops. Current T = frequency * t mod 1.",
+         "type": "integer"
+        },
+        "alternate_direction": {
+         "description": "Whether to alternate the direction of the interpolation for frequency > 1.",
+         "type": "boolean"
+        },
+        "easing": {
+         "description": "Easing function to use for the transition.",
+         "enum": [
+          "linear",
+          "bounce-in",
+          "bounce-out",
+          "bounce-in-out",
+          "circle-in",
+          "circle-out",
+          "circle-in-out",
+          "cubic-in",
+          "cubic-out",
+          "cubic-in-out",
+          "exp-in",
+          "exp-out",
+          "exp-in-out",
+          "quad-in",
+          "quad-out",
+          "quad-in-out",
+          "sin-in",
+          "sin-out",
+          "sin-in-out"
+         ]
+        },
+        "start": {
+         "description": "Start value. If unset, parent state value is used.",
+         "anyOf": [
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "end": {
+         "description": "End value. If unset, only noise is applied.",
+         "anyOf": [
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "noise_magnitude": {
+         "description": "Magnitude of the noise to apply to the interpolated value.",
+         "type": "number"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "target_ref",
+        "property",
+        "duration_ms"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "transform_matrix"
+        },
+        "target_ref": {
+         "description": "Reference to the node.",
+         "type": "string"
+        },
+        "property": {
+         "description": "Value accessor.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "array",
+           "items": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "integer"
+             }
+            ]
+           }
+          }
+         ]
+        },
+        "start_ms": {
+         "description": "Start time of the transition in milliseconds.",
+         "type": "number",
+         "minimum": 0
+        },
+        "duration_ms": {
+         "description": "Duration of the transition in milliseconds.",
+         "type": "number",
+         "minimum": 0
+        },
+        "pivot": {
+         "description": "Pivot point for rotation and scale.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "rotation_start": {
+         "description": "Start rotation value. If unset, parent state value is used.",
+         "anyOf": [
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "rotation_end": {
+         "description": "End rotation value. If unset, only noise is applied.",
+         "anyOf": [
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "rotation_noise_magnitude": {
+         "description": "Magnitude of the noise to apply to the rotation.",
+         "type": "number"
+        },
+        "rotation_easing": {
+         "description": "Easing function to use for the rotation.",
+         "enum": [
+          "linear",
+          "bounce-in",
+          "bounce-out",
+          "bounce-in-out",
+          "circle-in",
+          "circle-out",
+          "circle-in-out",
+          "cubic-in",
+          "cubic-out",
+          "cubic-in-out",
+          "exp-in",
+          "exp-out",
+          "exp-in-out",
+          "quad-in",
+          "quad-out",
+          "quad-in-out",
+          "sin-in",
+          "sin-out",
+          "sin-in-out"
+         ]
+        },
+        "rotation_frequency": {
+         "description": "Determines how many times the rotation interpolation loops. Current T = frequency * t mod 1.",
+         "type": "integer"
+        },
+        "rotation_alternate_direction": {
+         "description": "Whether to alternate the direction of the interpolation for frequency > 1.",
+         "type": "boolean"
+        },
+        "translation_start": {
+         "description": "Start translation value. If unset, parent state value is used.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "translation_end": {
+         "description": "End translation value. If unset, only noise is applied.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "translation_noise_magnitude": {
+         "description": "Magnitude of the noise to apply to the translation.",
+         "type": "number"
+        },
+        "translation_easing": {
+         "description": "Easing function to use for the translation.",
+         "enum": [
+          "linear",
+          "bounce-in",
+          "bounce-out",
+          "bounce-in-out",
+          "circle-in",
+          "circle-out",
+          "circle-in-out",
+          "cubic-in",
+          "cubic-out",
+          "cubic-in-out",
+          "exp-in",
+          "exp-out",
+          "exp-in-out",
+          "quad-in",
+          "quad-out",
+          "quad-in-out",
+          "sin-in",
+          "sin-out",
+          "sin-in-out"
+         ]
+        },
+        "translation_frequency": {
+         "description": "Determines how many times the translation interpolation loops. Current T = frequency * t mod 1.",
+         "type": "integer"
+        },
+        "translation_alternate_direction": {
+         "description": "Whether to alternate the direction of the interpolation for frequency > 1.",
+         "type": "boolean"
+        },
+        "scale_start": {
+         "description": "Start scale value. If unset, parent state value is used.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "scale_end": {
+         "description": "End scale value. If unset, only noise is applied.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/vector"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "scale_noise_magnitude": {
+         "description": "Magnitude of the noise to apply to the scale.",
+         "type": "number"
+        },
+        "scale_easing": {
+         "description": "Easing function to use for the scale.",
+         "enum": [
+          "linear",
+          "bounce-in",
+          "bounce-out",
+          "bounce-in-out",
+          "circle-in",
+          "circle-out",
+          "circle-in-out",
+          "cubic-in",
+          "cubic-out",
+          "cubic-in-out",
+          "exp-in",
+          "exp-out",
+          "exp-in-out",
+          "quad-in",
+          "quad-out",
+          "quad-in-out",
+          "sin-in",
+          "sin-out",
+          "sin-in-out"
+         ]
+        },
+        "scale_frequency": {
+         "description": "Determines how many times the scale interpolation loops. Current T = frequency * t mod 1.",
+         "type": "integer"
+        },
+        "scale_alternate_direction": {
+         "description": "Whether to alternate the direction of the interpolation for frequency > 1.",
+         "type": "boolean"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "target_ref",
+        "property",
+        "duration_ms"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "color"
+        },
+        "target_ref": {
+         "description": "Reference to the node.",
+         "type": "string"
+        },
+        "property": {
+         "description": "Value accessor.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "array",
+           "items": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "integer"
+             }
+            ]
+           }
+          }
+         ]
+        },
+        "start_ms": {
+         "description": "Start time of the transition in milliseconds.",
+         "type": "number",
+         "minimum": 0
+        },
+        "duration_ms": {
+         "description": "Duration of the transition in milliseconds.",
+         "type": "number",
+         "minimum": 0
+        },
+        "frequency": {
+         "description": "Determines how many times the interpolation loops. Current T = frequency * t mod 1.",
+         "type": "integer"
+        },
+        "alternate_direction": {
+         "description": "Whether to alternate the direction of the interpolation for frequency > 1.",
+         "type": "boolean"
+        },
+        "easing": {
+         "description": "Easing function to use for the transition.",
+         "enum": [
+          "linear",
+          "bounce-in",
+          "bounce-out",
+          "bounce-in-out",
+          "circle-in",
+          "circle-out",
+          "circle-in-out",
+          "cubic-in",
+          "cubic-out",
+          "cubic-in-out",
+          "exp-in",
+          "exp-out",
+          "exp-in-out",
+          "quad-in",
+          "quad-out",
+          "quad-in-out",
+          "sin-in",
+          "sin-out",
+          "sin-in-out"
+         ]
+        },
+        "start": {
+         "description": "Start value. If unset, parent state value is used.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          },
+          {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "#/$defs/color"
+           }
+          }
+         ]
+        },
+        "end": {
+         "description": "End value.",
+         "anyOf": [
+          {
+           "$ref": "#/$defs/color"
+          },
+          {
+           "type": "null"
+          },
+          {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "#/$defs/color"
+           }
+          }
+         ]
+        },
+        "palette": {
+         "description": "Palette to sample colors from. Overrides start and end values.",
+         "anyOf": [
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "const": "discrete"
+            },
+            "colors": {
+             "anyOf": [
+              {
+               "enum": [
+                "Reds",
+                "Oranges",
+                "Greens",
+                "Blues",
+                "Purples",
+                "Greys",
+                "OrRd",
+                "BuGn",
+                "PuBuGn",
+                "GnBu",
+                "PuBu",
+                "BuPu",
+                "RdPu",
+                "PuRd",
+                "YlOrRd",
+                "YlOrBr",
+                "YlGn",
+                "YlGnBu",
+                "Magma",
+                "Inferno",
+                "Plasma",
+                "Viridis",
+                "Cividis",
+                "Turbo",
+                "Warm",
+                "Cool",
+                "CubehelixDefault",
+                "Rainbow",
+                "Sinebow",
+                "RdBu",
+                "RdGy",
+                "PiYG",
+                "BrBG",
+                "PRGn",
+                "PuOr",
+                "RdYlGn",
+                "RdYlBu",
+                "Spectral",
+                "Category10",
+                "Observable10",
+                "Tableau10",
+                "Set1",
+                "Set2",
+                "Set3",
+                "Pastel1",
+                "Pastel2",
+                "Dark2",
+                "Paired",
+                "Accent",
+                "Chainbow"
+               ]
+              },
+              {
+               "type": "array",
+               "items": {
+                "$ref": "#/$defs/color"
+               }
+              },
+              {
+               "type": "array",
+               "items": {
+                "type": "array",
+                "prefixItems": [
+                 {
+                  "$ref": "#/$defs/color"
+                 },
+                 {
+                  "type": "number"
+                 }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+               }
+              },
+              {
+               "type": "array",
+               "items": {
+                "type": "array",
+                "prefixItems": [
+                 {
+                  "anyOf": [
+                   {
+                    "$ref": "#/$defs/color"
+                   },
+                   {
+                    "type": "null"
+                   }
+                  ]
+                 },
+                 {
+                  "anyOf": [
+                   {
+                    "type": "number"
+                   },
+                   {
+                    "type": "null"
+                   }
+                  ]
+                 },
+                 {
+                  "anyOf": [
+                   {
+                    "type": "number"
+                   },
+                   {
+                    "type": "null"
+                   }
+                  ]
+                 }
+                ],
+                "minItems": 3,
+                "maxItems": 3
+               }
+              }
+             ]
+            },
+            "reverse": {
+             "type": "boolean"
+            },
+            "mode": {
+             "enum": [
+              "normalized",
+              "absolute"
+             ]
+            },
+            "value_domain": {
+             "type": "array",
+             "prefixItems": [
+              {
+               "anyOf": [
+                {
+                 "type": "number"
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              },
+              {
+               "anyOf": [
+                {
+                 "type": "number"
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              }
+             ],
+             "minItems": 2,
+             "maxItems": 2
+            }
+           },
+           "additionalProperties": false,
+           "required": [
+            "kind"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "const": "continuous"
+            },
+            "colors": {
+             "anyOf": [
+              {
+               "enum": [
+                "Reds",
+                "Oranges",
+                "Greens",
+                "Blues",
+                "Purples",
+                "Greys",
+                "OrRd",
+                "BuGn",
+                "PuBuGn",
+                "GnBu",
+                "PuBu",
+                "BuPu",
+                "RdPu",
+                "PuRd",
+                "YlOrRd",
+                "YlOrBr",
+                "YlGn",
+                "YlGnBu",
+                "Magma",
+                "Inferno",
+                "Plasma",
+                "Viridis",
+                "Cividis",
+                "Turbo",
+                "Warm",
+                "Cool",
+                "CubehelixDefault",
+                "Rainbow",
+                "Sinebow",
+                "RdBu",
+                "RdGy",
+                "PiYG",
+                "BrBG",
+                "PRGn",
+                "PuOr",
+                "RdYlGn",
+                "RdYlBu",
+                "Spectral",
+                "Category10",
+                "Observable10",
+                "Tableau10",
+                "Set1",
+                "Set2",
+                "Set3",
+                "Pastel1",
+                "Pastel2",
+                "Dark2",
+                "Paired",
+                "Accent",
+                "Chainbow"
+               ]
+              },
+              {
+               "type": "array",
+               "items": {
+                "$ref": "#/$defs/color"
+               }
+              },
+              {
+               "type": "array",
+               "items": {
+                "type": "array",
+                "prefixItems": [
+                 {
+                  "$ref": "#/$defs/color"
+                 },
+                 {
+                  "type": "number"
+                 }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+               }
+              }
+             ]
+            },
+            "reverse": {
+             "type": "boolean"
+            },
+            "mode": {
+             "enum": [
+              "normalized",
+              "absolute"
+             ]
+            },
+            "value_domain": {
+             "type": "array",
+             "prefixItems": [
+              {
+               "anyOf": [
+                {
+                 "type": "number"
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              },
+              {
+               "anyOf": [
+                {
+                 "type": "number"
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              }
+             ],
+             "minItems": 2,
+             "maxItems": 2
+            },
+            "underflow_color": {
+             "anyOf": [
+              {
+               "const": "auto"
+              },
+              {
+               "$ref": "#/$defs/color"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "overflow_color": {
+             "anyOf": [
+              {
+               "const": "auto"
+              },
+              {
+               "$ref": "#/$defs/color"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "additionalProperties": false,
+           "required": [
+            "kind"
+           ]
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "target_ref",
+        "property",
+        "duration_ms"
+       ]
+      }
+     ]
+    },
+    "children": {
+     "type": "array",
+     "maxItems": 0
+    },
+    "custom": {
+     "type": "object"
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "params"
+   ],
+   "additionalProperties": false
+  }
+ }
+}

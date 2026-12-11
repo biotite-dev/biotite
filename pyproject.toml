@@ -30,7 +30,7 @@ dependencies = [
 dynamic = ["version"]
 
 [project.optional-dependencies]
-test = ["pytest", "pytest-codspeed"]
+test = ["pytest", "pytest-codspeed", "jsonschema"]
 lint = ["ruff == 0.9.7", "numpydoc == 1.8.0", "pyright == 1.1.409", "taplo == 0.9.3"]
 
 [project.urls]
@@ -215,6 +215,7 @@ mmseqs2 = ">=18"
 [tool.pixi.feature.test.dependencies]
 pytest = ">=7.0"
 pytest-codspeed = ">=2.0"
+jsonschema = ">=4.18"
 
 [tool.pixi.feature.muscle5.dependencies]
 muscle = "5.*"
