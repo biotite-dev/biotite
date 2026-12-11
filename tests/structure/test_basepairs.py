@@ -77,7 +77,7 @@ def test_base_pairs_forward(nuc_sample_array, basepairs, unique_bool):
     """
     computed_basepairs = struc.base_pairs(nuc_sample_array, unique=unique_bool)
     check_residue_starts(computed_basepairs, nuc_sample_array)
-    check_output(nuc_sample_array[computed_basepairs].res_id, basepairs)
+    check_output(nuc_sample_array.res_id[computed_basepairs], basepairs)
 
 
 def test_base_pairs_forward_no_hydrogen(nuc_sample_array, basepairs):
@@ -88,7 +88,7 @@ def test_base_pairs_forward_no_hydrogen(nuc_sample_array, basepairs):
     nuc_sample_array = nuc_sample_array[struc.filter_heavy(nuc_sample_array)]
     computed_basepairs = struc.base_pairs(nuc_sample_array)
     check_residue_starts(computed_basepairs, nuc_sample_array)
-    check_output(nuc_sample_array[computed_basepairs].res_id, basepairs)
+    check_output(nuc_sample_array.res_id[computed_basepairs], basepairs)
 
 
 @pytest.mark.parametrize("unique_bool", [False, True])
@@ -105,7 +105,7 @@ def test_base_pairs_reverse(nuc_sample_array, basepairs, unique_bool):
 
     computed_basepairs = struc.base_pairs(reversed_nuc_sample_array, unique=unique_bool)
     check_residue_starts(computed_basepairs, reversed_nuc_sample_array)
-    check_output(reversed_nuc_sample_array[computed_basepairs].res_id, basepairs)
+    check_output(reversed_nuc_sample_array.res_id[computed_basepairs], basepairs)
 
 
 def test_base_pairs_reverse_no_hydrogen(nuc_sample_array, basepairs):
@@ -122,7 +122,7 @@ def test_base_pairs_reverse_no_hydrogen(nuc_sample_array, basepairs):
 
     computed_basepairs = struc.base_pairs(reversed_nuc_sample_array)
     check_residue_starts(computed_basepairs, reversed_nuc_sample_array)
-    check_output(reversed_nuc_sample_array[computed_basepairs].res_id, basepairs)
+    check_output(reversed_nuc_sample_array.res_id[computed_basepairs], basepairs)
 
 
 def test_base_pairs_incomplete_structure(nuc_sample_array):
@@ -345,5 +345,5 @@ def test_base_stacking():
     assert len(struc.base_stacking(helix)) == len(expected_stackings)
 
     # Assert the stacking interactions are correct
-    for interaction in helix[stacking].res_id:
+    for interaction in helix.res_id[stacking]:
         assert list(interaction) in expected_stackings

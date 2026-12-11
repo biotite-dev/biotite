@@ -692,7 +692,7 @@ def base_stacking(
     ...     join(path_to_structure_data, "base_pairs", "1bna.pdb")
     ... )
     >>> stacking_interactions = base_stacking(dna_helix)
-    >>> print(dna_helix[stacking_interactions].res_id)
+    >>> print(dna_helix.res_id[stacking_interactions])
     [[ 1  2]
      [ 2  3]
      [ 3  4]
@@ -879,7 +879,7 @@ def base_pairs(
     ...     join(path_to_structure_data, "base_pairs", "1qxb.cif")
     ... )
     >>> basepairs = base_pairs(dna_helix)
-    >>> print(dna_helix[basepairs].res_name)
+    >>> print(dna_helix.res_name[basepairs])
     [['DC' 'DG']
      ['DG' 'DC']
      ['DC' 'DG']
