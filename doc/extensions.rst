@@ -62,3 +62,10 @@ Python packages that are developed independently.
         :class-img-top: extension-logo
 
         A suite for detecting and working with protein pockets
+
+    .. grid-item-card:: AtomWorks
+        :link: https://rosettacommons.github.io/atomworks/latest/
+        :img-top: https://raw.githubusercontent.com/RosettaCommons/atomworks/production/docs/_static/atomworks_logo_color.svg
+        :class-img-top: extension-logo
+
+        A generalized computational framework for biomolecular modeling
