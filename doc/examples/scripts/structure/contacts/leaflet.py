@@ -120,7 +120,7 @@ temp.close()
 # Remove hydrogen and water
 structure = structure[(struc.filter_heavy(structure)) & (structure.res_name != "TIP")]
 structure.bonds = struc.connect_via_distances(structure)
-view = mvs.MolView.from_model(structure, "DPPC_bilayer")
+view = mvs.MolView.from_atoms(structure, "DPPC_bilayer")
 snapshot = view.snapshots[0]
 is_head = structure.atom_name == "P"
 # Configure lipid tails

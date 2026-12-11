@@ -28,8 +28,8 @@ complete visualization.
 It contains one or multiple :class:`Snapshot` objects, each one describing a scene
 that shows a structure.
 For now we stick to a single snapshot:
-:meth:`MolView.from_model()` creates a view with one snapshot for the given
-structure.
+:meth:`MolView.from_atoms()` creates a view with one snapshot for the given
+:class:`.AtomArray`.
 This snapshot is filled step by step with the things we would like to see.
 As the structure does not show up by itself, we need to add at least one
 :class:`Representation`, such as a :class:`Cartoon`.
@@ -48,7 +48,7 @@ As the structure does not show up by itself, we need to add at least one
     structure = pdbx.get_structure(pdbx_file, model=1, include_bonds=True)
     cyt_c = structure[structure.res_name != "HOH"]
 
-    view = mvs.MolView.from_model(cyt_c, "1C75")
+    view = mvs.MolView.from_atoms(cyt_c, "1C75")
     snapshot = view.snapshots[0]
     snapshot.add_representation(mvs.Cartoon())
     view
@@ -84,7 +84,7 @@ iron ion as sphere.
     is_heme = cyt_c.res_name == "HEC"
     is_iron = cyt_c.element == "FE"
 
-    view = mvs.MolView.from_model(cyt_c, "1C75")
+    view = mvs.MolView.from_atoms(cyt_c, "1C75")
     snapshot = view.snapshots[0]
     snapshot.add_representation(mvs.Cartoon(is_protein))
     snapshot.add_representation(mvs.BallAndStick(is_heme & ~is_iron))
@@ -104,7 +104,7 @@ The colors are applied in the given order, i.e. later colors override earlier on
 
 .. jupyter-execute::
 
-    view = mvs.MolView.from_model(cyt_c, "1C75")
+    view = mvs.MolView.from_atoms(cyt_c, "1C75")
     snapshot = view.snapshots[0]
     snapshot.add_representation(
         mvs.Cartoon(
@@ -129,7 +129,7 @@ The colors are applied in the given order, i.e. later colors override earlier on
     view
 
 A common use case is coloring atoms by their element.
-For this purpose :func:`element_colors()` creates the corresponding list of
+For this purpose :meth:`Color.from_elements()` creates the corresponding list of
 :class:`Color` objects.
 The following snippet also shows two parameters that are available for every
 representation:
@@ -137,7 +137,7 @@ representation:
 
 .. jupyter-execute::
 
-    view = mvs.MolView.from_model(cyt_c, "1C75")
+    view = mvs.MolView.from_atoms(cyt_c, "1C75")
     snapshot = view.snapshots[0]
     snapshot.add_representation(
         mvs.Surface(is_protein, colors=[mvs.Color("white")], opacity=0.3)
@@ -146,7 +146,7 @@ representation:
         mvs.BallAndStick(
             is_heme,
             # Use the default element colors, but replace the color of carbon
-            colors=mvs.element_colors(
+            colors=mvs.Color.from_elements(
                 cyt_c, is_heme, {"C": biotite.colors["lightorange"]}
             ),
             size_factor=1.5,
@@ -169,7 +169,7 @@ To label each atom individually, use :class:`AtomLabels` instead of adding a
     is_binding = is_protein & np.isin(cyt_c.res_name, ["CYS", "HIS", "MET"])
     is_side_chain = ~np.isin(cyt_c.atom_name, ["N", "C", "O"])
 
-    view = mvs.MolView.from_model(cyt_c, "1C75")
+    view = mvs.MolView.from_atoms(cyt_c, "1C75")
     snapshot = view.snapshots[0]
     snapshot.add_representation(mvs.Cartoon(is_protein, colors=[mvs.Color("lightgray")]))
     snapshot.add_representation(
@@ -247,13 +247,13 @@ of the protein that coordinate it.
     )
     coord_1, coord_2 = cyt_c.coord[is_coordinating]
 
-    view = mvs.MolView.from_model(cyt_c, "1C75")
+    view = mvs.MolView.from_atoms(cyt_c, "1C75")
     snapshot = view.snapshots[0]
     is_shown = is_heme | (is_binding & is_side_chain)
     snapshot.add_representation(
         mvs.BallAndStick(
             is_shown,
-            colors=mvs.element_colors(cyt_c, is_shown, {"C": "lightgray"}),
+            colors=mvs.Color.from_elements(cyt_c, is_shown, {"C": "lightgray"}),
             ignore_hydrogens=True,
         )
     )
@@ -290,8 +290,8 @@ Displaying multiple snapshots
 -----------------------------
 A :class:`MolView` may also comprise multiple snapshots.
 A viewer can step through these snapshots or play them as animation.
-:meth:`MolView.from_models()` creates a snapshot for each model of an
-:class:`.AtomArrayStack`.
+If :meth:`MolView.from_atoms()` is given an :class:`.AtomArrayStack`, it creates
+a snapshot for each model.
 The duration each snapshot is shown, is set via the `duration` parameter.
 
 .. jupyter-execute::
@@ -301,7 +301,7 @@ The duration each snapshot is shown, is set via the `duration` parameter.
     tc5b = pdbx.get_structure(pdbx_file, include_bonds=True)
     print("Number of models:", tc5b.stack_depth())
 
-    view = mvs.MolView.from_models(tc5b, "1L2Y", duration=0.5)
+    view = mvs.MolView.from_atoms(tc5b, "1L2Y", duration=0.5)
     for snapshot in view.snapshots:
         snapshot.add_representation(
             mvs.Cartoon(colors=[mvs.Color(biotite.colors["lightgreen"])])

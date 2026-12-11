@@ -169,7 +169,7 @@ docked_ligand.chain_id[:] = "D"
 system = receptor + ref_ligand + docked_ligand
 is_ref_ligand = system.chain_id == "R"
 is_docked_ligand = system.chain_id == "D"
-view = mvs.MolView.from_model(system, "2RTG")
+view = mvs.MolView.from_atoms(system, "2RTG")
 snapshot = view.snapshots[0]
 # Visualize receptor as surface
 snapshot.add_representation(
@@ -183,7 +183,7 @@ snapshot.add_representation(
 snapshot.add_representation(
     mvs.BallAndStick(
         is_docked_ligand,
-        colors=mvs.element_colors(system, is_docked_ligand, {"C": "gray"}),
+        colors=mvs.Color.from_elements(system, is_docked_ligand, {"C": "gray"}),
     )
 )
 # Adjust camera: Look into the binding pocket from the direction,

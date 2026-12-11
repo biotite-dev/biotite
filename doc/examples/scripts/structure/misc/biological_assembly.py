@@ -91,7 +91,7 @@ for entity_id, description in zip(
 
 # Show capsid structure as CA spheres to increase rendering speed
 assembly = assembly[assembly.atom_name == "CA"]
-view = mvs.MolView.from_model(assembly, PDB_ID)
+view = mvs.MolView.from_atoms(assembly, PDB_ID)
 snapshot = view.snapshots[0]
 snapshot.add_representation(
     mvs.Spacefill(

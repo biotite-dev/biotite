@@ -51,8 +51,7 @@
             "Carbohydrate"
         ],
         "Colors": [
-            "Color",
-            "element_colors"
+            "Color"
         ],
         "Labels and tooltips": [
             "Label",

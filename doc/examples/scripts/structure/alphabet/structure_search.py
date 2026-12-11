@@ -382,7 +382,7 @@ target_chain = transform.apply(target_chain)
 # Both chains are combined into a single structure to show them in the same view
 superimposed = query_chain + target_chain
 is_query = np.arange(superimposed.array_length()) < query_chain.array_length()
-view = mvs.MolView.from_model(superimposed, f"{QUERY_ID}_{TARGET_ID}")
+view = mvs.MolView.from_atoms(superimposed, f"{QUERY_ID}_{TARGET_ID}")
 snapshot = view.snapshots[0]
 snapshot.add_representation(
     mvs.Cartoon(

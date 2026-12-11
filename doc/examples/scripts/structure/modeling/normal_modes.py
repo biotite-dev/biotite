@@ -111,7 +111,7 @@ oscillating_structure = struc.from_template(protein_chain, oscillation)
 
 # Visualization with Mol*:
 # Each model of the stack becomes a snapshot of the animation
-view = mvs.MolView.from_models(
+view = mvs.MolView.from_atoms(
     oscillating_structure, PDB_ID, duration=1 / FRAMES_PER_SECOND
 )
 for snapshot in view.snapshots:

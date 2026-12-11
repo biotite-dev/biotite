@@ -79,7 +79,7 @@ for res_id in common_ids:
 
 # Visualization with Mol*
 # molview_image_size = (1500, 800)
-view = mvs.MolView.from_model(structure, "2OR1")
+view = mvs.MolView.from_atoms(structure, "2OR1")
 snapshot = view.snapshots[0]
 is_dna = np.isin(structure.chain_id, ["A", "B"])
 snapshot.add_representation(
