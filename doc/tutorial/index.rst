@@ -49,7 +49,7 @@ Overview
 
 .. currentmodule:: biotite
 
-*Biotite* is split into 4 subpackages:
+*Biotite* is split into 5 subpackages:
 
 The :mod:`biotite.sequence` subpackage contains functionality for
 working with sequence information of any kind.
@@ -86,6 +86,12 @@ The interfaces are seamless:
 The input and output are sequence and structure objects, file input/output and
 the command line interface is handled internally.
 It is basically very similar to using normal functions.
+
+The :mod:`biotite.interface` subpackage connects *Biotite* to other Python packages
+in the bioinformatics ecosystem, such as *RDKit* or *OpenMM*.
+It converts between native *Biotite* objects and the corresponding objects of the
+interfaced package, so you can combine their functionalities with those of
+*Biotite*.
 
 The following chapters will take you on a journey through the functionalities
 provided by the mentioned subpackages.
