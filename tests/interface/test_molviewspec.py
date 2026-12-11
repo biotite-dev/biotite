@@ -10,7 +10,6 @@ import biotite.structure as struc
 import biotite.structure.io.pdbx as pdbx
 from tests.util import data_dir
 
-
 # 1l2y has 304 atoms
 _N_ATOMS = 304
 _FIRST_HALF = np.arange(_N_ATOMS) < _N_ATOMS // 2
