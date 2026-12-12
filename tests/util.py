@@ -76,6 +76,10 @@ DOCTEST_CONTEXT = {
         "biotite.sequence.align",
         "biotite.sequence.io.fasta",
     ],
+    "biotite.application.diamond": [
+        "biotite.sequence",
+        "biotite.sequence.align",
+    ],
     "biotite.application.dssp": ["biotite.structure"],
     "biotite.application.autodock": ["biotite.structure", "biotite.structure.info"],
     "biotite.interface.rdkit": ["biotite.structure", "biotite.structure.info"],

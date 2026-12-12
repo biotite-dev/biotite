@@ -111,7 +111,7 @@ interfaced in the :mod:`biotite.application` subpackage.
     :hidden:
 
     msa
-    mmseqs
+    search
     viennarna
     dssp
     vina

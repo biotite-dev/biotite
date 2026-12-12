@@ -34,6 +34,27 @@
         ]
     },
 
+    "biotite.application.diamond" : {
+        "Application interface" : [
+            "DiamondApp",
+            "Sensitivity",
+            "OutputFormat"
+        ],
+        "Databases" : [
+            "Database",
+            "SequenceDatabase",
+            "AlignmentArchive"
+        ],
+        "Conversion from and to Biotite objects" : [
+            "create_database_from_sequences",
+            "get_sequences_from_database",
+            "search_sequences",
+            "get_alignment_table",
+            "get_alignments",
+            "get_clusters"
+        ]
+    },
+
     "biotite.interface.pymol" : {
         "Launching and resetting": [
             "launch_pymol",

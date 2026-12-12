@@ -191,6 +191,7 @@ rdkit = ">=2024.09.1"
 [tool.pixi.feature.application.dependencies]
 vina = "*"
 clustalo = "*"
+diamond = ">=2.1"
 dssp = "4.*"
 libcifpp = "*"
 mafft = "*"

@@ -12,5 +12,6 @@ __name__ = "biotite.application"
 __author__ = "Patrick Kunzmann"
 
 from .base import *
+from .database import *
 from .localapp import *
 from .msa import *

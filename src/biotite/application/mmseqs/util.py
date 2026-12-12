@@ -23,6 +23,12 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from typing import IO, Any, TypeVar, cast, overload
 import numpy as np
+from biotite.application.fileutil import (
+    alignment_from_cigar,
+    get_identifier,
+    read_output,
+    write_fasta,
+)
 from biotite.application.mmseqs.app import (
     AlignmentFormatMode,
     DatabaseType,
@@ -44,11 +50,7 @@ from biotite.sequence import (
     ProteinSequence,
     Sequence,
 )
-from biotite.sequence.align import (
-    Alignment,
-    SubstitutionMatrix,
-    read_alignment_from_cigar,
-)
+from biotite.sequence.align import Alignment, SubstitutionMatrix
 from biotite.sequence.io.fasta import FastaFile, get_a3m_alignments
 from biotite.structure import AtomArray
 from biotite.structure.alphabet import I3DSequence
@@ -139,7 +141,7 @@ def create_database_from_sequences(
     # The file is closed after writing, so that the application can open it on
     # Windows as well, and it is deleted when the context is exited
     with NamedTemporaryFile("w+", suffix=".fasta", delete_on_close=False) as temp_file:
-        _write_fasta(temp_file, sequences)
+        write_fasta(temp_file, sequences)
         temp_file.close()
         match app:
             case MMseqsApp():
@@ -318,18 +320,10 @@ def get_sequences_from_database(
         exportable_db = sequence_db
     if as_3di:
         exportable_db = link_to_ss_database(app, exportable_db)
-    file = app.convert_to_fasta(exportable_db).result()
-    try:
-        # The application writes through a separate file descriptor, so the
-        # retained temporary file's read buffer may still cache the original
-        # empty file. Reopening its path observes the application output.
-        with open(file.name, "rb") as input_file:
-            content = input_file.read().decode()
-    finally:
-        file.close()
+    content = read_output(app.convert_to_fasta(exportable_db).result())
     with StringIO(content) as text:
         return {
-            _identifier(header): sequence
+            get_identifier(header): sequence
             for header, sequence in FastaFile.read_iter(text)
         }
 
@@ -372,7 +366,7 @@ def get_msa_from_database(
     with TemporaryDirectory() as directory:
         for path in sorted(app.unpack_db(msa_db, directory).result().iterdir()):
             fasta_file = FastaFile.read(path)
-            identifier = _identifier(next(iter(fasta_file.keys())))
+            identifier = get_identifier(next(iter(fasta_file.keys())))
             msa[identifier] = get_a3m_alignments(fasta_file, sequence_type)
     return msa
 
@@ -493,14 +487,7 @@ def get_matrix_from_profile(
     ('A', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S',
      'T', 'V', 'W', 'Y', 'B', 'Z', 'J', 'X', '*')
     """
-    pssm_file = app.profile_to_pssm(profile_db).result()
-    try:
-        # See `get_sequences_from_database()` for why the temporary path is
-        # reopened here
-        with open(pssm_file.name, "rb") as input_file:
-            content = input_file.read().decode()
-    finally:
-        pssm_file.close()
+    content = read_output(app.profile_to_pssm(profile_db).result())
 
     alphabet = ProteinSequence.alphabet_ambiguous
     matrices = []
@@ -561,18 +548,13 @@ def get_alignment_table(
     if len(set(columns)) != len(columns):
         raise ValueError("Alignment columns must be unique")
 
-    file = app.convert_alignments(
-        alignment_db,
-        format_mode=AlignmentFormatMode.BLAST_TABLE_WITH_HEADERS,
-        format_output=",".join(columns),
-    ).result()
-    try:
-        # See `get_sequences_from_database()` for why the temporary path is
-        # reopened here
-        with open(file.name, "rb") as input_file:
-            content = input_file.read().decode()
-    finally:
-        file.close()
+    content = read_output(
+        app.convert_alignments(
+            alignment_db,
+            format_mode=AlignmentFormatMode.BLAST_TABLE_WITH_HEADERS,
+            format_output=",".join(columns),
+        ).result()
+    )
     table: dict[str, list[str]] = {column: [] for column in columns}
     with StringIO(content, newline="") as text:
         for row in csv.DictReader(text, delimiter="\t"):
@@ -633,7 +615,7 @@ def get_alignments(
             app, alignment_db.target_db, as_3di=True
         )
         table["tseq"] = [
-            target_sequences[_identifier(header)] for header in table["theader"]
+            target_sequences[get_identifier(header)] for header in table["theader"]
         ]
     else:
         # Let the application report the sequences of the hits,
@@ -647,35 +629,14 @@ def get_alignments(
     for index in row_indices:
         query_id = table["query"][index]
         target_id = table["target"][index]
-        query = sequence_type(query_sequences[_identifier(table["qheader"][index])])
+        query = sequence_type(query_sequences[get_identifier(table["qheader"][index])])
         target = sequence_type(table["tseq"][index])
         query_start = int(table["qstart"][index]) - 1
         target_start = int(table["tstart"][index]) - 1
-        alignment = read_alignment_from_cigar(table["cigar"][index], 0, target, query)[
-            :, ::-1
-        ]
-        alignment.trace[alignment.trace[:, 0] != -1, 0] += query_start
-        alignment.trace[alignment.trace[:, 1] != -1, 1] += target_start
-        alignments[(query_id, target_id)] = alignment
+        alignments[(query_id, target_id)] = alignment_from_cigar(
+            table["cigar"][index], query, target, query_start, target_start
+        )
     return alignments
-
-
-def _identifier(header: str) -> str:
-    """
-    Get the identifier of a FASTA header, i.e. its first word.
-
-    Parameters
-    ----------
-    header : str
-        The FASTA header without the leading ``>``.
-
-    Returns
-    -------
-    identifier : str
-        The first whitespace-separated word of the header.
-    """
-    words = header.split(maxsplit=1)
-    return words[0] if words else ""
 
 
 def _write_stockholm(
@@ -778,33 +739,8 @@ def _read_tsv(future: Any) -> list[list[str]]:
     rows : list of list of str
         The fields of each row.
     """
-    file = future.result()
-    try:
-        # See `get_sequences_from_database()` for why the temporary path is
-        # reopened here
-        with open(file.name, "rb") as input_file:
-            content = input_file.read().decode()
-    finally:
-        file.close()
+    content = read_output(future.result())
     return [line.split("\t") for line in content.splitlines() if line]
-
-
-def _write_fasta(file: IO[str], sequences: Mapping[str, str | Sequence]) -> None:
-    """
-    Write sequences into a FASTA file and flush it.
-
-    Parameters
-    ----------
-    file : text file
-        The file to write to.
-    sequences : mapping of str to str or Sequence
-        Sequence identifiers mapped to the respective sequence.
-    """
-    FastaFile.write_iter(
-        file,
-        ((identifier, str(sequence)) for identifier, sequence in sequences.items()),
-    )
-    file.flush()
 
 
 def _resolve_database_type(

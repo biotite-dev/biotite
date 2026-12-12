@@ -139,6 +139,12 @@ TEST_PARAMETERS = [
         ),
     ),
     pytest.param(
+        "biotite.application.diamond",
+        marks=pytest.mark.skipif(
+            is_not_installed("diamond"), reason="Software is not installed"
+        ),
+    ),
+    pytest.param(
         "biotite.application.dssp",
         marks=pytest.mark.skipif(
             is_not_installed("mkdssp"), reason="Software is not installed"

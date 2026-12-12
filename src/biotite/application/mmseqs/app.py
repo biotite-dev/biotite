@@ -27,6 +27,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory, gettempdir
 from typing import IO, Any, ClassVar, overload
 import numpy as np
+from biotite.application.fileutil import resolve_output
 from biotite.application.localapp import (
     CLIArgument,
     CLIOption,
@@ -980,7 +981,7 @@ class MMseqsLikeApp(LocalApp):
         True
         >>> fasta_file.close()
         """
-        output = _resolve_output(fasta_path)
+        output = resolve_output(fasta_path)
         return CommandSetup(
             parameters=[CLIArgument(sequence_db), CLIArgument(output)],
             evaluate=lambda _out, _err: output,
@@ -1044,7 +1045,7 @@ class MMseqsLikeApp(LocalApp):
         True
         >>> alignment_file.close()
         """
-        output = _resolve_output(output_path)
+        output = resolve_output(output_path)
         parameters: list[CLIArgument | CLIOption] = [
             CLIArgument(alignment_db.query_db),
             CLIArgument(alignment_db.target_db),
@@ -1289,7 +1290,7 @@ class MMseqsLikeApp(LocalApp):
         else:
             query_db = result_db.query_db
             target_db = result_db.target_db
-        output = _resolve_output(output_path)
+        output = resolve_output(output_path)
         return CommandSetup(
             parameters=[
                 CLIArgument(query_db),
@@ -1903,7 +1904,7 @@ class MMseqsApp(MMseqsLikeApp):
         17 W -3 -2 -5 -3 0 -3 -2 -3 -4 -2 -2 -4 -3 -2 -3 -3 -3 -3 12 1
         >>> pssm_file.close()
         """
-        output = _resolve_output(output_path)
+        output = resolve_output(output_path)
         return CommandSetup(
             parameters=[CLIArgument(profile_db), CLIArgument(output)],
             evaluate=lambda _out, _err: output,
@@ -2209,7 +2210,7 @@ class FoldseekApp(MMseqsLikeApp):
         1k6p 1k6p A,B A,B
         >>> report_file.close()
         """
-        output = _resolve_output(output_path)
+        output = resolve_output(output_path)
         return CommandSetup(
             parameters=[
                 CLIArgument(alignment_db.query_db),
@@ -2219,29 +2220,6 @@ class FoldseekApp(MMseqsLikeApp):
             ],
             evaluate=lambda _out, _err: output,
         )
-
-
-def _resolve_output(output_path: PathLike[str] | str | None) -> Path | IO[bytes]:
-    """
-    Resolve the output of a command that writes a file.
-
-    Parameters
-    ----------
-    output_path : path-like or None
-        The output path given by the user.
-
-    Returns
-    -------
-    output : Path or binary file
-        The output path or, if none was given, a temporary file the application
-        writes to.
-        Deletion of the temporary file on close is disabled, so that the
-        application can open it on Windows as well.
-        Instead, it is deleted when the file object is garbage collected.
-    """
-    if output_path is None:
-        return NamedTemporaryFile("w+b", delete_on_close=False)
-    return Path(output_path)
 
 
 def _resolve_scoring(
