@@ -56,6 +56,42 @@ _OPAQUE_HEX_COLOR_PATTERN = re.compile(r"^#[0-9a-fA-F]{6}[fF]{2}$")
 _COLOR_NAME_PATTERN = re.compile(r"^[a-z]+$")
 
 
+def normalize_color(color: ColorLike) -> str:
+    """
+    Convert a color into the string representation used by *MolViewSpec*.
+
+    Parameters
+    ----------
+    color : str or tuple of (float, float, float)
+        Either a color name (e.g. ``"red"``), a hexadecimal color code
+        (e.g. ``"#ff0000"``) or an RGB tuple with values in the range from 0 to 1.
+
+    Returns
+    -------
+    color : str
+        The color name or the hexadecimal color code.
+    """
+    if isinstance(color, str):
+        if _OPAQUE_HEX_COLOR_PATTERN.match(color) is not None:
+            # MolViewSpec has no alpha channel: Remove it, if the color is opaque,
+            # which allows using the colors from `biotite.colors`
+            return color[:-2]
+        if (
+            _HEX_COLOR_PATTERN.match(color) is None
+            and _COLOR_NAME_PATTERN.match(color) is None
+        ):
+            raise ValueError(
+                f"'{color}' is neither a hexadecimal color code nor a color name"
+            )
+        return color
+    rgb = tuple(color)
+    if len(rgb) != 3:
+        raise ValueError(f"Expected 3 RGB values, but got {len(rgb)}")
+    if any(not 0 <= value <= 1 for value in rgb):
+        raise ValueError("RGB values must be in the range from 0 to 1")
+    return "#" + "".join(f"{round(value * 255):02x}" for value in rgb)
+
+
 @dataclass(frozen=True, eq=False)
 class Color:
     """
@@ -91,7 +127,7 @@ class Color:
 
     def __post_init__(self) -> None:
         # Raise early on invalid input
-        _normalize_color(self.color)
+        normalize_color(self.color)
 
     @staticmethod
     def from_elements(
@@ -371,29 +407,3 @@ class Carbohydrate(Representation):
     @property
     def name(self) -> str:
         return "carbohydrate"
-
-
-def _normalize_color(color: ColorLike) -> str:
-    """
-    Convert a color into the string representation used by *MolViewSpec*,
-    i.e. a color name or a hexadecimal color code.
-    """
-    if isinstance(color, str):
-        if _OPAQUE_HEX_COLOR_PATTERN.match(color) is not None:
-            # MolViewSpec has no alpha channel: Remove it, if the color is opaque,
-            # which allows using the colors from `biotite.colors`
-            return color[:-2]
-        if (
-            _HEX_COLOR_PATTERN.match(color) is None
-            and _COLOR_NAME_PATTERN.match(color) is None
-        ):
-            raise ValueError(
-                f"'{color}' is neither a hexadecimal color code nor a color name"
-            )
-        return color
-    rgb = tuple(color)
-    if len(rgb) != 3:
-        raise ValueError(f"Expected 3 RGB values, but got {len(rgb)}")
-    if any(not 0 <= value <= 1 for value in rgb):
-        raise ValueError("RGB values must be in the range from 0 to 1")
-    return "#" + "".join(f"{round(value * 255):02x}" for value in rgb)

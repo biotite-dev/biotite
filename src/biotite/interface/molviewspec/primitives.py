@@ -21,7 +21,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, fields
 from typing import Any
 import numpy as np
-from biotite.interface.molviewspec.representation import ColorLike, _normalize_color
+from biotite.interface.molviewspec.representation import ColorLike, normalize_color
 
 Vector = Sequence[float] | np.ndarray
 
@@ -55,7 +55,7 @@ def _required(name: str | None = None, kind: str = "plain") -> Any:
 def _convert(value: Any, kind: str) -> Any:
     match kind:
         case "color":
-            return _normalize_color(value)
+            return normalize_color(value)
         case "vector":
             vector = np.asarray(value, dtype=float)
             if vector.shape != (3,):

@@ -25,7 +25,7 @@ from biotite.interface.molviewspec.primitives import Primitive, Vector
 from biotite.interface.molviewspec.representation import (
     ColorLike,
     Representation,
-    _normalize_color,
+    normalize_color,
 )
 from biotite.structure.atoms import AtomArray, AtomArrayStack
 from biotite.typing import NDArray1
@@ -36,186 +36,211 @@ _COLOR_PREFIX = "biotite_color"
 _LABEL_PREFIX = "biotite_label"
 
 
-@dataclass(frozen=True, eq=False)
-class Label:
+class MolView:
     """
-    A text displayed in the scene at the center of the selected atoms.
+    A molecular visualization comprising one or multiple snapshots, that can be
+    serialized into the *MolViewSpec* format.
 
     Parameters
     ----------
-    text : str
-        The text to be displayed.
-    mask : ndarray, shape=(n,), dtype=bool, optional
-        The atoms the label is attached to.
-        By default, the label is placed at the center of the structure.
+    snapshots : Snapshot or iterable of Snapshot
+        The snapshots of the view.
+        If multiple snapshots are given, a viewer can step through them or play
+        them as animation.
+    title : str, optional
+        The title of the view.
+    description : str, optional
+        The description of the view.
 
     Attributes
     ----------
-    text, mask
-        Same as the parameters.
+    snapshots : tuple of Snapshot
+        The snapshots of the view.
+    title, description : str or None
+        The title and description of the view.
 
     See Also
     --------
-    AtomLabels : Individual labels for each atom.
-    Text : A text at arbitrary coordinates.
-    """
+    Snapshot : Describes what is displayed.
 
-    text: str
-    mask: NDArray1[Any, np.bool_] | None = None
+    Notes
+    -----
+    If each snapshot should simply show a model of a structure,
+    :meth:`from_atoms()` is more convenient than creating the snapshots
+    separately.
 
-
-@dataclass(frozen=True, eq=False)
-class AtomLabels:
-    """
-    An individual text for each selected atom, displayed at the position of the
-    respective atom.
-
-    Parameters
-    ----------
-    texts : sequence of str, length=k
-        The text for each selected atom.
-    mask : ndarray, shape=(n,), dtype=bool, optional
-        The atoms to be labeled.
-        The number of selected atoms must be equal to the number of `texts`.
-        By default, all atoms are labeled.
-
-    Attributes
-    ----------
-    texts, mask
-        Same as the parameters.
-
-    See Also
+    Examples
     --------
-    Label : A single label for multiple atoms.
+
+    Each model of an :class:`AtomArrayStack` becomes a separate snapshot.
+
+    >>> view = MolView.from_atoms(atom_array_stack, duration=0.5)
+    >>> for snapshot in view.snapshots:
+    ...     snapshot.add_representation(Cartoon())
+    >>> state = view.serialize()
+    >>> print(state["kind"])
+    multiple
+    >>> print(len(state["snapshots"]))
+    38
+
+    For full control the snapshots can also be created separately.
+
+    >>> snapshots = []
+    >>> for i, model in enumerate(atom_array_stack):
+    ...     snapshot = Snapshot(model, title=f"Model {i + 1}")
+    ...     snapshot.add_representation(Cartoon())
+    ...     snapshots.append(snapshot)
+    >>> view = MolView(snapshots)
     """
 
-    texts: Sequence[str]
-    mask: NDArray1[Any, np.bool_] | None = None
+    def __init__(
+        self,
+        snapshots: Snapshot | Iterable[Snapshot],
+        title: str | None = None,
+        description: str | None = None,
+    ) -> None:
+        if isinstance(snapshots, Snapshot):
+            snapshots = (snapshots,)
+        self._snapshots = tuple(snapshots)
+        if len(self._snapshots) == 0:
+            raise ValueError("At least one snapshot is required")
+        for snapshot in self._snapshots:
+            if not isinstance(snapshot, Snapshot):
+                raise TypeError(
+                    f"Expected 'Snapshot', but got '{type(snapshot).__name__}'"
+                )
+        self.title = title
+        self.description = description
 
-    def __post_init__(self) -> None:
-        object.__setattr__(self, "texts", tuple(str(text) for text in self.texts))
+    @staticmethod
+    def from_atoms(
+        atoms: AtomArray | AtomArrayStack | Iterable[AtomArray],
+        name: str = "structure",
+        title: str | None = None,
+        description: str | None = None,
+        duration: float | None = None,
+    ) -> MolView:
+        """
+        Create a view showing the given structure.
 
+        Parameters
+        ----------
+        atoms : AtomArray or AtomArrayStack or iterable of AtomArray
+            The structure to be visualized.
+            An :class:`AtomArray` gives a view with a single snapshot.
+            For an :class:`AtomArrayStack` each model is shown in a separate
+            snapshot.
+        name : str, optional
+            The name of the structure in each snapshot.
+            It is used as name of the data block the structure is embedded in
+            and is typically displayed by the viewer, when hovering over an atom.
+        title : str, optional
+            The title of the view.
+        description : str, optional
+            The description of the view.
+        duration : float, optional
+            The time each snapshot is shown in seconds, when the snapshots are played
+            by the viewer.
+            By default, the duration is chosen by the viewer.
 
-@dataclass(frozen=True, eq=False)
-class Tooltip:
-    """
-    A text that is shown by the viewer, when hovering over the selected atoms.
+        Returns
+        -------
+        view : MolView
+            The view containing an empty snapshot for each model.
+            Representations and other elements can be added to the snapshots via
+            the `snapshots` attribute.
 
-    Parameters
-    ----------
-    text : str
-        The text to be shown.
-    mask : ndarray, shape=(n,), dtype=bool, optional
-        The atoms the tooltip is attached to.
-        By default, the tooltip is attached to all atoms.
+        Examples
+        --------
 
-    Attributes
-    ----------
-    text, mask
-        Same as the parameters.
-    """
+        >>> view = MolView.from_atoms(atom_array, "1L2Y")
+        >>> view.snapshots[0].add_representation(Cartoon())
+        >>> print(len(view.snapshots))
+        1
 
-    text: str
-    mask: NDArray1[Any, np.bool_] | None = None
+        >>> view = MolView.from_atoms(atom_array_stack, "1L2Y", duration=0.5)
+        >>> for snapshot in view.snapshots:
+        ...     snapshot.add_representation(Cartoon())
+        >>> print(len(view.snapshots))
+        38
+        """
+        models = [atoms] if isinstance(atoms, AtomArray) else atoms
+        return MolView(
+            [Snapshot(model, name, duration=duration) for model in models],
+            title,
+            description,
+        )
 
+    @property
+    def snapshots(self) -> tuple[Snapshot, ...]:
+        return self._snapshots
 
-@dataclass(frozen=True, eq=False)
-class Camera:
-    """
-    An explicit position and orientation of the camera.
+    def serialize(self, compress: bool = False) -> dict[str, Any]:
+        """
+        Convert this view into a *MolViewSpec* state.
 
-    Parameters
-    ----------
-    target : array-like, shape=(3,), dtype=float
-        The coordinates the camera looks at.
-    position : array-like, shape=(3,), dtype=float
-        The coordinates of the camera.
-    up : array-like, shape=(3,), dtype=float, optional
-        The direction that points upwards in the resulting view.
+        Parameters
+        ----------
+        compress : bool, optional
+            If set to true, the embedded structures are compressed via
+            :func:`biotite.structure.io.pdbx.compress()`.
+            This decreases the size of the state considerably, especially for large
+            structures, at the cost of a slightly longer run time and a
+            lower precision of the coordinates.
 
-    Attributes
-    ----------
-    target, position, up
-        Same as the parameters.
+        Returns
+        -------
+        state : dict
+            The *MolViewSpec* state.
+            Writing this dictionary via :func:`json.dump()` into a file
+            gives a valid *MVSJ* file.
 
-    See Also
-    --------
-    Focus : Let the camera automatically zoom onto atoms.
-    """
+        Notes
+        -----
+        The structure of each snapshot is embedded into the state as *BinaryCIF*
+        file.
+        Hence, the output does not rely on any external resources.
 
-    target: Vector
-    position: Vector
-    up: Vector = (0.0, 1.0, 0.0)
+        A view with a single snapshot is serialized into a state of the kind
+        ``"single"``.
+        As this kind has no place for the metadata of a snapshot, the title and
+        description of the snapshot are used for the view, if the view does not
+        have its own.
+        """
+        metadata: dict[str, Any] = {
+            "version": _MVS_VERSION,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+        title = self.title
+        description = self.description
+        if len(self._snapshots) == 1:
+            title = title if title is not None else self._snapshots[0].title
+            if description is None:
+                description = self._snapshots[0].description
+        metadata.update(_describe(title, description))
 
-    def __post_init__(self) -> None:
-        for name in ("target", "position", "up"):
-            object.__setattr__(self, name, _to_vector(getattr(self, name)))
-
-
-@dataclass(frozen=True, eq=False)
-class Focus:
-    """
-    Let the camera zoom onto the selected atoms.
-
-    Parameters
-    ----------
-    mask : ndarray, shape=(n,), dtype=bool, optional
-        The atoms to focus on.
-        By default, the entire scene is focused.
-    direction : array-like, shape=(3,), dtype=float, optional
-        The direction the camera looks into.
-    up : array-like, shape=(3,), dtype=float, optional
-        The direction that points upwards in the resulting view.
-    radius_factor : float, optional
-        The radius of the focused sphere is multiplied by this value.
-        Values below 1 zoom in, values above 1 zoom out.
-    radius_extent : float, optional
-        The radius of the focused sphere is extended by this value in Å.
-
-    Attributes
-    ----------
-    mask, direction, up, radius_factor, radius_extent
-        Same as the parameters.
-
-    See Also
-    --------
-    Camera : Set an explicit camera position.
-    """
-
-    mask: NDArray1[Any, np.bool_] | None = None
-    direction: Vector = (0.0, 0.0, -1.0)
-    up: Vector = (0.0, 1.0, 0.0)
-    radius_factor: float = 1.0
-    radius_extent: float = 0.0
-
-    def __post_init__(self) -> None:
-        for name in ("direction", "up"):
-            object.__setattr__(self, name, _to_vector(getattr(self, name)))
-
-
-@dataclass(frozen=True, eq=False)
-class Canvas:
-    """
-    Global properties of the canvas the scene is drawn on.
-
-    Parameters
-    ----------
-    background_color : str or tuple of (float, float, float), optional
-        The background color.
-        Either an *X11* color name, a hexadecimal color code or an RGB tuple with
-        values in the range from 0 to 1.
-
-    Attributes
-    ----------
-    background_color
-        Same as the parameter.
-    """
-
-    background_color: ColorLike = "white"
-
-    def __post_init__(self) -> None:
-        # Raise early on invalid input
-        _normalize_color(self.background_color)
+        if len(self._snapshots) == 1:
+            return {
+                "kind": "single",
+                "root": self._snapshots[0]._serialize_root(compress),
+                "metadata": metadata,
+            }
+        else:
+            states = []
+            for i, snapshot in enumerate(self._snapshots):
+                snapshot_metadata: dict[str, Any] = {"key": f"snapshot_{i + 1}"}
+                snapshot_metadata.update(
+                    _describe(snapshot.title, snapshot.description)
+                )
+                if snapshot.duration is not None:
+                    snapshot_metadata["duration_ms"] = snapshot.duration * 1000
+                states.append(
+                    {
+                        "root": snapshot._serialize_root(compress),
+                        "metadata": snapshot_metadata,
+                    }
+                )
+            return {"kind": "multiple", "snapshots": states, "metadata": metadata}
 
 
 class Snapshot:
@@ -486,7 +511,7 @@ class Snapshot:
             root_children.append(
                 _node(
                     "canvas",
-                    background_color=_normalize_color(self.canvas.background_color),
+                    background_color=normalize_color(self.canvas.background_color),
                 )
             )
 
@@ -504,211 +529,186 @@ class Snapshot:
         return _node("root", [download] + _primitives(self._primitives) + root_children)
 
 
-class MolView:
+@dataclass(frozen=True, eq=False)
+class Label:
     """
-    A molecular visualization comprising one or multiple snapshots, that can be
-    serialized into the *MolViewSpec* format.
+    A text displayed in the scene at the center of the selected atoms.
 
     Parameters
     ----------
-    snapshots : Snapshot or iterable of Snapshot
-        The snapshots of the view.
-        If multiple snapshots are given, a viewer can step through them or play
-        them as animation.
-    title : str, optional
-        The title of the view.
-    description : str, optional
-        The description of the view.
+    text : str
+        The text to be displayed.
+    mask : ndarray, shape=(n,), dtype=bool, optional
+        The atoms the label is attached to.
+        By default, the label is placed at the center of the structure.
 
     Attributes
     ----------
-    snapshots : tuple of Snapshot
-        The snapshots of the view.
-    title, description : str or None
-        The title and description of the view.
+    text, mask
+        Same as the parameters.
 
     See Also
     --------
-    Snapshot : Describes what is displayed.
-
-    Notes
-    -----
-    If each snapshot should simply show a model of a structure,
-    :meth:`from_atoms()` is more convenient than creating the snapshots
-    separately.
-
-    Examples
-    --------
-
-    Each model of an :class:`AtomArrayStack` becomes a separate snapshot.
-
-    >>> view = MolView.from_atoms(atom_array_stack, duration=0.5)
-    >>> for snapshot in view.snapshots:
-    ...     snapshot.add_representation(Cartoon())
-    >>> state = view.serialize()
-    >>> print(state["kind"])
-    multiple
-    >>> print(len(state["snapshots"]))
-    38
-
-    For full control the snapshots can also be created separately.
-
-    >>> snapshots = []
-    >>> for i, model in enumerate(atom_array_stack):
-    ...     snapshot = Snapshot(model, title=f"Model {i + 1}")
-    ...     snapshot.add_representation(Cartoon())
-    ...     snapshots.append(snapshot)
-    >>> view = MolView(snapshots)
+    AtomLabels : Individual labels for each atom.
+    Text : A text at arbitrary coordinates.
     """
 
-    def __init__(
-        self,
-        snapshots: Snapshot | Iterable[Snapshot],
-        title: str | None = None,
-        description: str | None = None,
-    ) -> None:
-        if isinstance(snapshots, Snapshot):
-            snapshots = (snapshots,)
-        self._snapshots = tuple(snapshots)
-        if len(self._snapshots) == 0:
-            raise ValueError("At least one snapshot is required")
-        for snapshot in self._snapshots:
-            if not isinstance(snapshot, Snapshot):
-                raise TypeError(
-                    f"Expected 'Snapshot', but got '{type(snapshot).__name__}'"
-                )
-        self.title = title
-        self.description = description
+    text: str
+    mask: NDArray1[Any, np.bool_] | None = None
 
-    @staticmethod
-    def from_atoms(
-        atoms: AtomArray | AtomArrayStack | Iterable[AtomArray],
-        name: str = "structure",
-        title: str | None = None,
-        description: str | None = None,
-        duration: float | None = None,
-    ) -> MolView:
-        """
-        Create a view showing the given structure.
 
-        Parameters
-        ----------
-        atoms : AtomArray or AtomArrayStack or iterable of AtomArray
-            The structure to be visualized.
-            An :class:`AtomArray` gives a view with a single snapshot.
-            For an :class:`AtomArrayStack` each model is shown in a separate
-            snapshot.
-        name : str, optional
-            The name of the structure in each snapshot.
-            It is used as name of the data block the structure is embedded in
-            and is typically displayed by the viewer, when hovering over an atom.
-        title : str, optional
-            The title of the view.
-        description : str, optional
-            The description of the view.
-        duration : float, optional
-            The time each snapshot is shown in seconds, when the snapshots are played
-            by the viewer.
-            By default, the duration is chosen by the viewer.
+@dataclass(frozen=True, eq=False)
+class AtomLabels:
+    """
+    An individual text for each selected atom, displayed at the position of the
+    respective atom.
 
-        Returns
-        -------
-        view : MolView
-            The view containing an empty snapshot for each model.
-            Representations and other elements can be added to the snapshots via
-            the `snapshots` attribute.
+    Parameters
+    ----------
+    texts : sequence of str, length=k
+        The text for each selected atom.
+    mask : ndarray, shape=(n,), dtype=bool, optional
+        The atoms to be labeled.
+        The number of selected atoms must be equal to the number of `texts`.
+        By default, all atoms are labeled.
 
-        Examples
-        --------
+    Attributes
+    ----------
+    texts, mask
+        Same as the parameters.
 
-        >>> view = MolView.from_atoms(atom_array, "1L2Y")
-        >>> view.snapshots[0].add_representation(Cartoon())
-        >>> print(len(view.snapshots))
-        1
+    See Also
+    --------
+    Label : A single label for multiple atoms.
+    """
 
-        >>> view = MolView.from_atoms(atom_array_stack, "1L2Y", duration=0.5)
-        >>> for snapshot in view.snapshots:
-        ...     snapshot.add_representation(Cartoon())
-        >>> print(len(view.snapshots))
-        38
-        """
-        models = [atoms] if isinstance(atoms, AtomArray) else atoms
-        return MolView(
-            [Snapshot(model, name, duration=duration) for model in models],
-            title,
-            description,
-        )
+    texts: Sequence[str]
+    mask: NDArray1[Any, np.bool_] | None = None
 
-    @property
-    def snapshots(self) -> tuple[Snapshot, ...]:
-        return self._snapshots
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "texts", tuple(str(text) for text in self.texts))
 
-    def serialize(self, compress: bool = False) -> dict[str, Any]:
-        """
-        Convert this view into a *MolViewSpec* state.
 
-        Parameters
-        ----------
-        compress : bool, optional
-            If set to true, the embedded structures are compressed via
-            :func:`biotite.structure.io.pdbx.compress()`.
-            This decreases the size of the state considerably, especially for large
-            structures, at the cost of a slightly longer run time and a
-            lower precision of the coordinates.
+@dataclass(frozen=True, eq=False)
+class Tooltip:
+    """
+    A text that is shown by the viewer, when hovering over the selected atoms.
 
-        Returns
-        -------
-        state : dict
-            The *MolViewSpec* state.
-            Writing this dictionary via :func:`json.dump()` into a file
-            gives a valid *MVSJ* file.
+    Parameters
+    ----------
+    text : str
+        The text to be shown.
+    mask : ndarray, shape=(n,), dtype=bool, optional
+        The atoms the tooltip is attached to.
+        By default, the tooltip is attached to all atoms.
 
-        Notes
-        -----
-        The structure of each snapshot is embedded into the state as *BinaryCIF*
-        file.
-        Hence, the output does not rely on any external resources.
+    Attributes
+    ----------
+    text, mask
+        Same as the parameters.
+    """
 
-        A view with a single snapshot is serialized into a state of the kind
-        ``"single"``.
-        As this kind has no place for the metadata of a snapshot, the title and
-        description of the snapshot are used for the view, if the view does not
-        have its own.
-        """
-        metadata: dict[str, Any] = {
-            "version": _MVS_VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
-        title = self.title
-        description = self.description
-        if len(self._snapshots) == 1:
-            title = title if title is not None else self._snapshots[0].title
-            if description is None:
-                description = self._snapshots[0].description
-        metadata.update(_describe(title, description))
+    text: str
+    mask: NDArray1[Any, np.bool_] | None = None
 
-        if len(self._snapshots) == 1:
-            return {
-                "kind": "single",
-                "root": self._snapshots[0]._serialize_root(compress),
-                "metadata": metadata,
-            }
-        else:
-            states = []
-            for i, snapshot in enumerate(self._snapshots):
-                snapshot_metadata: dict[str, Any] = {"key": f"snapshot_{i + 1}"}
-                snapshot_metadata.update(
-                    _describe(snapshot.title, snapshot.description)
-                )
-                if snapshot.duration is not None:
-                    snapshot_metadata["duration_ms"] = snapshot.duration * 1000
-                states.append(
-                    {
-                        "root": snapshot._serialize_root(compress),
-                        "metadata": snapshot_metadata,
-                    }
-                )
-            return {"kind": "multiple", "snapshots": states, "metadata": metadata}
+
+@dataclass(frozen=True, eq=False)
+class Camera:
+    """
+    An explicit position and orientation of the camera.
+
+    Parameters
+    ----------
+    target : array-like, shape=(3,), dtype=float
+        The coordinates the camera looks at.
+    position : array-like, shape=(3,), dtype=float
+        The coordinates of the camera.
+    up : array-like, shape=(3,), dtype=float, optional
+        The direction that points upwards in the resulting view.
+
+    Attributes
+    ----------
+    target, position, up
+        Same as the parameters.
+
+    See Also
+    --------
+    Focus : Let the camera automatically zoom onto atoms.
+    """
+
+    target: Vector
+    position: Vector
+    up: Vector = (0.0, 1.0, 0.0)
+
+    def __post_init__(self) -> None:
+        for name in ("target", "position", "up"):
+            object.__setattr__(self, name, _to_vector(getattr(self, name)))
+
+
+@dataclass(frozen=True, eq=False)
+class Focus:
+    """
+    Let the camera zoom onto the selected atoms.
+
+    Parameters
+    ----------
+    mask : ndarray, shape=(n,), dtype=bool, optional
+        The atoms to focus on.
+        By default, the entire scene is focused.
+    direction : array-like, shape=(3,), dtype=float, optional
+        The direction the camera looks into.
+    up : array-like, shape=(3,), dtype=float, optional
+        The direction that points upwards in the resulting view.
+    radius_factor : float, optional
+        The radius of the focused sphere is multiplied by this value.
+        Values below 1 zoom in, values above 1 zoom out.
+    radius_extent : float, optional
+        The radius of the focused sphere is extended by this value in Å.
+
+    Attributes
+    ----------
+    mask, direction, up, radius_factor, radius_extent
+        Same as the parameters.
+
+    See Also
+    --------
+    Camera : Set an explicit camera position.
+    """
+
+    mask: NDArray1[Any, np.bool_] | None = None
+    direction: Vector = (0.0, 0.0, -1.0)
+    up: Vector = (0.0, 1.0, 0.0)
+    radius_factor: float = 1.0
+    radius_extent: float = 0.0
+
+    def __post_init__(self) -> None:
+        for name in ("direction", "up"):
+            object.__setattr__(self, name, _to_vector(getattr(self, name)))
+
+
+@dataclass(frozen=True, eq=False)
+class Canvas:
+    """
+    Global properties of the canvas the scene is drawn on.
+
+    Parameters
+    ----------
+    background_color : str or tuple of (float, float, float), optional
+        The background color.
+        Either an *X11* color name, a hexadecimal color code or an RGB tuple with
+        values in the range from 0 to 1.
+
+    Attributes
+    ----------
+    background_color
+        Same as the parameter.
+    """
+
+    background_color: ColorLike = "white"
+
+    def __post_init__(self) -> None:
+        # Raise early on invalid input
+        normalize_color(self.background_color)
 
 
 def _describe(title: str | None, description: str | None) -> dict[str, str]:
@@ -857,7 +857,7 @@ def _representation(
     base_color = None
     atom_colors = None
     for color in representation.colors:
-        color_string = _normalize_color(color.color)
+        color_string = normalize_color(color.color)
         if color.mask is None:
             base_color = color_string
             atom_colors = None
