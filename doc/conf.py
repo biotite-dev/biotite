@@ -1,5 +1,6 @@
 __author__ = "Patrick Kunzmann"
 
+import os
 import sys
 import warnings
 from os.path import dirname, join, realpath
@@ -18,9 +19,14 @@ PACKAGE_PATH = join(dirname(DOC_PATH), "src")
 sys.path.insert(0, DOC_PATH)
 # The figures of doctests require the doctest environment from the tests
 sys.path.append(dirname(DOC_PATH))
+# The Jupyter kernels running the tutorial code require these modules as well
+os.environ["PYTHONPATH"] = os.pathsep.join(
+    [DOC_PATH] + os.environ.get("PYTHONPATH", "").split(os.pathsep)
+).rstrip(os.pathsep)
 import apidoc
 import bibliography
 import doctestplot
+import molview
 import preamble
 import scraper
 import switcher
@@ -32,6 +38,7 @@ matplotlib.rcdefaults()
 # Pregeneration of files
 apidoc.create_api_doc(PACKAGE_PATH, join(DOC_PATH, "apidoc"))
 switcher.create_switcher_json(join("static", "switcher.json"), "v0.41.0", n_versions=5)
+molview.download_molstar(join(DOC_PATH, "static", "molstar"))
 
 # Use custom citation style
 pybtex.plugin.register_plugin("pybtex.style.formatting", "ieee", bibliography.IEEEStyle)
@@ -117,6 +124,7 @@ html_theme = "pydata_sphinx_theme"
 
 html_static_path = ["static"]
 html_css_files = ["biotite.css", "fonts.css"]
+html_js_files = ["molview.js"]
 html_title = "Biotite"
 html_logo = "static/assets/general/biotite_logo.svg"
 html_favicon = "static/assets/general/biotite_icon_32p.png"
@@ -201,7 +209,7 @@ sphinx_gallery_conf = {
     "image_scrapers": (
         "matplotlib",
         scraper.static_image_scraper,
-        scraper.pymol_scraper,
+        scraper.molview_scraper,
     ),
     "matplotlib_animations": True,
     "image_srcset": ["2x"],

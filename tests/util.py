@@ -79,6 +79,7 @@ DOCTEST_CONTEXT = {
     "biotite.application.dssp": ["biotite.structure"],
     "biotite.application.autodock": ["biotite.structure", "biotite.structure.info"],
     "biotite.interface.rdkit": ["biotite.structure", "biotite.structure.info"],
+    "biotite.interface.molviewspec": ["biotite.structure"],
 }
 
 

@@ -25,7 +25,8 @@ import warnings
 from tempfile import NamedTemporaryFile
 import networkx as nx
 import numpy as np
-import biotite.interface.pymol as pymol_interface
+import biotite
+import biotite.interface.molviewspec as mvs
 import biotite.structure as struc
 import biotite.structure.io as strucio
 
@@ -115,29 +116,37 @@ strucio.save_structure(temp.name, structure)
 temp.close()
 
 
-# Visualization with PyMOL
-pymol_interface.cmd.set("sphere_scale", 1.5)
+# Visualization with Mol*
 # Remove hydrogen and water
 structure = structure[(struc.filter_heavy(structure)) & (structure.res_name != "TIP")]
 structure.bonds = struc.connect_via_distances(structure)
-pymol_obj = pymol_interface.PyMOLObject.from_structure(structure)
+view = mvs.MolView.from_atoms(structure, "DPPC_bilayer")
+snapshot = view.snapshots[0]
+is_head = structure.atom_name == "P"
 # Configure lipid tails
-pymol_obj.color("biotite_lightgreen", structure.chain_id == "A")
-pymol_obj.color("biotite_brightorange", structure.chain_id == "B")
-pymol_obj.show("sticks", np.isin(structure.chain_id, ("A", "B")))
+snapshot.add_representation(
+    mvs.BallAndStick(
+        np.isin(structure.chain_id, ("A", "B")),
+        colors=[
+            mvs.Color(biotite.colors["lightgreen"], structure.chain_id == "A"),
+            mvs.Color(biotite.colors["brightorange"], structure.chain_id == "B"),
+        ],
+    )
+)
 # Configure lipid heads
-pymol_obj.color(
-    "biotite_darkgreen", (structure.chain_id == "A") & (structure.atom_name == "P")
+snapshot.add_representation(
+    mvs.Spacefill(
+        np.isin(structure.chain_id, ("A", "B")) & is_head,
+        colors=[
+            mvs.Color(
+                biotite.colors["darkgreen"], (structure.chain_id == "A") & is_head
+            ),
+            mvs.Color(
+                biotite.colors["dimorange"], (structure.chain_id == "B") & is_head
+            ),
+        ],
+        size_factor=1.5,
+    )
 )
-pymol_obj.color(
-    "biotite_dimorange", (structure.chain_id == "B") & (structure.atom_name == "P")
-)
-pymol_obj.show(
-    "spheres", np.isin(structure.chain_id, ("A", "B")) & (structure.atom_name == "P")
-)
-# Adjust camera
-pymol_obj.orient()
-pymol_interface.cmd.turn("x", 90)
-pymol_obj.zoom(buffer=-10)
-# Display
-pymol_interface.show((1500, 1000))
+# Adjust camera: Look at the bilayer from the side
+snapshot.camera = mvs.Focus(direction=(0, 1, 0), up=(0, 0, 1))

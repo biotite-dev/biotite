@@ -19,6 +19,7 @@ def setup_script(*args, **kwargs):
     import biotite
     import biotite.database.entrez as entrez
     import biotite.interface.pymol as pymol_interface
+    from biotite.interface.molviewspec import MolView
 
     # Improve readability of large arrays
     np.set_printoptions(precision=2)
@@ -55,3 +56,17 @@ def setup_script(*args, **kwargs):
     # Expose the Biotite colors with the 'biotite_' prefix
     for color_name, color_value in biotite.colors.items():
         pymol_interface.cmd.set_color("biotite_" + color_name, to_rgb(color_value))
+
+    # Display `MolView` objects as interactive canvas in the tutorial
+    try:
+        from IPython import get_ipython
+
+        shell = get_ipython()
+    except ImportError:
+        shell = None
+    if shell is not None:
+        import molview
+
+        shell.display_formatter.formatters["text/html"].for_type(
+            MolView, lambda view: molview.embed_molview(view)[0]
+        )

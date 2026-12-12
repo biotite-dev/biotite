@@ -33,10 +33,13 @@ import numpy as np
 from scipy.stats import spearmanr
 import biotite.application.autodock as autodock
 import biotite.database.rcsb as rcsb
-import biotite.interface.pymol as pymol_interface
+import biotite.interface.molviewspec as mvs
 import biotite.structure as struc
 import biotite.structure.info as info
 import biotite.structure.io.pdbx as pdbx
+
+# The radius around the view axis, where receptor atoms count as occluding
+OCCLUSION_RADIUS = 2.0
 
 # Get the receptor structure
 # and the original 'correct' conformation of the ligand
@@ -156,35 +159,56 @@ ref_ligand = ref_ligand[struc.filter_heavy(ref_ligand)]
 docked_ligand = docked_ligand[struc.filter_heavy(docked_ligand)]
 
 
-# Visualization with PyMOL
+# Visualization with Mol*
 # sphinx_gallery_thumbnail_number = 2
-pymol_receptor = pymol_interface.PyMOLObject.from_structure(receptor)
-pymol_ref_ligand = pymol_interface.PyMOLObject.from_structure(ref_ligand)
-pymol_docked_ligand = pymol_interface.PyMOLObject.from_structure(docked_ligand)
+# molview_image_size = (1500, 600)
+# All molecules are combined into a single structure to show them in the same view
+# Distinct chain IDs ensure that the two ligand conformations are separate molecules
+ref_ligand.chain_id[:] = "R"
+docked_ligand.chain_id[:] = "D"
+system = receptor + ref_ligand + docked_ligand
+is_ref_ligand = system.chain_id == "R"
+is_docked_ligand = system.chain_id == "D"
+view = mvs.MolView.from_atoms(system, "2RTG")
+snapshot = view.snapshots[0]
 # Visualize receptor as surface
-pymol_receptor.show_as("surface")
-pymol_receptor.color("white")
-pymol_interface.cmd.set("surface_quality", 2)
-# Visualize as stick model
-pymol_interface.cmd.set("stick_radius", 0.15)
-pymol_interface.cmd.set("sphere_scale", 0.25)
-pymol_interface.cmd.set("sphere_quality", 4)
+snapshot.add_representation(
+    mvs.Surface(~is_ref_ligand & ~is_docked_ligand, colors=[mvs.Color("white")])
+)
 # The reference is a blue 'shadow'
-pymol_ref_ligand.show("spheres")
-pymol_ref_ligand.color("blue")
-pymol_ref_ligand.set("stick_color", "blue")
-pymol_ref_ligand.set("sphere_transparency", 0.6)
-pymol_ref_ligand.set_bond("stick_transparency", 0.6)
+snapshot.add_representation(
+    mvs.BallAndStick(is_ref_ligand, colors=[mvs.Color("royalblue")], opacity=0.4)
+)
 # Visualize docked model
-pymol_docked_ligand.show("spheres")
-pymol_docked_ligand.color("gray", docked_ligand.element == "C")
-pymol_docked_ligand.set("stick_color", "grey80")
-# Adjust camera
-pymol_docked_ligand.orient()
-pymol_interface.cmd.rotate("y", 180)
-pymol_interface.cmd.rotate("x", -15)
-pymol_docked_ligand.zoom(buffer=-1)
-pymol_interface.cmd.set("depth_cue", 0)
-pymol_interface.cmd.clip("slab", 100)
-# Display
-pymol_interface.show((1500, 600))
+snapshot.add_representation(
+    mvs.BallAndStick(
+        is_docked_ligand,
+        colors=mvs.Color.from_elements(system, is_docked_ligand, {"C": "gray"}),
+    )
+)
+# Adjust camera: Look into the binding pocket from the direction,
+# where the fewest receptor atoms occlude the ligand
+rng = np.random.default_rng(0)
+directions = rng.normal(size=(1000, 3))
+directions /= np.linalg.norm(directions, axis=-1, keepdims=True)
+# Vectors from each ligand atom to each receptor atom
+vectors = receptor.coord[np.newaxis, :, :] - docked_ligand.coord[:, np.newaxis, :]
+# Distance of the receptor atoms along and perpendicular to each view axis
+axial_dist = vectors @ directions.T
+radial_sq_dist = np.sum(vectors**2, axis=-1)[..., np.newaxis] - axial_dist**2
+# Only receptor atoms between the camera and the ligand occlude the ligand
+occlusion = np.sum(
+    (axial_dist < 0) * np.exp(-radial_sq_dist / (2 * OCCLUSION_RADIUS**2)),
+    axis=(0, 1),
+)
+direction = directions[np.argmin(occlusion)]
+# The elongated ligand should be oriented horizontally
+_, _, principal_axes = np.linalg.svd(
+    docked_ligand.coord - struc.centroid(docked_ligand)
+)
+snapshot.camera = mvs.Focus(
+    is_docked_ligand,
+    direction=direction,
+    up=np.cross(principal_axes[0], direction),
+    radius_factor=0.8,
+)
