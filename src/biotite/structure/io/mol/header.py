@@ -16,7 +16,7 @@ class Header:
     """
     The header for connection tables.
 
-    Parameters
+    Attributes
     ----------
     mol_name : str, optional
         The name of the molecule.
@@ -36,11 +36,6 @@ class Header:
         MDL registry number. Maximum length is 6.
     comments : str, optional
         Additional comments.
-
-    Attributes
-    ----------
-    mol_name, initials, program, time, dimensions, scaling_factors, energy, registry_number, comments
-        Same as the parameters.
     """
 
     mol_name: str = ""
