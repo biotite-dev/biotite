@@ -733,7 +733,10 @@ def _parse_inter_residue_bonds(
             if col_name not in atom_site or struct_conn_col_name not in struct_conn:
                 continue
             # Ensure both arrays have the same dtype to allow comparison
-            reference = atom_site[col_name].as_array()
+            # Keep the stored dtype, as e.g. BinaryCIF integer columns do not need
+            # to be converted into strings for matching
+            reference_column = atom_site[col_name]
+            reference = reference_column.as_array(reference_column.data.array.dtype)
             dtype = reference.dtype
             query = struct_conn[struct_conn_col_name].as_array(dtype)
             if np.issubdtype(reference.dtype, str):
@@ -1376,7 +1379,10 @@ def _set_inter_residue_bonds(
     )
     # Write the identifying annotation...
     for col_name in COLUMNS:
-        annot = atom_site[col_name].as_array()
+        # Keep the stored dtype, so that e.g. integer columns are not written as
+        # strings into a BinaryCIF file
+        column = atom_site[col_name]
+        annot = column.as_array(column.data.array.dtype)
         # ...for each bond partner
         for i in range(2):
             atom_indices = bond_array[:, i]

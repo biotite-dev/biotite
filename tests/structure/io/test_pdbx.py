@@ -621,6 +621,30 @@ def test_unequal_lengths(format):
         Category(invalid_category_dict).serialize()
 
 
+@pytest.mark.parametrize("data", [np.array([1, 2, 3]), np.array(["1", "2", "3"])])
+@pytest.mark.parametrize("masked", [False, True])
+def test_bcif_as_array_default_dtype(data, masked):
+    """
+    Check if :meth:`BinaryCIFColumn.as_array()` returns strings by default, like
+    :meth:`CIFColumn.as_array()`, regardless of whether the column is stored as
+    integers or as strings in the *BinaryCIF* file.
+    """
+    if masked:
+        mask = [
+            pdbx.MaskValue.PRESENT,
+            pdbx.MaskValue.INAPPLICABLE,
+            pdbx.MaskValue.MISSING,
+        ]
+    else:
+        mask = None
+    ref_array = pdbx.CIFColumn(["1", "2", "3"], mask).as_array()
+
+    test_array = pdbx.BinaryCIFColumn(data, mask).as_array()
+
+    assert test_array.dtype.kind == "U"
+    assert test_array.tolist() == ref_array.tolist()
+
+
 def test_setting_empty_column():
     """
     Check if setting an empty column raises an exception.

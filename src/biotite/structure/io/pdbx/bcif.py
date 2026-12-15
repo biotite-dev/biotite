@@ -190,6 +190,8 @@ class BinaryCIFColumn(_Component):
     --------
 
     >>> print(BinaryCIFColumn([1, 2, 3]).as_array())
+    ['1' '2' '3']
+    >>> print(BinaryCIFColumn([1, 2, 3]).as_array(None))
     [1 2 3]
     >>> mask = [MaskValue.PRESENT, MaskValue.INAPPLICABLE, MaskValue.MISSING]
     >>> # Mask values are only inserted into string arrays
@@ -263,7 +265,7 @@ class BinaryCIFColumn(_Component):
 
     def as_array(
         self,
-        dtype: np.dtype | type | str | None = None,
+        dtype: np.dtype | type | str | None = str,
         masked_value: str | int | float | None = None,
     ) -> NDArray1[Any, Any]:
         """
@@ -274,9 +276,13 @@ class BinaryCIFColumn(_Component):
 
         Parameters
         ----------
-        dtype : dtype-like, optional
+        dtype : dtype-like or None, optional
             The data type the array should be converted to.
-            By default, the original type is used.
+            By default, a string type is used, as in :meth:`CIFColumn.as_array()`.
+            If ``None``, the type of the stored data is used.
+            Note that this type depends on how the column is encoded in the file,
+            so the same column may be stored as integers in one file and as strings
+            in another one.
         masked_value : str or int or float, optional
             The value that should be used for masked elements, i.e.
             ``MaskValue.INAPPLICABLE`` or ``MaskValue.MISSING``.
@@ -524,7 +530,7 @@ class BinaryCIFBlock(_HierarchicalContainer[BinaryCIFCategory]):
     >>> block["bar"] = BinaryCIFCategory({"another_column": [2, 3]})
     >>> # Access a column
     >>> print(block["bar"]["another_column"].as_array())
-    [2 3]
+    ['2' '3']
     """
 
     def __init__(
