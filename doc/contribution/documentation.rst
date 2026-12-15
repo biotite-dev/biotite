@@ -109,6 +109,36 @@ corresponding code block:
 
 The image file must be stored in the same directory as the example script.
 
+Molecular visualizations
+^^^^^^^^^^^^^^^^^^^^^^^^
+Molecular structures are visualized with the `Mol* <https://molstar.org/>`_ viewer,
+which is embedded into the documentation and downloaded when the documentation is
+built.
+The scene to be shown is described with :mod:`biotite.interface.molviewspec`:
+Each :class:`biotite.interface.molviewspec.MolView` object in an example script
+is automatically displayed as interactive canvas below the code block in which it
+was created or changed.
+For consistency all views are displayed in the same *illustrative* style.
+
+In addition each view is rendered into an image.
+It is shown in place of the canvas, until the canvas is ready, and stays there if
+the browser of the reader is not able to create the canvas.
+The image is also used for the thumbnail of the example.
+The size of the thumbnail in pixels can be adapted by a comment in the code block
+that creates the view, for example
+
+.. code-block:: python
+
+    # molview_image_size = (1500, 600)
+
+This requires a headless browser, which is installed by
+
+.. code-block:: console
+
+    $ playwright install chromium-headless-shell
+
+The ``doc-full`` task of ``pixi`` already includes this step.
+
 Tutorial
 --------
 When adding new content for a broad audience, it is appreciated to update the
@@ -126,6 +156,10 @@ Make sure to add
     .. include:: /tutorial/preamble.rst
 
 at the beginning of the tutorial page.
+
+To display a :class:`biotite.interface.molviewspec.MolView` as interactive canvas
+in the tutorial, put the object in the last line of a code snippet.
+As for the example gallery, this requires a headless browser.
 
 API reference
 -------------

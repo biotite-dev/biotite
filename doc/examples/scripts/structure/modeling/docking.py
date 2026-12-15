@@ -33,7 +33,7 @@ import numpy as np
 from scipy.stats import spearmanr
 import biotite.application.autodock as autodock
 import biotite.database.rcsb as rcsb
-import biotite.interface.pymol as pymol_interface
+import biotite.interface.molviewspec as mvs
 import biotite.structure as struc
 import biotite.structure.info as info
 import biotite.structure.io.pdbx as pdbx
@@ -156,35 +156,37 @@ ref_ligand = ref_ligand[struc.filter_heavy(ref_ligand)]
 docked_ligand = docked_ligand[struc.filter_heavy(docked_ligand)]
 
 
-# Visualization with PyMOL
+# Visualization with Mol*
 # sphinx_gallery_thumbnail_number = 2
-pymol_receptor = pymol_interface.PyMOLObject.from_structure(receptor)
-pymol_ref_ligand = pymol_interface.PyMOLObject.from_structure(ref_ligand)
-pymol_docked_ligand = pymol_interface.PyMOLObject.from_structure(docked_ligand)
+# molview_image_size = (1500, 600)
+# All molecules are combined into a single structure to show them in the same view
+# Distinct chain IDs ensure that the two ligand conformations are separate molecules
+ref_ligand.chain_id[:] = "R"
+docked_ligand.chain_id[:] = "D"
+system = receptor + ref_ligand + docked_ligand
+is_ref_ligand = system.chain_id == "R"
+is_docked_ligand = system.chain_id == "D"
+view = mvs.MolView.from_atoms(system, "2RTG")
+snapshot = view.snapshots[0]
 # Visualize receptor as surface
-pymol_receptor.show_as("surface")
-pymol_receptor.color("white")
-pymol_interface.cmd.set("surface_quality", 2)
-# Visualize as stick model
-pymol_interface.cmd.set("stick_radius", 0.15)
-pymol_interface.cmd.set("sphere_scale", 0.25)
-pymol_interface.cmd.set("sphere_quality", 4)
+snapshot.add_representation(
+    mvs.Surface(~is_ref_ligand & ~is_docked_ligand, colors=[mvs.Color("white")])
+)
 # The reference is a blue 'shadow'
-pymol_ref_ligand.show("spheres")
-pymol_ref_ligand.color("blue")
-pymol_ref_ligand.set("stick_color", "blue")
-pymol_ref_ligand.set("sphere_transparency", 0.6)
-pymol_ref_ligand.set_bond("stick_transparency", 0.6)
+snapshot.add_representation(
+    mvs.BallAndStick(is_ref_ligand, colors=[mvs.Color("royalblue")], opacity=0.4)
+)
 # Visualize docked model
-pymol_docked_ligand.show("spheres")
-pymol_docked_ligand.color("gray", docked_ligand.element == "C")
-pymol_docked_ligand.set("stick_color", "grey80")
-# Adjust camera
-pymol_docked_ligand.orient()
-pymol_interface.cmd.rotate("y", 180)
-pymol_interface.cmd.rotate("x", -15)
-pymol_docked_ligand.zoom(buffer=-1)
-pymol_interface.cmd.set("depth_cue", 0)
-pymol_interface.cmd.clip("slab", 100)
-# Display
-pymol_interface.show((1500, 600))
+snapshot.add_representation(
+    mvs.BallAndStick(
+        is_docked_ligand,
+        colors=mvs.Color.from_elements(system, is_docked_ligand, {"C": "gray"}),
+    )
+)
+# Look into the binding pocket
+snapshot.camera = mvs.Focus(
+    is_docked_ligand,
+    direction=(0.05, 0.65, 0.76),
+    up=(-0.72, -0.47, 0.45),
+    radius_factor=0.8,
+)
