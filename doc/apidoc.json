@@ -34,6 +34,50 @@
         ]
     },
 
+    "biotite.interface.molviewspec" : {
+        "View": [
+            "MolView",
+            "Snapshot"
+        ],
+        "Representations": [
+            "Representation",
+            "Cartoon",
+            "Backbone",
+            "BallAndStick",
+            "Line",
+            "Spacefill",
+            "Surface",
+            "Putty",
+            "Carbohydrate"
+        ],
+        "Colors": [
+            "Color"
+        ],
+        "Labels and tooltips": [
+            "Label",
+            "AtomLabels",
+            "Tooltip"
+        ],
+        "Camera and canvas": [
+            "Camera",
+            "Focus",
+            "Canvas"
+        ],
+        "Primitives": [
+            "Primitive",
+            "Text",
+            "Tube",
+            "Arrow",
+            "Distance",
+            "Angle",
+            "Ellipsoid",
+            "Ellipse",
+            "Box",
+            "Lines",
+            "Mesh"
+        ]
+    },
+
     "biotite.interface.pymol" : {
         "Launching and resetting": [
             "launch_pymol",

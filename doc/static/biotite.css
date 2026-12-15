@@ -56,3 +56,48 @@ div.sphx-glr-download-link-note {
 .sphx-glr-thumbcontainer a.internal {
     font-weight: 400;
 }
+
+
+/* Interactive molecular views */
+div.molview {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin: 1.5em auto;
+    border: 1px solid var(--pst-color-border);
+    border-radius: 0.25rem;
+    overflow: hidden;
+}
+
+/* The canvas and the static image, which covers the canvas until it is ready */
+div.molview > div,
+div.molview > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+div.molview > img {
+    object-fit: contain;
+    background-color: white;
+}
+
+/* Shown while the canvas is created below the static image */
+div.molview:has(> div):has(> img)::after {
+    content: "Loading...";
+    position: absolute;
+    top: 0.5em;
+    left: 0.75em;
+    color: var(--pst-color-text-muted);
+}
+
+/* The canvas is purely controlled via the mouse */
+div.molview .msp-viewport-top-left-controls {
+    display: none;
+}
+
+/* Remove the margins the theme adds to the mouseover label */
+div.molview .msp-highlight-toast-wrapper div {
+    margin: 0;
+}
