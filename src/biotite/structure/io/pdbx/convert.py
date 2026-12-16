@@ -58,11 +58,14 @@ from biotite.structure.io.pdbx.bcif import (
 from biotite.structure.io.pdbx.cif import CIFBlock, CIFCategory, CIFColumn, CIFFile
 from biotite.structure.io.pdbx.component import MaskValue
 from biotite.structure.io.pdbx.encoding import StringArrayEncoding
+from biotite.structure.io.util import merge_special_symmetry
 from biotite.structure.repair import create_continuous_res_ids
 from biotite.structure.residues import (
     get_residue_count,
     get_residue_positions,
+    get_residue_starts,
     get_residue_starts_for,
+    spread_residue_wise,
 )
 from biotite.structure.sse import PSeaElement
 from biotite.structure.transform import RigidTransformation
@@ -127,6 +130,11 @@ COMP_BOND_TYPE_TO_ORDER = {
     bond_type: order for order, bond_type in COMP_BOND_ORDER_TO_TYPE.items()
 }
 CANONICAL_RESIDUE_LIST = canonical_aa_list + canonical_nucleotide_list
+
+# The `atom_site` fields that identify a residue in `pdbx_struct_special_symmetry`
+_SPECIAL_SYMMETRY_FIELDS = ["auth_asym_id", "auth_seq_id"]
+# Temporary annotation that marks atoms of residues at special symmetry positions
+_SPECIAL_SYMMETRY_ANNOTATION = "special_symmetry"
 
 _proteinseq_type_list = ["polypeptide(D)", "polypeptide(L)"]
 _nucleotideseq_type_list = [
@@ -1828,6 +1836,8 @@ def get_assembly(
               Note that this leads to duplicate atoms.
               When this option is chosen, the ``altloc_id`` annotation
               array is added to the returned structure.
+              Overlapping atoms at special symmetry positions are not merged,
+              as their correspondence between symmetry copies is ambiguous.
     extra_fields : list of str, optional
         The strings in the list are entry names, that are
         additionally added as annotation arrays.
@@ -1874,6 +1884,14 @@ def get_assembly(
     The ``box`` attribute of the :class:`AtomArray`/:class:`AtomArrayStack` returned by
     this function has limited meaning, as the assembly is not tied to the unit cell.
 
+    Atoms at special symmetry positions overlap with their own symmetry copies.
+    Hence, for the residues listed in ``pdbx_struct_special_symmetry``, atoms of the
+    same element from different symmetry copies are merged, if they are separated by
+    less than 0.2 Å, unless `altloc` is ``'all'``:
+    Only the atom with the lowest ``sym_id`` is retained and obtains the summed
+    occupancy (capped at 1) and the bonds of the atoms merged into it.
+    The other atoms of such a residue remain in their symmetry copy.
+
     Examples
     --------
 
@@ -1912,7 +1930,7 @@ def get_assembly(
         # The operations apply on asym IDs
         # -> they need to be included to select the correct atoms
         extra_fields_and_asym = extra_fields + ["label_asym_id"]
-    structure = get_structure(
+    structure = _get_structure_with_special_symmetry(
         pdbx_file,
         model,
         data_block,
@@ -1956,6 +1974,7 @@ def get_assembly(
 
     # Sort AtomArray or AtomArrayStack by 'sym_id'
     assembly = assembly[..., np.argsort(assembly.sym_id, kind="stable")]
+    assembly = _merge_special_symmetry(assembly)
 
     # Remove 'label_asym_id', if it was not included in the original
     # user-supplied 'extra_fields'
@@ -1963,6 +1982,81 @@ def get_assembly(
         assembly.del_annotation("label_asym_id")
 
     return assembly
+
+
+def _get_structure_with_special_symmetry(
+    pdbx_file: _PDBxFile,
+    model: int | None,
+    data_block: str | None,
+    altloc: Literal["first", "occupancy", "all"],
+    extra_fields: list[str],
+    use_author_fields: bool,
+    include_bonds: bool,
+) -> AtomArray[Any] | AtomArrayStack[Any, Any]:
+    """
+    Get the structure via :func:`get_structure()`, where the atoms of residues listed in
+    ``pdbx_struct_special_symmetry`` are marked in a temporary annotation.
+
+    The annotation is consumed by :func:`_merge_special_symmetry()`.
+    """
+    block = _get_block(pdbx_file, data_block)
+    special_symmetry = block.get("pdbx_struct_special_symmetry")
+    if (
+        # The correspondence of atoms between symmetry copies would be ambiguous
+        altloc == "all"
+        or any(field not in block["atom_site"] for field in _SPECIAL_SYMMETRY_FIELDS)
+    ):
+        special_symmetry = None
+    id_fields = [] if special_symmetry is None else _SPECIAL_SYMMETRY_FIELDS
+    structure = get_structure(
+        pdbx_file,
+        model,
+        data_block,
+        altloc,
+        extra_fields + id_fields,
+        use_author_fields,
+        include_bonds,
+    )
+
+    special_mask = np.zeros(structure.array_length(), dtype=bool)
+    if special_symmetry is not None:
+        # Compare only one atom per residue, as all atoms of a residue share the IDs
+        residue_starts = get_residue_starts(structure)
+        chain_ids = structure.get_annotation("auth_asym_id")[residue_starts]
+        res_ids = structure.get_annotation("auth_seq_id")[residue_starts]
+        ins_codes = structure.get_annotation("ins_code")[residue_starts]
+        residue_mask = np.zeros(len(residue_starts), dtype=bool)
+        for chain_id, res_id, ins_code in zip(
+            special_symmetry["auth_asym_id"].as_array(str),
+            special_symmetry["auth_seq_id"].as_array(str),
+            special_symmetry["PDB_ins_code"].as_array(str, "")
+            if "PDB_ins_code" in special_symmetry
+            else itertools.repeat(""),
+        ):
+            residue_mask |= (
+                (chain_ids == chain_id) & (res_ids == res_id) & (ins_codes == ins_code)
+            )
+        special_mask = spread_residue_wise(structure, residue_mask)
+    structure.set_annotation(_SPECIAL_SYMMETRY_ANNOTATION, special_mask)
+    for field in id_fields:
+        if field not in extra_fields:
+            structure.del_annotation(field)
+    return structure
+
+
+def _merge_special_symmetry(
+    atoms: AtomArray[Any] | AtomArrayStack[Any, Any],
+    periodic: bool = False,
+) -> AtomArray[Any] | AtomArrayStack[Any, Any]:
+    """
+    Merge the symmetry copies of atoms marked by
+    :func:`_get_structure_with_special_symmetry()` and remove the temporary annotation.
+    """
+    atoms = merge_special_symmetry(
+        atoms, atoms.get_annotation(_SPECIAL_SYMMETRY_ANNOTATION), periodic
+    )
+    atoms.del_annotation(_SPECIAL_SYMMETRY_ANNOTATION)
+    return atoms
 
 
 @overload
@@ -2155,6 +2249,8 @@ def get_unit_cell(
               Note that this leads to duplicate atoms.
               When this option is chosen, the ``altloc_id`` annotation
               array is added to the returned structure.
+              Overlapping atoms at special symmetry positions are not merged,
+              as their correspondence between symmetry copies is ambiguous.
     extra_fields : list of str, optional
         The strings in the list are entry names, that are
         additionally added as annotation arrays.
@@ -2196,6 +2292,12 @@ def get_unit_cell(
         Contains the `sym_id` annotation, which enumerates the copies of the asymmetric
         unit in the unit cell.
 
+    Notes
+    -----
+    Overlapping atoms of residues listed in ``pdbx_struct_special_symmetry`` are
+    merged as in :func:`get_assembly()`, unless `altloc` is ``'all'``.
+    Here, atoms also overlap with the periodic images of other atoms.
+
     Examples
     --------
 
@@ -2211,12 +2313,12 @@ def get_unit_cell(
         raise InvalidFileError("File has no 'symmetry.space_group_name_H-M' field")
     transforms = space_group_transforms(space_group)
 
-    asym = get_structure(
+    asym = _get_structure_with_special_symmetry(
         pdbx_file,
         model,
         data_block,
         altloc,
-        extra_fields,
+        [] if extra_fields is None else list(extra_fields),
         use_author_fields,
         include_bonds,
     )
@@ -2236,7 +2338,8 @@ def get_unit_cell(
     unit_cell.set_annotation(
         "sym_id", np.repeat(np.arange(len(transforms)), asym.array_length())
     )
-    return unit_cell
+    # Symmetry copies of an atom at a special position may be periodic images
+    return _merge_special_symmetry(unit_cell, periodic=True)
 
 
 def get_sse(

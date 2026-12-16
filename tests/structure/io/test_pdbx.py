@@ -760,6 +760,58 @@ def test_assembly_sym_id(pdb_id, assembly_id, symmetric_unit_count):
     assert np.isin(np.diff(assembly.sym_id), [0, 1]).all()
 
 
+@pytest.mark.parametrize("model", [1, None])
+@pytest.mark.parametrize("format", ["pdb", "bcif"])
+@pytest.mark.parametrize(
+    ["pdb_id", "symmetry"],
+    [
+        # Zinc and sulfate on a two-fold axis
+        ("1lu0", "assembly"),
+        ("1lu0", "unit_cell"),
+        # Water on a two-fold axis, but the assembly is only the asymmetric unit
+        ("4p5j", "unit_cell"),
+    ],
+)
+def test_special_symmetry(pdb_id, symmetry, format, model):
+    """
+    In structures with atoms at special symmetry positions, the symmetry copies of
+    these atoms should be merged in the assembly and unit cell:
+    No atoms overlap, while the occupancy and bonds of merged atoms are conserved
+    and the first symmetry copy (i.e. the asymmetric unit) keeps all its atoms.
+    """
+    OVERLAP_CUTOFF = 0.1
+
+    module = pdb if format == "pdb" else pdbx
+    File = pdb.PDBFile if format == "pdb" else pdbx.BinaryCIFFile
+    file = File.read(data_dir("structure") / "pdb" / f"{pdb_id}.{format}")
+    get_copies = module.get_assembly if symmetry == "assembly" else module.get_unit_cell
+
+    asym = module.get_structure(
+        file, model=model, extra_fields=["occupancy"], include_bonds=True
+    )
+    merged = get_copies(
+        file, model=model, extra_fields=["occupancy"], include_bonds=True
+    )
+    n_copies = len(np.unique(merged.sym_id))
+
+    assert merged.array_length() < n_copies * asym.array_length()
+    assert np.count_nonzero(merged.sym_id == 0) == asym.array_length()
+    # Each atom should only have itself within the cutoff distance
+    first_model = merged[0] if model is None else merged
+    cell_list = struc.CellList(
+        first_model, cell_size=1.0, periodic=(symmetry == "unit_cell")
+    )
+    neighbors = cell_list.get_atoms(first_model.coord, radius=OVERLAP_CUTOFF)
+    assert np.all(np.count_nonzero(neighbors != -1, axis=1) == 1)
+    assert merged.occupancy.sum() == pytest.approx(n_copies * asym.occupancy.sum())
+    assert merged.bonds.get_bond_count() == n_copies * asym.bonds.get_bond_count()
+
+    # Keeping all altlocs disables merging, even for atoms without an altloc
+    unmerged = get_copies(file, model=model, altloc="all")
+    all_altlocs = module.get_structure(file, model=model, altloc="all")
+    assert unmerged.array_length() == n_copies * all_altlocs.array_length()
+
+
 @pytest.mark.parametrize("model", [None, 1])
 @pytest.mark.parametrize("center", [False, True])
 def test_unit_cell_trivial(model, center):
