@@ -5,7 +5,6 @@ __all__ = ["PDBFile", "SpaceGroupInfo"]
 
 import copy
 import itertools
-import re
 import warnings
 from collections import defaultdict
 from collections.abc import Iterable
@@ -397,9 +396,9 @@ class PDBFile(RustPDBFile):
         This function receives the data from ``REMARK 350`` records in
         the file.
         Consequently, this remark must be present in the file.
-        Overlapping symmetry copies of residues listed in ``REMARK 375``
-        are merged, retaining atoms from the lower symmetry ID, unless
-        `altloc` is ``'all'``.
+        Atoms of residues listed in ``REMARK 375`` are merged with their
+        overlapping symmetry copies, retaining the atom with the lowest
+        ``sym_id``, unless `altloc` is ``'all'``.
 
         Parameters
         ----------
@@ -571,7 +570,9 @@ class PDBFile(RustPDBFile):
             raise InvalidFileError("Invalid remark 350")
         if altloc == "all":
             return assembly
-        return _merge_atoms_special_symmetry(assembly, self.get_remark(375))
+        return merge_special_symmetry(
+            assembly, _filter_special_symmetry(assembly, self.get_remark(375))
+        )
 
     @overload
     def get_unit_cell(
@@ -605,9 +606,9 @@ class PDBFile(RustPDBFile):
         the file.
         Consequently, this remark must be present in the file, which is
         usually only true for crystal structures.
-        Overlapping symmetry copies of residues listed in ``REMARK 375``
-        are merged, retaining atoms from the lower symmetry ID, unless
-        `altloc` is ``'all'``.
+        Atoms of residues listed in ``REMARK 375`` are merged with their
+        overlapping symmetry copies, retaining the atom with the lowest
+        ``sym_id``, unless `altloc` is ``'all'``.
 
         Parameters
         ----------
@@ -687,7 +688,12 @@ class PDBFile(RustPDBFile):
         unit_cell = _apply_transformations(structure, rotations, translations)
         if altloc == "all":
             return unit_cell
-        return _merge_atoms_special_symmetry(unit_cell, self.get_remark(375))
+        return merge_special_symmetry(
+            unit_cell,
+            _filter_special_symmetry(unit_cell, self.get_remark(375)),
+            # Symmetry copies of an atom at a special position may be periodic images
+            periodic=unit_cell.box is not None,
+        )
 
 
 def _parse_transformations(
@@ -851,28 +857,22 @@ def _check_pdb_compatibility(
             )
 
 
-def _merge_atoms_special_symmetry(
+def _filter_special_symmetry(
     atoms: AtomArray[Any] | AtomArrayStack[Any, Any],
     remark_lines: list[str] | None,
-) -> AtomArray[Any] | AtomArrayStack[Any, Any]:
-    """Merge symmetry copies of residues listed in REMARK 375."""
-    if remark_lines is None:
-        return atoms
-    residue_masks = []
-    for line in remark_lines:
-        # REMARK 375 may include an atom name before the residue identifier.
-        match = re.search(
-            r"(?P<res_name>\S{1,3})\s+?(?P<chain_id>.)(?P<res_id>\s*-?\d+)"
-            r"(?P<ins_code>\S?)\s+LIES ON A SPECIAL POSITION\.",
-            line,
-        )
-        if match is not None:
-            residue_masks.append(
-                (atoms.res_name == match["res_name"])
-                & (atoms.chain_id == match["chain_id"].strip())
-                & (atoms.res_id == int(match["res_id"]))
-                & (atoms.ins_code == match["ins_code"])
+) -> NDArray1[Any, np.bool_]:
+    """
+    Get a mask for the atoms of residues at special symmetry positions,
+    as listed in the given ``REMARK 375`` lines.
+    """
+    mask = np.zeros(atoms.array_length(), dtype=bool)
+    for line in remark_lines or []:
+        if "LIES ON A SPECIAL POSITION" in line:
+            # Column layout: 'ATOM RES CSSEQI'
+            mask |= (
+                (atoms.res_name == line[5:8].strip())
+                & (atoms.chain_id == line[9].strip())
+                & (atoms.res_id == int(line[10:14]))
+                & (atoms.ins_code == line[14].strip())
             )
-    if not residue_masks:
-        return atoms
-    return merge_special_symmetry(atoms, residue_masks)
+    return mask
