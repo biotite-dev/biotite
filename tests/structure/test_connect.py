@@ -3,6 +3,7 @@ import pytest
 import biotite.structure as struc
 import biotite.structure.info as info
 import biotite.structure.io.pdbx as pdbx
+from biotite.structure.connect import _COVALENT_RADII
 from tests.util import data_dir
 
 # Elements supported by `infer_bond_types()`
@@ -46,16 +47,19 @@ def _sample_ccd_residues(size):
     return np.random.default_rng(0).choice(residue_names, size=size).tolist()
 
 
-def _without_overlong_bonds(atoms, max_length=3.0):
+def _without_overlong_bonds(atoms, tolerance):
     """
-    Get the bonds of the given atoms, excluding bonds that are longer than the given
-    maximum length, as these indicate defective coordinates.
+    Exclude CCD bonds whose length exceeds the cutoff for the two elements.
     """
     bond_array = atoms.bonds.as_array()
-    bond_lengths = struc.distance(
-        atoms.coord[bond_array[:, 0]], atoms.coord[bond_array[:, 1]]
+    pairs = bond_array[:, :2]
+    bond_lengths = struc.index_distance(atoms, pairs)
+    radii = np.array(
+        [_COVALENT_RADII.get(element, np.nan) for element in atoms.element],
+        dtype=np.float32,
     )
-    return struc.BondList(atoms.array_length(), bond_array[bond_lengths <= max_length])
+    max_lengths = radii[pairs].sum(axis=1) + tolerance
+    return struc.BondList(atoms.array_length(), bond_array[bond_lengths <= max_lengths])
 
 
 def _without_metal_bonds(atoms):
@@ -200,7 +204,11 @@ def test_canonical_bonds_with_altloc_occupancy(cif_path, expected_bond_indices):
 
 
 @pytest.mark.filterwarnings("ignore:.*coordinates are missing.*")
-@pytest.mark.parametrize("res_name", _sample_ccd_residues(100))
+@pytest.mark.parametrize(
+    "res_name",
+    # The ideal coordinates of A1BEW place the bonded OP5 and H87 atoms 1.87 Å apart
+    sorted(set(_sample_ccd_residues(100)) | {"A1BEW"}),
+)
 def test_connect_via_distances_small_molecules(res_name):
     """
     Expect that the connectivity of small molecules from the CCD is recovered by
@@ -213,12 +221,13 @@ def test_connect_via_distances_small_molecules(res_name):
         pytest.skip("Molecule has missing coordinates")
     # Some CCD entries have defective ideal coordinates, i.e. bonded atoms are far apart
     # -> Such bonds cannot be detected from distances and are removed from the reference
-    ref_atoms.bonds = _without_overlong_bonds(ref_atoms)
+    tolerance = 0.4
+    ref_atoms.bonds = _without_overlong_bonds(ref_atoms, tolerance)
     # Only the connectivity can be detected from distances, not the bond order
     ref_atoms.bonds.remove_bond_order()
 
     test_atoms = ref_atoms.copy()
-    test_atoms.bonds = struc.connect_via_distances(test_atoms)
+    test_atoms.bonds = struc.connect_via_distances(test_atoms, tolerance=tolerance)
 
     # Coordination bonds cannot be told apart from mere proximity by covalent radii:
     # In metal clusters (e.g. iron-sulfur clusters) the metal atoms are within
