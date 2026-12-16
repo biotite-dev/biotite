@@ -36,8 +36,9 @@ At first we will check, which assemblies are available to us.
 # Code source: Patrick Kunzmann
 # License: BSD 3 clause
 
+import biotite
 import biotite.database.rcsb as rcsb
-import biotite.interface.pymol as pymol_interface
+import biotite.interface.molviewspec as mvs
 import biotite.structure as struc
 import biotite.structure.io.pdbx as pdbx
 
@@ -90,10 +91,14 @@ for entity_id, description in zip(
 
 # Show capsid structure as CA spheres to increase rendering speed
 assembly = assembly[assembly.atom_name == "CA"]
-pymol_object = pymol_interface.PyMOLObject.from_structure(assembly)
-pymol_object.color("biotite_dimgreen", assembly.label_entity_id == "1")
-pymol_object.color("biotite_lightorange", assembly.label_entity_id == "2")
-pymol_object.set("sphere_scale", 2.0)
-pymol_object.show_as("spheres")
-pymol_object.zoom(buffer=25)
-pymol_interface.show((1500, 1500))
+view = mvs.MolView.from_atoms(assembly, PDB_ID)
+snapshot = view.snapshots[0]
+snapshot.add_representation(
+    mvs.Spacefill(
+        colors=[
+            mvs.Color(biotite.colors["dimgreen"], assembly.label_entity_id == "1"),
+            mvs.Color(biotite.colors["lightorange"], assembly.label_entity_id == "2"),
+        ],
+        size_factor=2.0,
+    )
+)

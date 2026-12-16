@@ -86,7 +86,7 @@ class Metadata(MutableMapping):
         """
         A metadata key.
 
-        Parameters
+        Attributes
         ----------
         number : int, optional
             number of the field in the database.
@@ -98,11 +98,6 @@ class Metadata(MutableMapping):
             Internal registry number.
         registry_external : str, optional
             External registry number.
-
-        Attributes
-        ----------
-        number, name, registry_internal, registry_external
-            The same as the parameters.
         """
 
         # The characters that can be given as input to `name`
