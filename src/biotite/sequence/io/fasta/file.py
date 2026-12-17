@@ -168,7 +168,7 @@ class FastaFile(TextFile, MutableMapping[str, str]):
 
         header_i = []
         for i, line in enumerate(self.lines):
-            if line[0] == ">":
+            if line.startswith(">"):
                 header_i.append(i)
 
         self._entries = OrderedDict()
