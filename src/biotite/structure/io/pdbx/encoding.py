@@ -436,7 +436,9 @@ class RunLengthEncoding(Encoding):
         elif self.src_size != data.shape[0]:
             raise IndexError("Given source size does not match actual data size")
         type_code = _expect_initialized(self.src_type)
-        return np.asarray(run_length_encode(_safe_cast(data, type_code.to_dtype())))
+        return np.asarray(run_length_encode(_safe_cast(data, np.dtype(
+            type_code.to_dtype()
+        ).newbyteorder('='))))
 
     def decode(
         self, data: NDArray1[K, np.generic] | bytes
@@ -448,7 +450,7 @@ class RunLengthEncoding(Encoding):
             run_length_decode(
                 data.astype(np.int32, copy=False),
                 self.src_size,
-                np.dtype(type_code.to_dtype()),
+                np.dtype(type_code.to_dtype()).newbyteorder('='),
             )
         )
 
@@ -580,6 +582,7 @@ class IntegerPackingEncoding(Encoding):
     ) -> NDArray1[Any, np.generic]:
         if isinstance(data, bytes):
             raise TypeError("This encoding expects an array, not bytes")
+        data = data.astype(data.dtype.newbyteorder('='), copy=False)
         return np.asarray(
             integer_packing_decode(
                 data,
