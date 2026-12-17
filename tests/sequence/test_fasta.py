@@ -7,6 +7,17 @@ import biotite.sequence.io.fasta as fasta
 from tests.util import data_dir
 
 
+def test_empty_sequence_after_edit():
+    """Rebuilding the header index must preserve empty sequences."""
+    file = fasta.FastaFile()
+    file["empty"] = ""
+    file["other"] = "ACGT"
+    file["other"] = "TGCA"
+    assert dict(file.items()) == {"empty": "", "other": "TGCA"}
+    del file["other"]
+    assert dict(file.items()) == {"empty": ""}
+
+
 def test_access_low_level():
     path = data_dir("sequence") / "nuc.fasta"
     file = fasta.FastaFile.read(path)
