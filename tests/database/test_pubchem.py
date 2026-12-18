@@ -214,3 +214,36 @@ def test_search_identity(from_atoms):
     cids = pubchem.search(query)
 
     assert cids == [CID]
+
+
+@pytest.mark.parametrize(
+    "query_type", [pubchem.SuperstructureQuery, pubchem.SubstructureQuery]
+)
+def test_super_and_substructure_options(query_type):
+    """
+    Passing optional search flags to ``SuperstructureQuery`` or
+    ``SubstructureQuery`` should update ``search_options()`` and
+    ``get_params()`` without mutating ``kwargs`` during iteration.
+    """
+    query = query_type(
+        cid=2244,
+        number=5,
+        match_charges=True,
+        strip_hydrogen=True,
+        stereo="exact",
+    )
+
+    options = query.search_options()
+    assert options["match_charges"] is True
+    assert options["strip_hydrogen"] is True
+    assert options["stereo"] == "exact"
+    assert options["match_tautomers"] is False
+
+    params = query.get_params()
+    assert params["MaxRecords"] == 5
+    assert params["MatchCharges"] is True
+    assert params["StripHydrogen"] is True
+    assert params["Stereo"] == "exact"
+
+    with pytest.raises(TypeError, match="invalid keyword argument"):
+        query_type(cid=2244, match_charges=True, unknown_option=True)
