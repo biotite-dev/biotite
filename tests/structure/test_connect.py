@@ -3,6 +3,7 @@ import pytest
 import biotite.structure as struc
 import biotite.structure.info as info
 import biotite.structure.io.pdbx as pdbx
+from biotite.structure.connect import _COVALENT_RADII
 from tests.util import data_dir
 
 # Elements supported by `infer_bond_types()`
@@ -46,16 +47,20 @@ def _sample_ccd_residues(size):
     return np.random.default_rng(0).choice(residue_names, size=size).tolist()
 
 
-def _without_overlong_bonds(atoms, max_length=3.0):
+def _without_overlong_bonds(atoms):
     """
-    Get the bonds of the given atoms, excluding bonds that are longer than the given
-    maximum length, as these indicate defective coordinates.
+    Exclude CCD bonds whose length exceeds the cutoff for the two elements.
     """
+    TOLERANCE = 0.4  # Default tolerance of `connect_via_distances()` in Å
     bond_array = atoms.bonds.as_array()
-    bond_lengths = struc.distance(
-        atoms.coord[bond_array[:, 0]], atoms.coord[bond_array[:, 1]]
+    pairs = bond_array[:, :2]
+    bond_lengths = struc.index_distance(atoms, pairs)
+    radii = np.array(
+        [_COVALENT_RADII.get(element, np.nan) for element in atoms.element],
+        dtype=np.float32,
     )
-    return struc.BondList(atoms.array_length(), bond_array[bond_lengths <= max_length])
+    max_lengths = radii[pairs].sum(axis=1) + TOLERANCE
+    return struc.BondList(atoms.array_length(), bond_array[bond_lengths <= max_lengths])
 
 
 def _without_metal_bonds(atoms):
