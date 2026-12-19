@@ -192,7 +192,7 @@ jobs:
           python -c 'import sys; assert sys.byteorder == "big"'
           # Use Ubuntu's NumPy and Cython to build biotraj from source.
           CFLAGS="-O1 -g0" pip install --no-build-isolation dist/*.whl
-          ${CIBW_TEST_COMMAND//\{project\}/\/project}
+          python -m ${CIBW_TEST_COMMAND//\{project\}/\/project}
           EOF
 
 
