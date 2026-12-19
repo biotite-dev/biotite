@@ -59,25 +59,28 @@ class KerasifyParser:
     def __init__(self, file: io.BufferedIOBase) -> None:
         self.file = file
         self.buffer = bytearray(1024)
-        (self.n_layers,) = self._get("I")
+        # The bundled Foldseek model stores integers and floats in little-endian order.
+        (self.n_layers,) = self._get("<I")
 
     def read(self) -> Layer | None:
         if self.n_layers == 0:
             return None
 
         self.n_layers -= 1
-        layer_type = LayerType(self._get("I")[0])
+        layer_type = LayerType(self._get("<I")[0])
         if layer_type == LayerType.DENSE:
-            (w0,) = self._get("I")
-            (w1,) = self._get("I")
-            (b0,) = self._get("I")
+            (w0,) = self._get("<I")
+            (w1,) = self._get("<I")
+            (b0,) = self._get("<I")
             weights = (
-                np.frombuffer(self._read(f"={w0 * w1}f"), dtype="f4")
+                np.frombuffer(self._read(f"<{w0 * w1}f"), dtype="<f4")
                 .reshape(w0, w1)
-                .copy()
+                .astype(np.float32)
             )
-            biases = np.frombuffer(self._read(f"={b0}f"), dtype="f4").copy()
-            activation = ActivationType(self._get("I")[0])
+            biases = np.frombuffer(self._read(f"<{b0}f"), dtype="<f4").astype(
+                np.float32
+            )
+            activation = ActivationType(self._get("<I")[0])
             if activation not in (ActivationType.LINEAR, ActivationType.RELU):
                 raise NotImplementedError(
                     f"Unsupported activation type: {activation!r}"

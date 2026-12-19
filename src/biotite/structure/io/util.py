@@ -65,6 +65,7 @@ def convert_unicode_to_uint32(
         raise TypeError("Expected unicode string array")
     length = array.shape[0]
     n_char = dtype.itemsize // 4
+    array = array.astype(dtype.newbyteorder("="), copy=False)
     return np.frombuffer(array, dtype=np.uint32).reshape(length, n_char)  # pyright: ignore[reportReturnType]
 
 
@@ -91,5 +92,5 @@ def convert_uint32_to_unicode(
         raise ValueError("Expected 2D array")
     length, n_char = array.shape
     return np.frombuffer(
-        array.astype(np.uint32, copy=False).tobytes(), dtype=f"<U{n_char}"
+        array.astype(np.uint32, copy=False).tobytes(), dtype=f"U{n_char}"
     )
