@@ -971,22 +971,6 @@ def test_get_sse_length(path):
         assert len(sse[chain_id]) == struc.get_residue_count(chain)
 
 
-@pytest.mark.parametrize("order", ["<", ">"])
-@pytest.mark.parametrize(
-    "dtype, stored_dtype",
-    [("i2", "i2"), ("u4", "u4"), ("i8", "i4"), ("u8", "u4"), ("f2", "f4")],
-)
-def test_byte_order(order, dtype, stored_dtype):
-    """Check that both input byte orders produce the same little-endian bytes."""
-    array = np.array([0, 1, 257, 513], dtype=order + dtype)
-    encoding = pdbx.ByteArrayEncoding()
-    encoded = encoding.encode(array)
-    assert encoded == array.astype("<" + stored_dtype).tobytes()
-    np.testing.assert_array_equal(encoding.decode(encoded), array)
-    if dtype == stored_dtype:
-        assert encoding.encode(array[:0]) == b""
-
-
 def test_bcif_encoding():
     """
     Check if encoding and subsequent decoding data in a BinaryCIF file

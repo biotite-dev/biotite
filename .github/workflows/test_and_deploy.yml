@@ -177,22 +177,18 @@ jobs:
       - uses: docker/setup-qemu-action@v3
         with:
           platforms: s390x
-      - name: Run the wheel tests on big-endian Ubuntu
+      - name: Test BinaryCIF and the 3Di model on big-endian Ubuntu
+        # These modules read little-endian binary data directly. Keep the
+        # emulated suite focused, as the full run takes over an hour.
         run: |
           docker run --rm -i --platform linux/s390x -v "$PWD:/project" -w /project \
-            -e CIBW_TEST_COMMAND ubuntu:26.04 bash -ex <<'EOF'
-          export DEBIAN_FRONTEND=noninteractive
+            ubuntu:26.04 bash -ex <<'EOF'
           apt-get update
           apt-get install -y --no-install-recommends \
-            gcc libc6-dev python3-dev python3-venv python3-setuptools python3-setuptools-scm \
-            cython3 python3-wheel python3-numpy python3-scipy python3-msgpack python3-networkx \
-            python3-packaging python3-requests python3-pytest python3-pytest-benchmark ca-certificates
-          python3 -m venv --system-site-packages /tmp/venv
-          source /tmp/venv/bin/activate
-          python -c 'import sys; assert sys.byteorder == "big"'
-          # Use Ubuntu's NumPy and Cython to build biotraj from source.
-          CFLAGS="-O1 -g0" pip install --no-build-isolation dist/*.whl
-          python -m ${CIBW_TEST_COMMAND//\{project\}/\/project}
+            python3-installer python3-numpy python3-msgpack python3-networkx python3-pytest-xdist
+          python3 -c 'import sys; assert sys.byteorder == "big"'
+          python3 -m installer dist/*.whl
+          python3 -m pytest -n 4 tests/structure/io/test_pdbx.py tests/structure/alphabet/test_i3d.py
           EOF
 
 
