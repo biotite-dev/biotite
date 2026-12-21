@@ -29,7 +29,11 @@ from biotite.structure.error import (
 from biotite.structure.filter import filter_nucleotides
 from biotite.structure.hbond import hbond
 from biotite.structure.info.standardize import standardize_order
-from biotite.structure.residues import get_residue_masks, get_residue_starts_for
+from biotite.structure.residues import (
+    get_residue_masks,
+    get_residue_starts,
+    get_residue_starts_for,
+)
 from biotite.structure.superimpose import superimpose
 from biotite.structure.util import distance, norm_vector
 from biotite.typing import C2, C3, XYZ, K, N, NDArray1, NDArray2
@@ -727,50 +731,31 @@ def base_stacking(
     # Contains the plausible pairs of stacked bases
     stacked_bases = []
 
-    # Get the residue masks for each residue
-    base_masks = get_residue_masks(atom_array, stacking_candidates.flatten())
+    # A base is usually part of multiple candidates
+    # -> match each base to its standard base only once
+    std_vectors = {
+        start: _match_base(base, min_atoms_per_base)
+        for start, base in _get_residues(atom_array, stacking_candidates).items()
+    }
 
-    # Group every two masks together for easy iteration (each 'row' is
-    # respective to a row in ``stacking_candidates``)
-    base_masks = base_masks.reshape(
-        (stacking_candidates.shape[0], 2, atom_array.shape[0])
-    )
-
-    for (base1_index, base2_index), (base1_mask, base2_mask) in zip(
-        stacking_candidates, base_masks
-    ):
-        bases = (atom_array[base1_mask], atom_array[base2_mask])
-
-        # A list containing ndarray for each base with transformed
-        # vectors from the standard base reference frame to the
-        # structures' coordinates. The layout is as follows:
+    for base1_index, base2_index in stacking_candidates:
+        # The transformed vectors from the standard base reference frame
+        # to the structures' coordinates for each base.
+        # The layout is as follows:
         #
         # [Origin coordinates]
         # [Base normal vector]
         # [SCHNAaP origin coordinates]
         # [Aromatic Ring Center coordinates]
-        transformed_std_vectors: list[np.ndarray | None] = [None, None]
+        vectors1 = std_vectors[base1_index]
+        vectors2 = std_vectors[base2_index]
 
-        # Generate the data necessary for analysis of each base.
-        for i in range(2):
-            base_tuple = _match_base(bases[i], min_atoms_per_base)
-
-            if base_tuple is None:
-                break
-
-            transformed_std_vectors[i] = base_tuple
-
-        if any(vectors is None for vectors in transformed_std_vectors):
+        if vectors1 is None or vectors2 is None:
             # At least one of the bases could not be mapped
             continue
 
-        normal_vectors = np.vstack(
-            (transformed_std_vectors[0][1], transformed_std_vectors[1][1])  # pyright: ignore[reportOptionalSubscript]
-        )
-        aromatic_ring_centers = [
-            transformed_std_vectors[0][3:],  # pyright: ignore[reportOptionalSubscript]
-            transformed_std_vectors[1][3:],  # pyright: ignore[reportOptionalSubscript]
-        ]
+        normal_vectors = np.vstack((vectors1[1], vectors2[1]))
+        aromatic_ring_centers = [vectors1[3:], vectors2[3:]]
 
         # Check if the base pairs are stacked.
         stacked = _check_base_stacking(aromatic_ring_centers, normal_vectors)
@@ -922,22 +907,24 @@ def base_pairs(
     # Contains the number of hydrogens for each plausible base pair
     basepairs_hbonds = []
 
-    # Get the residue masks for each residue
-    base_masks = get_residue_masks(nucleosides, basepair_candidates.flatten())
+    # A base is usually part of multiple candidates
+    # -> match each base to its standard base only once
+    bases = _get_residues(nucleosides, basepair_candidates)
+    std_vectors = {
+        start: _match_base(base, min_atoms_per_base) for start, base in bases.items()
+    }
 
-    # Group every two masks together for easy iteration (each 'row' is
-    # respective to a row in ``basepair_candidates``)
-    base_masks = base_masks.reshape(
-        (basepair_candidates.shape[0], 2, nucleosides.shape[0])
-    )
+    for (base1_index, base2_index), n_o_pairs in zip(basepair_candidates, n_o_matches):
+        vectors1 = std_vectors[base1_index]
+        vectors2 = std_vectors[base2_index]
 
-    for (base1_index, base2_index), (base1_mask, base2_mask), n_o_pairs in zip(
-        basepair_candidates, base_masks, n_o_matches
-    ):
-        base1 = nucleosides[base1_mask]
-        base2 = nucleosides[base2_mask]
+        if vectors1 is None or vectors2 is None:
+            # At least one of the bases could not be mapped
+            continue
 
-        hbonds = _check_dssr_criteria((base1, base2), min_atoms_per_base, unique)
+        hbonds = _check_dssr_criteria(
+            (bases[base1_index], bases[base2_index]), (vectors1, vectors2)
+        )
 
         # If no hydrogens are present use the number N/O pairs to
         # decide between multiple pairing possibilities.
@@ -987,8 +974,9 @@ def base_pairs(
 
 def _check_dssr_criteria(
     basepair: tuple[AtomArray[Any], AtomArray[Any]],
-    min_atoms_per_base: int,
-    unique: bool,
+    std_vectors: tuple[
+        NDArray2[Any, XYZ, np.floating], NDArray2[Any, XYZ, np.floating]
+    ],
 ) -> int | None:
     """
     Check the DSSR criteria of a potential base pair.
@@ -997,50 +985,30 @@ def _check_dssr_criteria(
     ----------
     basepair : tuple (AtomArray, AtomArray)
         The two bases to check the criteria for as :class:`AtomArray`.
-    min_atoms_per_base : int
-        The number of atoms a nucleotide's base must have to be
-        considered a candidate for a base pair.
-    unique : bool
-        If ``True``, the shortest hydrogen bond length between the bases
-        is calculated for plausible base pairs.
+    std_vectors : tuple (ndarray, ndarray)
+        The transformed standard vectors of the two bases, as returned by
+        :func:`_match_base()`.
 
     Returns
     -------
     satisfied : int
-        `> 0` if the base pair satisfies the criteria and `-1`,
-        if it does not.
-        If unique is ``True``, the number of hydrogen bonds is
-        returned for plausible base pairs.
+        The number of hydrogen bonds, if the base pair satisfies the
+        criteria and `-1`, if it does not.
+        ``None``, if the criteria are satisfied, but the hydrogen bonds
+        cannot be counted, as the bases do not contain hydrogen atoms.
     """
 
-    # A list containing ndarray for each base with transformed
-    # vectors from the standard base reference frame to the structures'
-    # coordinates. The layout is as follows:
+    # The layout of the vectors for each base is as follows:
     #
     # [Origin coordinates]
     # [Base normal vector]
     # [SCHNAaP origin coordinates]
     # [Aromatic Ring Center coordinates]
-    transformed_std_vectors: list[np.ndarray | None] = [None, None]
-
-    # Generate the data necessary for analysis of each base.
-    for i in range(2):
-        transformed_std_vectors[i] = _match_base(basepair[i], min_atoms_per_base)
-
-        if transformed_std_vectors[i] is None:
-            return -1
-
-    origins = np.vstack((transformed_std_vectors[0][0], transformed_std_vectors[1][0]))  # pyright: ignore[reportOptionalSubscript]
-    normal_vectors = np.vstack(
-        (transformed_std_vectors[0][1], transformed_std_vectors[1][1])  # pyright: ignore[reportOptionalSubscript]
-    )
-    schnaap_origins = np.vstack(
-        (transformed_std_vectors[0][2], transformed_std_vectors[1][2])  # pyright: ignore[reportOptionalSubscript]
-    )
-    aromatic_ring_centers = [
-        transformed_std_vectors[0][3:],  # pyright: ignore[reportOptionalSubscript]
-        transformed_std_vectors[1][3:],  # pyright: ignore[reportOptionalSubscript]
-    ]
+    vectors1, vectors2 = std_vectors
+    origins = np.vstack((vectors1[0], vectors2[0]))
+    normal_vectors = np.vstack((vectors1[1], vectors2[1]))
+    schnaap_origins = np.vstack((vectors1[2], vectors2[2]))
+    aromatic_ring_centers = [vectors1[3:], vectors2[3:]]
 
     # Criterion 1: Distance between origins <=15 Å
     if not (distance(origins[0], origins[1]) <= 15):
@@ -1402,6 +1370,32 @@ def _filter_base_atoms(atom_array: AtomArray[N]) -> NDArray1[N, np.bool_]:
     """
     # The names of sugar atoms end with a prime
     return ~np.char.endswith(atom_array.atom_name, "'")
+
+
+def _get_residues(
+    atom_array: AtomArray[N],
+    residue_starts: NDArray2[K, C2, np.integer],
+) -> dict[int, AtomArray[Any]]:
+    """
+    Get the residues that start at the given indices.
+
+    Parameters
+    ----------
+    atom_array : AtomArray, shape=(n,)
+        The :class:`AtomArray` to get the residues from.
+    residue_starts : ndarray, dtype=int, shape=(k,2)
+        The first atom index of each residue.
+        May contain duplicates.
+
+    Returns
+    -------
+    residues : dict (int -> AtomArray)
+        The residue for each unique start index.
+    """
+    all_starts = get_residue_starts(atom_array, add_exclusive_stop=True)
+    starts = np.unique(residue_starts)
+    stops = all_starts[np.searchsorted(all_starts, starts) + 1]
+    return {start: atom_array[start:stop] for start, stop in zip(starts, stops)}
 
 
 def _get_proximate_residues(
