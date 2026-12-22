@@ -20,9 +20,7 @@ def test_reject_empty_sequence(chars_per_line, empty_sequence):
 
     stream = io.StringIO()
     with pytest.raises(ValueError, match="Sequence must not be empty"):
-        fasta.FastaFile.write_iter(
-            stream, [("empty", empty_sequence)], chars_per_line
-        )
+        fasta.FastaFile.write_iter(stream, [("empty", empty_sequence)], chars_per_line)
     assert stream.getvalue() == ""
 
 
