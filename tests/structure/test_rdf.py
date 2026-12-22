@@ -183,3 +183,33 @@ def test_rdf_normalized():
 
     bins, g_r = rdf(oxygen.coord, oxygen, interval=interval, bins=n_bins, periodic=True)
     assert np.allclose(g_r[-10:], np.ones(10), atol=0.1)
+
+
+def test_rdf_use_cell_list_equivalence():
+    """
+    The RDF result must not depend on whether a cell list is used for
+    finding the considered atom pairs.
+    """
+    stack = gro.GROFile.read(TEST_FILE).get_structure()
+    oxygen = stack[:, stack.atom_name == "OW"]
+
+    for periodic in (False, True):
+        for interval in ((0, 5), (0, 13)):
+            bins_cl, g_r_cl = rdf(
+                oxygen.coord,
+                oxygen,
+                interval=interval,
+                bins=50,
+                periodic=periodic,
+                use_cell_list=True,
+            )
+            bins_bf, g_r_bf = rdf(
+                oxygen.coord,
+                oxygen,
+                interval=interval,
+                bins=50,
+                periodic=periodic,
+                use_cell_list=False,
+            )
+            assert np.array_equal(bins_cl, bins_bf)
+            assert np.array_equal(g_r_cl, g_r_bf)
