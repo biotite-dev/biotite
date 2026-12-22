@@ -186,11 +186,8 @@ jobs:
           platforms: linux/s390x
           tags: biotite-s390x
           load: true
-          # Share the dependency layers from main without caching a copy per PR.
           cache-from: type=gha,scope=biotite-s390x
-          cache-to: >-
-            ${{ github.event_name == 'push' && github.ref_name == 'main'
-                && 'type=gha,scope=biotite-s390x,ignore-error=true' || '' }}
+          cache-to: type=gha,scope=biotite-s390x,ignore-error=true
       - name: Test BinaryCIF and the 3Di model on big-endian Ubuntu
         # These modules read little-endian binary data directly. Keep the
         # emulated suite focused, as the full run takes over an hour.
