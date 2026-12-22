@@ -54,3 +54,8 @@ When a test is warranted:
   suited for.
 - Every test has a docstring that says what it checks and how.
 - It should be clear in assertion, why we expect the assertion to be true.
+
+## Releases
+
+- To write the release notes for a new release, follow the
+  [`release-notes` skill](.agents/skills/release-notes/SKILL.md).
