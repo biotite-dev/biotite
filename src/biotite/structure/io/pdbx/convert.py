@@ -582,16 +582,17 @@ def _fill_annotations(
     # Special handling for `res_id`, as the `label_seq_id` is equal (`.`) for all
     # hetero residues, which makes distinguishing subsequent residues from another
     # difficult (https://github.com/biotite-dev/biotite/issues/553)
-    res_id = _get_or_fallback(
-        atom_site, f"{prefix}_seq_id", f"{alt_prefix}_seq_id"
-    ).as_array(int, -1)
-    if not use_author_fields and "auth_seq_id" in atom_site:
+    seq_id = _get_or_fallback(atom_site, f"{prefix}_seq_id", f"{alt_prefix}_seq_id")
+    res_id = seq_id.as_array(int, -1)
+    # Check the mask instead of looking for `-1`, as this is a valid residue ID
+    if not use_author_fields and "auth_seq_id" in atom_site and seq_id.mask is not None:
         # Therefore, the `auth_seq_id` is still used to determine residue starts
         # in `create_continuous_res_ids()`, even if `use_author_fields = False`.
         res_id_for_residue_starts = atom_site["auth_seq_id"].as_array(int, -1)
         array.set_annotation("res_id", res_id_for_residue_starts)
         fallback_res_ids = create_continuous_res_ids(array)
-        array.set_annotation("res_id", np.where(res_id == -1, fallback_res_ids, res_id))
+        is_missing = seq_id.mask.array != MaskValue.PRESENT
+        array.set_annotation("res_id", np.where(is_missing, fallback_res_ids, res_id))
     else:
         array.set_annotation("res_id", res_id)
 
