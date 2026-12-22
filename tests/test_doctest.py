@@ -151,6 +151,7 @@ TEST_PARAMETERS = [
         ),
     ),
     pytest.param("biotite.interface.rdkit"),
+    pytest.param("biotite.interface.molviewspec"),
 ]
 
 

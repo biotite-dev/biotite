@@ -24,7 +24,7 @@ class ThrottleStatus:
     that halts the execution for a short time at high loads to ensure
     adherence to *PubChem* usage policies.
 
-    Parameters
+    Attributes
     ----------
     count : float
         A value between 0 and (typically) 1 that indicates the current
@@ -38,11 +38,6 @@ class ThrottleStatus:
         A value between 0 and (typically) 1 that indicates the current
         general load of the server.
         If the value exceeds 1, the server is overloaded.
-
-    Attributes
-    ----------
-    count, time, service : float
-        Read-only attributes for the parameters given above.
     """
 
     count: float

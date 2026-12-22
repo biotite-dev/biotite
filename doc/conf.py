@@ -1,5 +1,6 @@
 __author__ = "Patrick Kunzmann"
 
+import os
 import sys
 import warnings
 from os.path import dirname, join, realpath
@@ -18,9 +19,14 @@ PACKAGE_PATH = join(dirname(DOC_PATH), "src")
 sys.path.insert(0, DOC_PATH)
 # The figures of doctests require the doctest environment from the tests
 sys.path.append(dirname(DOC_PATH))
+# The Jupyter kernels running the tutorial code require these modules as well
+os.environ["PYTHONPATH"] = os.pathsep.join(
+    [DOC_PATH] + os.environ.get("PYTHONPATH", "").split(os.pathsep)
+).rstrip(os.pathsep)
 import apidoc
 import bibliography
 import doctestplot
+import molview
 import preamble
 import scraper
 import switcher
@@ -32,6 +38,7 @@ matplotlib.rcdefaults()
 # Pregeneration of files
 apidoc.create_api_doc(PACKAGE_PATH, join(DOC_PATH, "apidoc"))
 switcher.create_switcher_json(join("static", "switcher.json"), "v0.41.0", n_versions=5)
+molview.download_molstar(join(DOC_PATH, "static", "molstar"))
 
 # Use custom citation style
 pybtex.plugin.register_plugin("pybtex.style.formatting", "ieee", bibliography.IEEEStyle)
@@ -82,8 +89,14 @@ exclude_patterns = [
     # Execution times are not reported to the user
     "sg_execution_times.rst",
 ]
-# Do not run tutorial code if gallery generation is disabled
-if "plot_gallery=0" in sys.argv:
+# Do not run tutorial code if gallery generation is disabled,
+# e.g. via '-D plot_gallery=0' or '-D plot_gallery=False'
+_plot_gallery = [
+    arg.removeprefix("-D").split("=", 1)[1]
+    for arg in sys.argv
+    if arg.removeprefix("-D").startswith("plot_gallery=")
+]
+if _plot_gallery and _plot_gallery[-1].lower() in ("0", "false"):
     exclude_patterns.append("tutorial/**/*.rst")
 
 pygments_style = "sphinx"
@@ -117,6 +130,7 @@ html_theme = "pydata_sphinx_theme"
 
 html_static_path = ["static"]
 html_css_files = ["biotite.css", "fonts.css"]
+html_js_files = ["molview.js"]
 html_title = "Biotite"
 html_logo = "static/assets/general/biotite_logo.svg"
 html_favicon = "static/assets/general/biotite_icon_32p.png"
@@ -201,7 +215,7 @@ sphinx_gallery_conf = {
     "image_scrapers": (
         "matplotlib",
         scraper.static_image_scraper,
-        scraper.pymol_scraper,
+        scraper.molview_scraper,
     ),
     "matplotlib_animations": True,
     "image_srcset": ["2x"],
@@ -218,3 +232,4 @@ sphinx_gallery_conf = {
 def setup(app):
     app.connect("autodoc-skip-member", apidoc.skip_nonrelevant)
     app.connect("autodoc-process-docstring", doctestplot.plot_doctest)
+    app.connect("html-page-context", molview.resolve_static_path)
