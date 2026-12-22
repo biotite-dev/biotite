@@ -177,19 +177,28 @@ jobs:
       - uses: docker/setup-qemu-action@v3
         with:
           platforms: s390x
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the big-endian test environment
+        uses: docker/build-push-action@v7
+        with:
+          context: .github/docker
+          file: .github/docker/s390x.Dockerfile
+          platforms: linux/s390x
+          tags: biotite-s390x
+          load: true
+          # Share the dependency layers from main without caching a copy per PR.
+          cache-from: type=gha,scope=biotite-s390x
+          cache-to: >-
+            ${{ github.event_name == 'push' && github.ref_name == 'main'
+                && 'type=gha,scope=biotite-s390x,ignore-error=true' || '' }}
       - name: Test BinaryCIF and the 3Di model on big-endian Ubuntu
         # These modules read little-endian binary data directly. Keep the
         # emulated suite focused, as the full run takes over an hour.
         run: |
-          docker run --rm -i --platform linux/s390x -v "$PWD:/project" -w /project \
-            ubuntu:26.04 bash -ex <<'EOF'
-          apt-get update
-          apt-get install -y --no-install-recommends \
-            python3-installer python3-numpy python3-msgpack python3-networkx python3-pytest-xdist
-          python3 -c 'import sys; assert sys.byteorder == "big"'
-          python3 -m installer dist/*.whl
-          python3 -m pytest -n 4 tests/structure/io/test_pdbx.py tests/structure/alphabet/test_i3d.py
-          EOF
+          docker run --rm --platform linux/s390x -v "$PWD:/project" biotite-s390x bash -ec '
+            python3 -m installer dist/*.whl
+            python3 -m pytest -n 4 tests/structure/io/test_pdbx.py tests/structure/alphabet/test_i3d.py
+          '
 
 
   sdist:
