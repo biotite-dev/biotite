@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 import biotite.sequence as seq
 import biotite.sequence.align as align
+from benchmarks.sequence.align import kmer_data
 
 N_SEQUENCES = 100
 
@@ -18,6 +19,16 @@ indexing_tables = pytest.mark.parametrize(
 )
 
 
+@pytest.fixture(scope="module", params=kmer_data.NUCLEOTIDE_KMER_ALPHABETS)
+def kmer_alphabet(request):
+    return request.param
+
+
+@pytest.fixture(scope="module")
+def kmer_code(kmer_alphabet):
+    return kmer_alphabet.create_kmers(kmer_data.NUCLEOTIDE_CODE)
+
+
 @pytest.fixture(
     scope="module",
     params=[
@@ -30,7 +41,7 @@ indexing_tables = pytest.mark.parametrize(
 )
 def kmer_table(kmer_alphabet, request):
     seq_codes = np.random.default_rng(0).integers(
-        len(seq.NucleotideSequence.alphabet_unambiguous),
+        len(kmer_data.NUCLEOTIDE_ALPHABET),
         size=(N_SEQUENCES, 1000),
         dtype=np.uint8,
     )
@@ -41,7 +52,7 @@ def kmer_table(kmer_alphabet, request):
 @pytest.fixture(scope="module")
 def query_code():
     return np.random.default_rng(1).integers(
-        len(seq.NucleotideSequence.alphabet_unambiguous), size=1000, dtype=np.uint8
+        len(kmer_data.NUCLEOTIDE_ALPHABET), size=1000, dtype=np.uint8
     )
 
 
@@ -52,9 +63,9 @@ def query_kmers(kmer_alphabet, query_code):
 
 @indexing_tables
 @pytest.mark.benchmark
-def benchmark_indexing_from_sequences(kmer_alphabet, seq_code, table_type, kwargs):
+def benchmark_indexing_from_sequences(kmer_alphabet, table_type, kwargs):
     sequence = seq.NucleotideSequence()
-    sequence.code = seq_code
+    sequence.code = kmer_data.NUCLEOTIDE_CODE
     sequences = [sequence] * N_SEQUENCES
     table_type.from_sequences(
         kmer_alphabet.k, sequences, spacing=kmer_alphabet.spacing, **kwargs
@@ -63,8 +74,8 @@ def benchmark_indexing_from_sequences(kmer_alphabet, seq_code, table_type, kwarg
 
 @indexing_tables
 @pytest.mark.benchmark
-def benchmark_indexing_from_kmers(kmer_alphabet, seq_code, table_type, kwargs):
-    kmers = [kmer_alphabet.create_kmers(seq_code)] * N_SEQUENCES
+def benchmark_indexing_from_kmers(kmer_alphabet, table_type, kwargs):
+    kmers = [kmer_alphabet.create_kmers(kmer_data.NUCLEOTIDE_CODE)] * N_SEQUENCES
     table_type.from_kmers(kmer_alphabet, kmers, **kwargs)
 
 
