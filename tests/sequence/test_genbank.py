@@ -254,6 +254,7 @@ def _random_qualifier_value(seed):
         {"note": 'first "value"\nsecond "value"'},
         {"note": 'not a /gene="abc" qualifier'},
         {"pseudo": None, "note": 'the "abc" gene', "gene": "abc"},
+        {"pseudo": None},
         {"translation": "MATLTAKNLAKAYKGRRVVEDVSLTVNSGEIVGLLGPNGAGKTT"},
     ]
     + [{"note": _random_qualifier_value(seed)} for seed in range(20)],
@@ -296,6 +297,17 @@ def test_qualifier_roundtrip(qual):
                 "codon_start": "1",
             },
         ),
+        # Qualifiers without value after an unquoted value
+        (
+            ["/codon_start=1", "/pseudo"],
+            {"codon_start": "1", "pseudo": None},
+        ),
+        (
+            ["/transl_table=11", "/ribosomal_slippage", "/trans_splicing"],
+            {"transl_table": "11", "ribosomal_slippage": None, "trans_splicing": None},
+        ),
+        # Qualifiers without value directly after the location
+        (["/pseudo"], {"pseudo": None}),
         # Qualifier-like text within a value
         (
             ['/note="not a /gene=""abc"" qualifier"'],

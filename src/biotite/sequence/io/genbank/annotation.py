@@ -69,7 +69,9 @@ def get_annotation(
     annotation = Annotation()
     # Regex to separate qualifiers from each other
     # Quotes inside a qualifier value are escaped by doubling them
-    regex = re.compile(r"""("(?:[^"]|"")*"|/.*?=)""")
+    # Qualifiers without value, e.g. '/pseudo', need to be separated as well,
+    # otherwise they become part of the preceding location or unquoted value
+    regex = re.compile(r"""("(?:[^"]|"")*"|(?<!\S)/\w+(?!\S)|/.*?=)""")
     for key, val in feature_list:
         if include_only is None or key in include_only:
             qual_dict = {}
@@ -106,10 +108,7 @@ def get_annotation(
                     # This is a qualifier key
                     # When the feature contains qualifiers without
                     # value, e.g. '/pseudo'
-                    # The part may contain multiple keys, e.g.
-                    #
-                    # '/pseudo /gene='
-                    #
+                    # In case the part contains multiple keys
                     # -> split at whitespaces,
                     # as keys do not contain whitespaces
                     for subpart in part.split():
