@@ -24,8 +24,6 @@ The instructions below add to this guide.
 - Before writing a new tutorial, understand the style of the existing ones in
   `doc/tutorial/` and conform to it.
   The same applies to the example gallery in `doc/examples/scripts/`.
-- To cite an article that is not part of `doc/references.bib` yet, follow the
-  [`add-reference` skill](.agents/skills/add-reference/SKILL.md).
 
 ## Testing
 
@@ -55,7 +53,14 @@ When a test is warranted:
 - Every test has a docstring that says what it checks and how.
 - It should be clear in assertion, why we expect the assertion to be true.
 
-## Releases
+## Skills
 
-- To write the release notes for a new release, follow the
-  [`release-notes` skill](.agents/skills/release-notes/SKILL.md).
+Follow the corresponding skill in `.agents/skills/` for these tasks:
+
+- [`add-reference`](.agents/skills/add-reference/SKILL.md):
+  Cite an article that is not part of `doc/references.bib` yet.
+- [`release-notes`](.agents/skills/release-notes/SKILL.md):
+  Write the release notes for a new release.
+
+If a problem with a skill appears while you follow it, e.g. an outdated command
+or a missing step, tell the user about it.
