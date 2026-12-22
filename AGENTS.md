@@ -24,6 +24,8 @@ The instructions below add to this guide.
 - Before writing a new tutorial, understand the style of the existing ones in
   `doc/tutorial/` and conform to it.
   The same applies to the example gallery in `doc/examples/scripts/`.
+- To cite an article that is not part of `doc/references.bib` yet, follow the
+  [`add-reference` skill](.agents/skills/add-reference/SKILL.md).
 
 ## Testing
 
