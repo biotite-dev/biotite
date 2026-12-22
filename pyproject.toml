@@ -144,10 +144,6 @@ typeCheckingMode = "basic"
 reportMissingParameterType = "error"
 
 [tool.rumdl]
-# The description of each rule is documented at https://rumdl.dev/rules/
-enable = [
-    "MD013", # Line length
-]
 # The few Markdown files are checked quickly enough without a cache directory
 cache = false
 
