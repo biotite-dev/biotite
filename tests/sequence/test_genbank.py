@@ -159,6 +159,37 @@ def test_genbank_utility_gb():
     assert len(gb.get_sequence(gb_file, format="gb")) == 4558953
 
 
+def test_db_link_continuation_lines():
+    """
+    A long list of IDs in the *DBLINK* field is wrapped into multiple lines.
+    Check whether such continuation lines are appended to the value of the
+    preceding database, based on an excerpt of the entry ``GBYX00000000``.
+    """
+    content = (
+        "LOCUS       GBYX01000000          478065 rc    RNA     linear   TSA 02-DEC-2015\n"
+        "DBLINK      BioProject: PRJNA266248\n"
+        "            BioSample: SAMN03160514, SAMN03160515, SAMN03160538, SAMN03160543,\n"
+        "            SAMN03160544, SAMN03160545, SAMN03160546\n"
+        "            Sequence Read Archive: SRR1639275, SRR1640127, SRR1640137,\n"
+        "            SRR1640160, SRR1640171, SRR1640200, SRR1640216, SRR1640219\n"
+        "KEYWORDS    TSA; Transcriptome Shotgun Assembly.\n"
+        "//\n"
+    )
+    gb_file = gb.GenBankFile.read(io.StringIO(content))
+
+    assert gb.get_db_link(gb_file) == {
+        "BioProject": "PRJNA266248",
+        "BioSample": (
+            "SAMN03160514, SAMN03160515, SAMN03160538, SAMN03160543, "
+            "SAMN03160544, SAMN03160545, SAMN03160546"
+        ),
+        "Sequence Read Archive": (
+            "SRR1639275, SRR1640127, SRR1640137, "
+            "SRR1640160, SRR1640171, SRR1640200, SRR1640216, SRR1640219"
+        ),
+    }
+
+
 def test_genbank_utility_gp():
     """
     Check whether the high-level utility functions return the expected

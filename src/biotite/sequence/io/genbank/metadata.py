@@ -279,6 +279,8 @@ def get_db_link(gb_file: GenBankFile) -> dict[str, str]:
     link_dict : dict
         A dictionary storing the database links, with the database
         name as key, and the corresponding ID as value.
+        If a database links to multiple IDs, the value contains all of
+        them, separated by ``', '``, as given in the file.
 
     Examples
     --------
@@ -292,9 +294,17 @@ def get_db_link(gb_file: GenBankFile) -> dict[str, str]:
     """
     lines = _expect_single_field(gb_file, "DBLINK").content
     link_dict = {}
+    key = None
     for line in lines:
-        key, value = line.split(":")
-        link_dict[key.strip()] = value.strip()
+        if ":" in line:
+            key, value = line.split(":", 1)
+            key = key.strip()
+            link_dict[key] = value.strip()
+        elif key is not None:
+            # A long list of IDs is continued in the following line(s)
+            link_dict[key] += " " + line.strip()
+        else:
+            raise InvalidFileError("'DBLINK' field does not start with a database")
     return link_dict
 
 
