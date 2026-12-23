@@ -533,6 +533,11 @@ def test_negative_res_id_roundtrip(format):
     )
     pdbx_file = File()
     pdbx.set_structure(pdbx_file, atoms)
+    # Mask the last residue, so only this one should get a generated residue ID
+    Column = pdbx.CIFColumn if format == "cif" else pdbx.BinaryCIFColumn
+    mask = np.array([pdbx.MaskValue.PRESENT] * 4 + [pdbx.MaskValue.MISSING])
+    pdbx_file.block["atom_site"]["label_seq_id"] = Column(atoms.res_id, mask)
+    ref_res_ids[-1] = 5
 
     test_atoms = pdbx.get_structure(pdbx_file, model=1)
 
