@@ -65,8 +65,6 @@ ignore = [
 "__init__.py" = ["F403", "TID252"]
 # Due to package existence check before other modules are imported
 "src/biotite/interface/**/__init__.py" = ["E402"]
-# Due to 'Table' class used as parametrized argument in test functions
-"benchmarks/sequence/align/benchmark_kmers.py" = ["N803"]
 # Annotation enforcement is reserved for the library source code
 # tests, benchmarks and documentation scripts are exempt
 "tests/**/*.py" = ["ANN2"]
