@@ -575,7 +575,7 @@ class StructureQuery(SingleQuery):
 
     >>> query = StructureQuery("1GYA", assembly="1")
     >>> print(sorted(search(query)))
-    ['1CDB', '1GYA', '1QA9']
+    ['1CDB', '1GYA', '1NCN', '1QA9', '1T6W', '2PTT', '4JGJ']
     """
 
     def __init__(
