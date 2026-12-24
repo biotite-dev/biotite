@@ -638,7 +638,7 @@ class SubstitutionMatrix(Generic[S1, S2]):
     @staticmethod
     @functools.cache
     def std_protein_blocks_matrix(
-        undefined_match: int = 200, undefined_mismatch: int = -200
+        undefined_match: int = 0, undefined_mismatch: int = 0
     ) -> SubstitutionMatrix[str, str]:
         """
         Get the default :class:`SubstitutionMatrix` for Protein Blocks sequences.
@@ -649,8 +649,8 @@ class SubstitutionMatrix(Generic[S1, S2]):
         ----------
         undefined_match, undefined_mismatch : int, optional
             The match and mismatch score for undefined symbols.
-            The default values were chosen arbitrarily, but are in the order of
-            magnitude of the other score values.
+            By default, undefined symbols do not contribute to the score, as in
+            *PBxplore*.
 
         Returns
         -------
@@ -683,7 +683,7 @@ class SubstitutionMatrix(Generic[S1, S2]):
     @staticmethod
     @functools.cache
     def std_clepaps_matrix(
-        unknown_match: int = 200, unknown_mismatch: int = -200
+        unknown_match: int = 0, unknown_mismatch: int = 0
     ) -> SubstitutionMatrix[str, str]:
         """
         Get the *CLESUM* substitution matrix for *CLePAPS* sequence.
@@ -693,8 +693,8 @@ class SubstitutionMatrix(Generic[S1, S2]):
         ----------
         unknown_match, unknown_mismatch : int, optional
             The match and mismatch score for the unknown symbol.
-            The default values were chosen arbitrarily, but are in the order of
-            magnitude of the other score values.
+            By default, unknown symbols do not contribute to the score, as in
+            *DeepAlign*, which also uses the *CLESUM* matrix.
 
         Returns
         -------
