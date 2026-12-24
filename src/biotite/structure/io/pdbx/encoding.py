@@ -75,6 +75,7 @@ class TypeCode(IntEnum):
             return TypeCode(dtype)
         else:
             dtype = np.dtype(dtype)  # pyright: ignore[reportCallIssue,reportArgumentType]
+            dtype = dtype.newbyteorder("=")
             # Find the closest dtype supported by the format
             if np.issubdtype(dtype, np.integer):
                 # int64 is not supported by format
@@ -436,11 +437,9 @@ class RunLengthEncoding(Encoding):
         elif self.src_size != data.shape[0]:
             raise IndexError("Given source size does not match actual data size")
         type_code = _expect_initialized(self.src_type)
-        return np.asarray(
-            run_length_encode(
-                _safe_cast(data, np.dtype(type_code.to_dtype()).newbyteorder("="))
-            )
-        )
+        # Rust operates on native-endian arrays, regardless of the file byte order.
+        dtype = np.dtype(type_code.to_dtype()).newbyteorder("=")
+        return np.asarray(run_length_encode(_safe_cast(data, dtype)))
 
     def decode(
         self, data: NDArray1[K, np.generic] | bytes
@@ -927,8 +926,10 @@ def _safe_cast(
     source_dtype = array.dtype
     target_dtype = np.dtype(dtype)
 
-    if target_dtype == source_dtype:
-        return array
+    # A change in byte order alone cannot overflow and needs no min/max
+    # reduction, which would also fail for empty arrays.
+    if np.can_cast(source_dtype, target_dtype, casting="equiv"):
+        return array.astype(target_dtype, copy=False)
 
     if np.issubdtype(target_dtype, np.integer):
         if np.issubdtype(source_dtype, np.floating):
