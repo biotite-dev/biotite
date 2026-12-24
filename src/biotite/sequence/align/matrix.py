@@ -61,6 +61,13 @@ class SubstitutionMatrix(Generic[S1, S2]):
          - Nucleotide
          - NCBI NUC.4.4 matrix supporting ambiguous nucleotide symbols
          -
+       * - **RIBOSUM<n>**
+         - Nucleotide
+         - Matrices for RNA, computed from ribosomal RNA alignments for the
+           available clustering thresholds; **RIBOSUM85-60** additionally
+           ignores sequence pairs with less than 60 % identity and is the
+           default in *RSEARCH*
+         - :footcite:`Klein2003`
        * - **PAM<n>**
          - Protein
          - Point accepted mutation matrices
@@ -121,9 +128,9 @@ class SubstitutionMatrix(Generic[S1, S2]):
 
     A list of all available matrix names is returned by
     :meth:`list_db()`.
-    Scores for ambiguous amino acids that are missing in the original source
-    of a matrix are derived from the scores of the respective unambiguous amino
-    acids.
+    Scores for ambiguous amino acids or nucleotides that are missing in the
+    original source of a matrix are derived from the scores of the respective
+    unambiguous symbols.
 
     Since this class can handle two different alphabets, it is possible
     to align two different types of sequences.

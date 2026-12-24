@@ -1,0 +1,27 @@
+{
+    "comment": "Generated with 'gecos --alphabet ACGT --matrix RIBOSUM85-60 --name flower --lmin 60 --lmax 70 --smax 50 --seed 2 -f flower_dna.json'",
+    "name": "flower",
+    "alphabet": [
+        "A",
+        "C",
+        "G",
+        "T",
+        "R",
+        "Y",
+        "W",
+        "S",
+        "M",
+        "K",
+        "H",
+        "B",
+        "V",
+        "D",
+        "N"
+    ],
+    "colors": {
+        "A": "#52a15a",
+        "C": "#d56daa",
+        "G": "#02bae2",
+        "T": "#fe8a80"
+    }
+}
