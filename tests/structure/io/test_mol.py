@@ -1,4 +1,5 @@
 import datetime
+import io
 from tempfile import TemporaryFile
 import numpy as np
 import pytest
@@ -219,6 +220,29 @@ def test_version_consistency(v2000_path, v3000_path):
     v3000_atoms = v3000_file.record.get_structure()
 
     assert v2000_atoms == v3000_atoms
+
+
+@pytest.mark.parametrize("path", list_v3000_sdf_files(), ids=lambda path: path.name)
+def test_v3000_continued_lines(path):
+    """
+    Check if a `V3000` file gives the same structure, if each ``M  V30`` line is
+    split into continued lines ending with ``-``, as the format allows.
+    The lines are split at a fixed width, i.e. also within a value.
+    """
+    ref_atoms = mol.SDFile.read(path).record.get_structure()
+
+    lines = []
+    for line in path.read_text().splitlines():
+        if line.startswith("M  V30 "):
+            content = line[7:]
+            chunks = [content[i : i + 10] for i in range(0, len(content), 10)]
+            lines += [f"M  V30 {chunk}-" for chunk in chunks[:-1]]
+            lines.append(f"M  V30 {chunks[-1]}")
+        else:
+            lines.append(line)
+    test_atoms = mol.SDFile.read(io.StringIO("\n".join(lines))).record.get_structure()
+
+    assert test_atoms == ref_atoms
 
 
 def test_multi_record_files():

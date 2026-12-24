@@ -202,7 +202,7 @@ def _read_structure_from_ctab_v2000(ctab_lines: list[str]) -> AtomArray[Any]:
 
 
 def _read_structure_from_ctab_v3000(ctab_lines: list[str]) -> AtomArray[Any]:
-    v30_lines = [line[6:].strip() for line in ctab_lines if line.startswith("M  V30")]
+    v30_lines = _join_lines_v3000(ctab_lines)
 
     atom_lines = _get_block_v3000(v30_lines, "ATOM")
     if len(atom_lines) == 0:
@@ -264,6 +264,28 @@ def _is_v2000_compatible(n_atoms: int, n_bonds: int) -> bool:
 
 def _get_counts_v2000(counts_line: str) -> tuple[int, int]:
     return int(counts_line[0:3]), int(counts_line[3:6])
+
+
+def _join_lines_v3000(ctab_lines: list[str]) -> list[str]:
+    """
+    Get the content of the ``M  V30`` lines, with continued lines joined.
+
+    A line ending with ``-`` is continued in the next ``M  V30`` line.
+    """
+    v30_lines = []
+    is_continued = False
+    for line in ctab_lines:
+        if not line.startswith("M  V30"):
+            continue
+        content = line[7:].rstrip()
+        if is_continued:
+            v30_lines[-1] += content
+        else:
+            v30_lines.append(content)
+        is_continued = content.endswith("-")
+        if is_continued:
+            v30_lines[-1] = v30_lines[-1][:-1]
+    return [line.strip() for line in v30_lines]
 
 
 def _get_block_v3000(v30_lines: list[str], block_name: str) -> list[str]:
