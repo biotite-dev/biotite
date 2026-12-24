@@ -27,6 +27,7 @@ class FastaFile(TextFile, MutableMapping[str, str]):
     and strings containing the sequences are the corresponding values.
     Entries can be accessed using indexing,
     ``del`` deletes the entry at the given index.
+    Empty sequences cannot be added or written using :meth:`write_iter()`.
 
     Parameters
     ----------
@@ -118,6 +119,8 @@ class FastaFile(TextFile, MutableMapping[str, str]):
             raise IndexError("'FastaFile' only supports header strings as keys")
         if not isinstance(seq_str, str):
             raise TypeError("'FastaFile' only supports sequence strings as values")
+        if not seq_str.strip():
+            raise ValueError("Sequence must not be empty")
         # Create lines for new header and sequence (with line breaks)
         new_lines = [">" + header.replace("\n", "").strip()]
         if self._chars_per_line is None:
@@ -296,6 +299,9 @@ class FastaFile(TextFile, MutableMapping[str, str]):
                     raise IndexError("'FastaFile' only supports header strings")
                 if not isinstance(seq_str, str):
                     raise TypeError("'FastaFile' only supports sequence strings")
+
+                if not seq_str.strip():
+                    raise ValueError("Sequence must not be empty")
 
                 # Yield header line
                 yield ">" + header.replace("\n", "").strip()

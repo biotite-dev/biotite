@@ -7,6 +7,23 @@ import biotite.sequence.io.fasta as fasta
 from tests.util import data_dir
 
 
+@pytest.mark.parametrize("chars_per_line", [None, 80])
+@pytest.mark.parametrize("empty_sequence", ["", "   "])
+def test_reject_empty_sequence(chars_per_line, empty_sequence):
+    file = fasta.FastaFile(chars_per_line)
+    file["existing"] = "ACGT"
+    with pytest.raises(ValueError, match="Sequence must not be empty"):
+        file["empty"] = empty_sequence
+    with pytest.raises(ValueError, match="Sequence must not be empty"):
+        file["existing"] = empty_sequence
+    assert dict(file.items()) == {"existing": "ACGT"}
+
+    stream = io.StringIO()
+    with pytest.raises(ValueError, match="Sequence must not be empty"):
+        fasta.FastaFile.write_iter(stream, [("empty", empty_sequence)], chars_per_line)
+    assert stream.getvalue() == ""
+
+
 def test_access_low_level():
     path = data_dir("sequence") / "nuc.fasta"
     file = fasta.FastaFile.read(path)
