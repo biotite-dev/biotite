@@ -23,7 +23,8 @@ class IEEEStyle(BaseStyle):
                     text += " ".join([s for s in author.prelast_names])
                     text += " "
                 text += " ".join([s for s in author.last_names])
-                authors.append(Text(text + ", "))
+                # Compound last names are enclosed in curly braces in BibTeX
+                authors.append(Text(Text.from_latex(text), ", "))
 
             title = ""
             in_protected = False
