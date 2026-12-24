@@ -82,6 +82,8 @@ def test_nucleotide_matrices(db_entry, ambiguous_symbol, member_symbols):
     ["matrix_name", "alphabet"],
     [
         ("3Di", strucalph.I3DSequence.alphabet),
+        ("PB", strucalph.ProteinBlocksSequence.alphabet),
+        ("CLESUM", strucalph.ClepapsSequence.alphabet),
     ],
 )
 def test_structural_alphabet_matrices(matrix_name, alphabet):
