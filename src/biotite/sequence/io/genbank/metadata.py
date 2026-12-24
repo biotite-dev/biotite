@@ -313,8 +313,7 @@ def get_source(gb_file: GenBankFile) -> str:
         The name of the source organism.
     """
     lines = _expect_single_field(gb_file, "SOURCE").content
-    # 'SOURCE' field has only one line
-    return lines[0]
+    return " ".join([line.strip() for line in lines])
 
 
 def _expect_single_field(gb_file: GenBankFile, name: str) -> GenBankRecord:
