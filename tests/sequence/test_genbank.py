@@ -243,6 +243,21 @@ def _random_qualifier_value(seed):
     return "".join(rng.choice(list('ab"/= '), size=rng.integers(1, 30))).strip()
 
 
+@pytest.mark.parametrize("defect", ["BEYOND_LEFT", "BEYOND_RIGHT"])
+def test_single_base_location_roundtrip(defect):
+    """
+    The location of a single base should still extend beyond the sequence,
+    after it is written into a GenBank file and read again.
+    """
+    loc = seq.Location(300, 300, defect=seq.Location.Defect[defect])
+    ref_annotation = seq.Annotation([seq.Feature("gene", [loc])])
+
+    gb_file = gb.GenBankFile()
+    gb.set_annotation(gb_file, ref_annotation)
+
+    assert gb.get_annotation(gb_file) == ref_annotation
+
+
 @pytest.mark.parametrize(
     "qual",
     [
