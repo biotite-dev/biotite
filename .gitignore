@@ -87,6 +87,8 @@ biotite.egg-info
 # Ignore temp files created via Jupyter
 **/.ipynb_checkpoints/
 
-# Ignore instructions for AI assistants
-.claude/
+# Ignore instructions for AI assistants,
+# except the link to the shared agent skills
+.claude/*
+!.claude/skills
 CLAUDE.md

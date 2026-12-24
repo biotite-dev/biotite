@@ -32,6 +32,7 @@ dependencies:
   - numpydoc =1.8.0
   - pyright =1.1.409
   - taplo =0.9.3
+  - rumdl =0.4.3
   # Interfaced software in biotite.application (can also be installed separately)
   - vina
   - clustalo

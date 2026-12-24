@@ -31,7 +31,7 @@ dynamic = ["version"]
 
 [project.optional-dependencies]
 test = ["pytest", "pytest-codspeed", "jsonschema"]
-lint = ["ruff == 0.9.7", "numpydoc == 1.8.0", "pyright == 1.1.409", "taplo == 0.9.3"]
+lint = ["ruff == 0.9.7", "numpydoc == 1.8.0", "pyright == 1.1.409", "taplo == 0.9.3", "rumdl == 0.4.3"]
 
 [project.urls]
 homepage = "https://www.biotite-python.org"
@@ -143,6 +143,15 @@ typeCheckingMode = "basic"
 # Force every parameter to carry an explicit annotation.
 reportMissingParameterType = "error"
 
+[tool.rumdl]
+# The few Markdown files are checked quickly enough without a cache directory
+cache = false
+
+[tool.rumdl.MD013]
+line-length = 80
+# Also report a line if only its last word exceeds the limit
+stern = true
+
 [tool.pixi.workspace]
 channels = ["conda-forge", "bioconda"]
 # Restricted to unix because bioconda packages have no Windows builds
@@ -214,6 +223,8 @@ ruff = "==0.9.7"
 numpydoc = "==1.8.0"
 pyright = "==1.1.409"
 taplo = "==0.9.3"
+# Markdown style checker
+rumdl = "==0.4.3"
 # Rust toolchain including `rustfmt` and `clippy`
 rust = "==1.95"
 
@@ -303,6 +314,7 @@ _numpydoc = { cmd = "numpydoc lint src/biotite/**/*.py", default-environment = "
 _cargo-fmt-check = { cmd = "cargo fmt --check", default-environment = "lint" }
 _cargo-clippy = { cmd = "cargo clippy -- -Dwarnings", default-environment = "lint" }
 _taplo-check = { cmd = "taplo format --check", default-environment = "lint" }
+_rumdl = { cmd = "rumdl check", default-environment = "lint" }
 _ruff-format = { cmd = "ruff format", default-environment = "lint" }
 _ruff-fix = { cmd = "ruff check --fix", default-environment = "lint" }
 _taplo-fmt = { cmd = "taplo format", default-environment = "lint" }
@@ -319,6 +331,7 @@ depends-on = [
     "_pyright",
     "_numpydoc",
     "_taplo-check",
+    "_rumdl",
     "_cargo-fmt-check",
     "_cargo-clippy",
 ]
