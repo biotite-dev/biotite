@@ -5,9 +5,15 @@ Assembly of a straight peptide from sequence
 This script presents a function that takes an amino acid sequence and
 builds a straight peptide structure (like a :math:`\beta`-strand) from
 it, including intramolecular bond information.
+Such a linear peptide can for example be used as starting conformation for
+the *de novo* prediction of its folded structure.
+As no folding is involved here, the sequence is the only required input.
+This is demonstrated for a synthetic peptide that is active against
+*Mycobacterium tuberculosis* :footcite:`Ramon-Garcia2013`.
 
 The function starts by building a backbone structure (N, CA, C) for all
-residues in the sequence resulting in a *zigzag* chain.
+residues in the sequence.
+As all backbone dihedral angles are 180°, the result is a *zigzag* chain.
 Then for each amino acid, the respective side chain atoms and their
 geometry are obtained from the reference PDB component dataset via
 :func:`biotite.structure.info.residue()` and are superimposed onto the
@@ -39,7 +45,7 @@ N_CA_C_ANGLE = 110
 
 # Reference peptide bond atom coordinates taken from 1l2y:
 # CA, C, N, O, H
-peptide_coord = np.array(
+PEPTIDE_COORD = np.array(
     [
         [-8.608, 3.135, -1.618],
         [-7.117, 2.964, -1.897],
@@ -52,7 +58,7 @@ peptide_coord = np.array(
 
 def create_raw_backbone_coord(number_of_res):
     """
-    Create coordinates for a straight peptide chain in z-plane.
+    Create coordinates for a straight peptide chain in the x-y plane.
     The peptide bonds are in trans configuration.
     """
     coord = np.zeros((number_of_res * 3, 3))
@@ -67,7 +73,7 @@ def create_raw_backbone_coord(number_of_res):
         elif i == 1:
             coord[i] = [0, length, 0]
         else:
-            # Rotate about z-axis -> backbone lies in z-plane
+            # Rotate about z-axis -> backbone lies in the x-y plane
             rot_axis = [0, 0, angle_direction]
             # Calculate the coordinates of new atoms by rotating the previous
             # bond by the given angle
@@ -143,9 +149,9 @@ for i, res_name in enumerate(res_names):
             np.where(chain.atom_name == atom_name)[0][-1] for atom_name in ["N", "H"]
         ]
         transformation = struc.superimpose(
-            chain.coord[[ca_i, c_i, n_i]], peptide_coord[:3]
+            chain.coord[[ca_i, c_i, n_i]], PEPTIDE_COORD[:3]
         )
-        chain.coord[[o_i, h_i]] = transformation.apply(peptide_coord[3:])
+        chain.coord[[o_i, h_i]] = transformation.apply(PEPTIDE_COORD[3:])
 
 
 # Visualization with Mol*
@@ -154,3 +160,9 @@ chain = struc.orient_principal_components(chain).apply(chain)
 view = mvs.MolView.from_atoms(chain, "peptide")
 snapshot = view.snapshots[0]
 snapshot.add_representation(mvs.BallAndStick(colors=mvs.Color.from_elements(chain)))
+
+########################################################################################
+# References
+# ----------
+#
+# .. footbibliography::

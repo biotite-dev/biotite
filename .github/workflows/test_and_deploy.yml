@@ -132,7 +132,7 @@ jobs:
 
       - name: Bundle third-party licenses
         run: |
-          cargo install cargo-bundle-licenses
+          cargo install --locked cargo-bundle-licenses
           cargo bundle-licenses --format yaml --output THIRDPARTY.yml
 
       - name: Build & (optionally) test wheels
@@ -210,7 +210,7 @@ jobs:
         path: src/biotite/structure/info
     - name: Bundle third-party licenses
       run: |
-        cargo install cargo-bundle-licenses
+        cargo install --locked cargo-bundle-licenses
         cargo bundle-licenses --format yaml --output THIRDPARTY.yml
     - name: Build source distribution
       run: pipx run build --sdist

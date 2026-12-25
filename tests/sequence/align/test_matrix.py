@@ -11,13 +11,14 @@ import biotite.structure.alphabet as strucalph
         entry
         for entry in align.SubstitutionMatrix.list_db()
         if entry not in ["NUC", "3Di", "PB", "CLESUM"]
+        and not entry.startswith("RIBOSUM")
     ],
 )
 @pytest.mark.parametrize(
     ["ambiguous_symbol", "member_symbols"],
     [("B", ["D", "N"]), ("Z", ["E", "Q"]), ("J", ["I", "L"])],
 )
-def test_matrices(db_entry, ambiguous_symbol, member_symbols):
+def test_protein_matrices(db_entry, ambiguous_symbol, member_symbols):
     """
     Test for exceptions when reading matrix files.
     Furthermore, check that the scores of ambiguous amino acids against the
@@ -29,6 +30,48 @@ def test_matrices(db_entry, ambiguous_symbol, member_symbols):
 
     scores = matrix.score_matrix()
     standard = alph.encode_multiple(list("ACDEFGHIKLMNPQRSTVWY"))
+    ambiguous_scores = scores[alph.encode(ambiguous_symbol), standard]
+    member_scores = scores[alph.encode_multiple(member_symbols)][:, standard]
+    assert np.all(ambiguous_scores >= np.min(member_scores, axis=0))
+    assert np.all(ambiguous_scores <= np.max(member_scores, axis=0))
+
+
+@pytest.mark.parametrize(
+    "db_entry",
+    [
+        entry
+        for entry in align.SubstitutionMatrix.list_db()
+        if entry == "NUC" or entry.startswith("RIBOSUM")
+    ],
+)
+@pytest.mark.parametrize(
+    ["ambiguous_symbol", "member_symbols"],
+    [
+        ("R", ["A", "G"]),
+        ("Y", ["C", "T"]),
+        ("W", ["A", "T"]),
+        ("S", ["C", "G"]),
+        ("M", ["A", "C"]),
+        ("K", ["G", "T"]),
+        ("H", ["A", "C", "T"]),
+        ("B", ["C", "G", "T"]),
+        ("V", ["A", "C", "G"]),
+        ("D", ["A", "G", "T"]),
+        ("N", ["A", "C", "G", "T"]),
+    ],
+)
+def test_nucleotide_matrices(db_entry, ambiguous_symbol, member_symbols):
+    """
+    Test for exceptions when reading matrix files.
+    Furthermore, check that the scores of ambiguous nucleotides against the
+    standard nucleotides lie between the scores of the nucleotides they
+    represent.
+    """
+    alph = seq.NucleotideSequence.alphabet_ambiguous
+    matrix = align.SubstitutionMatrix(alph, alph, db_entry)
+
+    scores = matrix.score_matrix()
+    standard = alph.encode_multiple(list("ACGT"))
     ambiguous_scores = scores[alph.encode(ambiguous_symbol), standard]
     member_scores = scores[alph.encode_multiple(member_symbols)][:, standard]
     assert np.all(ambiguous_scores >= np.min(member_scores, axis=0))

@@ -1,0 +1,24 @@
+# RIBOSUM85-60
+#
+# Scores for aligning single nucleotides, taken from the Infernal software.
+# Units = 1/10 bits, i.e. the original scores in bits were multiplied by 10 and
+# rounded to the nearest integer.
+# T represents U.
+# Scores for ambiguous nucleotides were added as the mean of the scores of the
+# nucleotides they represent.
+    A   C   G   T   R   Y   W   S   M   K   H   B   V   D   N
+A  22 -19 -15 -14   4 -16   4 -17   2 -14  -3 -16  -4  -2  -6
+C -19  12 -25 -11 -22   1 -15  -7  -3 -18  -6  -8 -11 -18 -11
+G -15 -25  10 -17  -2 -21 -16  -7 -20  -4 -19 -11 -10  -7 -12
+T -14 -11 -17  17 -16   3   1 -14 -12   0  -3  -4 -14  -5  -6
+R   4 -22  -2 -16   1 -19  -6 -12  -9  -9 -11 -13  -7  -5  -9
+Y -16   1 -21   3 -19   2  -7 -10  -8  -9  -4  -6 -12 -11  -8
+W   4 -15 -16   1  -6  -7   3 -15  -5  -7  -3 -10  -9  -3  -6
+S -17  -7  -7 -14 -12 -10 -15  -7 -12 -11 -12  -9 -10 -13 -11
+M   2  -3 -20 -12  -9  -8  -5 -12  -1 -16  -5 -12  -7 -10  -8
+K -14 -18  -4   0  -9  -9  -7 -11 -16  -2 -11  -7 -12  -6  -9
+H  -3  -6 -19  -3 -11  -4  -3 -12  -5 -11  -4  -9  -9  -8  -8
+B -16  -8 -11  -4 -13  -6 -10  -9 -12  -7  -9  -7 -11 -10  -9
+V  -4 -11 -10 -14  -7 -12  -9 -10  -7 -12  -9 -11  -8  -9  -9
+D  -2 -18  -7  -5  -5 -11  -3 -13 -10  -6  -8 -10  -9  -5  -8
+N  -6 -11 -12  -6  -9  -8  -6 -11  -8  -9  -8  -9  -9  -8  -9

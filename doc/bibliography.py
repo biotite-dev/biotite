@@ -23,7 +23,8 @@ class IEEEStyle(BaseStyle):
                     text += " ".join([s for s in author.prelast_names])
                     text += " "
                 text += " ".join([s for s in author.last_names])
-                authors.append(Text(text + ", "))
+                # Compound last names are enclosed in curly braces in BibTeX
+                authors.append(Text(Text.from_latex(text), ", "))
 
             title = ""
             in_protected = False
@@ -43,7 +44,14 @@ class IEEEStyle(BaseStyle):
                             title += char.lower()
             title = Text('"', title, '," ')
 
-            journal = Text(Tag("em", entry.fields["journal"]), ", ")
+            if "journal" in entry.fields:
+                source = Text(Tag("em", entry.fields["journal"]), ", ")
+            else:
+                # Chapter of a book
+                book_title = Text.from_latex(entry.fields["booktitle"])
+                source = Text("in ", Tag("em", book_title), ", ")
+                if "publisher" in entry.fields:
+                    source += Text(entry.fields["publisher"], ", ")
 
             if "volume" in entry.fields:
                 volume = Text("vol. ", entry.fields["volume"], ", ")
@@ -68,8 +76,11 @@ class IEEEStyle(BaseStyle):
             else:
                 doi = Text()
 
-            return Text(*authors, title, journal, volume, pages, date, doi)
+            return Text(*authors, title, source, volume, pages, date, doi)
 
         except Exception:
             warnings.warn(f"Invalid BibTeX entry '{entry.key}'")
             return Text(entry.key)
+
+    def format_incollection(self, param):
+        return self.format_article(param)
