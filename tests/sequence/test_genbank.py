@@ -196,6 +196,15 @@ def test_genbank_utility_gp():
     assert len(gb.get_sequence(gp_file, format="gp")) == 147
 
 
+def test_wrapped_source():
+    """
+    Check whether all lines of a wrapped *SOURCE* field are read.
+    """
+    content = "SOURCE      Salmonella enterica str. ATCC\n            14028\n//\n"
+    gb_file = gb.GenBankFile.read(io.StringIO(content))
+    assert gb.get_source(gb_file) == "Salmonella enterica str. ATCC 14028"
+
+
 def test_multi_file():
     multi_file = gb.MultiFile.read(data_dir("sequence") / "multifile.gp")
     accessions = [gb.get_accession(f) for f in multi_file]
