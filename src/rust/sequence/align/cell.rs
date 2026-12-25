@@ -61,7 +61,7 @@ bitflags! {
     ///
     /// Each bit encodes a transition between two tables/states.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-    pub struct AffineDirection: u8 {
+    pub struct AffineDirection: u16 {
         /// Match -> match transition.
         const MATCH_TO_MATCH = 1;
         /// Gap in sequence 1 -> match transition.
@@ -72,10 +72,14 @@ bitflags! {
         const MATCH_TO_GAP1 = 8;
         /// Gap in sequence 1 -> gap in sequence 1 transition (extension).
         const GAP1_TO_GAP1 = 16;
+        /// Gap in sequence 2 -> gap in sequence 1 transition.
+        const GAP2_TO_GAP1 = 32;
         /// Match -> gap in sequence 2 transition.
-        const MATCH_TO_GAP2 = 32;
+        const MATCH_TO_GAP2 = 64;
         /// Gap in sequence 2 -> gap in sequence 2 transition (extension).
-        const GAP2_TO_GAP2 = 64;
+        const GAP2_TO_GAP2 = 128;
+        /// Gap in sequence 1 -> gap in sequence 2 transition.
+        const GAP1_TO_GAP2 = 256;
     }
 }
 
@@ -240,6 +244,9 @@ impl AffineDirectionStore for AffineDirection {
                 if d.contains(AffineDirection::GAP1_TO_GAP1) {
                     steps.push((TraceDirection::To1, TraceState::Gap1));
                 }
+                if d.contains(AffineDirection::GAP2_TO_GAP1) {
+                    steps.push((TraceDirection::To1, TraceState::Gap2));
+                }
             }
             TraceState::Gap2 => {
                 if d.contains(AffineDirection::MATCH_TO_GAP2) {
@@ -247,6 +254,9 @@ impl AffineDirectionStore for AffineDirection {
                 }
                 if d.contains(AffineDirection::GAP2_TO_GAP2) {
                     steps.push((TraceDirection::To2, TraceState::Gap2));
+                }
+                if d.contains(AffineDirection::GAP1_TO_GAP2) {
+                    steps.push((TraceDirection::To2, TraceState::Gap1));
                 }
             }
         }
@@ -334,8 +344,10 @@ pub(crate) fn get_trace_affine(
     g2m: Score,
     mg1: Score,
     g1g1: Score,
+    g2g1: Score,
     mg2: Score,
     g2g2: Score,
+    g1g2: Score,
 ) -> (Score, Score, Score, AffineDirection) {
     use AffineDirection as D;
     // NOTE: `if`/`else` is deliberately used instead of `match score.cmp(...)`:
@@ -367,28 +379,56 @@ pub(crate) fn get_trace_affine(
     };
 
     // 'Gap left' table
-    let g1_score = if mg1 > g1g1 {
-        trace |= D::MATCH_TO_GAP1;
-        mg1
-    } else if mg1 < g1g1 {
-        trace |= D::GAP1_TO_GAP1;
-        g1g1
+    let (g1_score, g1_trace) = if mg1 > g1g1 {
+        if mg1 > g2g1 {
+            (mg1, D::MATCH_TO_GAP1)
+        } else if mg1 == g2g1 {
+            (mg1, D::MATCH_TO_GAP1 | D::GAP2_TO_GAP1)
+        } else {
+            (g2g1, D::GAP2_TO_GAP1)
+        }
+    } else if mg1 == g1g1 {
+        if mg1 > g2g1 {
+            (mg1, D::MATCH_TO_GAP1 | D::GAP1_TO_GAP1)
+        } else if mg1 == g2g1 {
+            (mg1, D::MATCH_TO_GAP1 | D::GAP1_TO_GAP1 | D::GAP2_TO_GAP1)
+        } else {
+            (g2g1, D::GAP2_TO_GAP1)
+        }
+    } else if g1g1 > g2g1 {
+        (g1g1, D::GAP1_TO_GAP1)
+    } else if g1g1 == g2g1 {
+        (g1g1, D::GAP1_TO_GAP1 | D::GAP2_TO_GAP1)
     } else {
-        trace |= D::MATCH_TO_GAP1 | D::GAP1_TO_GAP1;
-        mg1
+        (g2g1, D::GAP2_TO_GAP1)
     };
+    trace |= g1_trace;
 
     // 'Gap top' table
-    let g2_score = if mg2 > g2g2 {
-        trace |= D::MATCH_TO_GAP2;
-        mg2
-    } else if mg2 < g2g2 {
-        trace |= D::GAP2_TO_GAP2;
-        g2g2
+    let (g2_score, g2_trace) = if mg2 > g2g2 {
+        if mg2 > g1g2 {
+            (mg2, D::MATCH_TO_GAP2)
+        } else if mg2 == g1g2 {
+            (mg2, D::MATCH_TO_GAP2 | D::GAP1_TO_GAP2)
+        } else {
+            (g1g2, D::GAP1_TO_GAP2)
+        }
+    } else if mg2 == g2g2 {
+        if mg2 > g1g2 {
+            (mg2, D::MATCH_TO_GAP2 | D::GAP2_TO_GAP2)
+        } else if mg2 == g1g2 {
+            (mg2, D::MATCH_TO_GAP2 | D::GAP2_TO_GAP2 | D::GAP1_TO_GAP2)
+        } else {
+            (g1g2, D::GAP1_TO_GAP2)
+        }
+    } else if g2g2 > g1g2 {
+        (g2g2, D::GAP2_TO_GAP2)
+    } else if g2g2 == g1g2 {
+        (g2g2, D::GAP2_TO_GAP2 | D::GAP1_TO_GAP2)
     } else {
-        trace |= D::MATCH_TO_GAP2 | D::GAP2_TO_GAP2;
-        mg2
+        (g1g2, D::GAP1_TO_GAP2)
     };
+    trace |= g2_trace;
 
     (m_score, g1_score, g2_score, trace)
 }

@@ -499,8 +499,10 @@ where
         let g2m = from_match.score.g2 + similarity;
         let mg1 = from_gap1.score.m + self.gap_open;
         let g1g1 = from_gap1.score.g1 + self.gap_extend;
+        let g2g1 = from_gap1.score.g2 + self.gap_open;
         let mg2 = from_gap2.score.m + self.gap_open;
         let g2g2 = from_gap2.score.g2 + self.gap_extend;
+        let g1g2 = from_gap2.score.g1 + self.gap_open;
 
         // `direction` stays a raw `AffineDirection` (computed only when traced);
         // it is wrapped into the cell's `D` at the end, so the local masking
@@ -508,12 +510,12 @@ where
         let (m_score, g1_score, g2_score, mut direction) = if D::SCORE_ONLY {
             (
                 mm.max(g1m).max(g2m),
-                mg1.max(g1g1),
-                mg2.max(g2g2),
+                mg1.max(g1g1).max(g2g1),
+                mg2.max(g2g2).max(g1g2),
                 AffineDirection::empty(),
             )
         } else {
-            get_trace_affine(mm, g1m, g2m, mg1, g1g1, mg2, g2g2)
+            get_trace_affine(mm, g1m, g2m, mg1, g1g1, g2g1, mg2, g2g2, g1g2)
         };
         let mut score = AffineScore {
             m: m_score,
@@ -533,11 +535,15 @@ where
                 score.m = 0;
             }
             if g1_score <= 0 {
-                direction &= !(AffineDirection::MATCH_TO_GAP1 | AffineDirection::GAP1_TO_GAP1);
+                direction &= !(AffineDirection::MATCH_TO_GAP1
+                    | AffineDirection::GAP1_TO_GAP1
+                    | AffineDirection::GAP2_TO_GAP1);
                 score.g1 = self.neg_inf;
             }
             if g2_score <= 0 {
-                direction &= !(AffineDirection::MATCH_TO_GAP2 | AffineDirection::GAP2_TO_GAP2);
+                direction &= !(AffineDirection::MATCH_TO_GAP2
+                    | AffineDirection::GAP2_TO_GAP2
+                    | AffineDirection::GAP1_TO_GAP2);
                 score.g2 = self.neg_inf;
             }
         }

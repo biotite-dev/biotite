@@ -568,19 +568,21 @@ where
         // Transitions into the gap-in-1 (left) and gap-in-2 (top) tables.
         let mg1 = from_gap1.score.m + self.gap_open;
         let g1g1 = from_gap1.score.g1 + self.gap_extend;
+        let g2g1 = from_gap1.score.g2 + self.gap_open;
         let mg2 = from_gap2.score.m + self.gap_open;
         let g2g2 = from_gap2.score.g2 + self.gap_extend;
+        let g1g2 = from_gap2.score.g1 + self.gap_open;
 
         let (m_score, g1_score, g2_score, direction) = if D::SCORE_ONLY {
             (
                 mm.max(g1m).max(g2m),
-                mg1.max(g1g1),
-                mg2.max(g2g2),
+                mg1.max(g1g1).max(g2g1),
+                mg2.max(g2g2).max(g1g2),
                 D::default(),
             )
         } else {
             let (m_score, g1_score, g2_score, direction) =
-                get_trace_affine(mm, g1m, g2m, mg1, g1g1, mg2, g2g2);
+                get_trace_affine(mm, g1m, g2m, mg1, g1g1, g2g1, mg2, g2g2, g1g2);
             (m_score, g1_score, g2_score, D::wrap(direction))
         };
 

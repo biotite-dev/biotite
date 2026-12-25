@@ -116,6 +116,12 @@ def test_scoring(sequences, param):
             "TAAAAC",
             {"gap_penalty": -2, "terminal_penalty": False},
         ),
+        (
+            "align_optimal",
+            "GAAAA",
+            "TAAAAC",
+            {"gap_penalty": (-2, -1), "terminal_penalty": False},
+        ),
     ],
 )
 def test_scoring_edge_cases(method, seq1, seq2, kwargs):
