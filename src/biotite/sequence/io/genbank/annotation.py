@@ -267,13 +267,13 @@ def _convert_to_loc_string(locs: Iterable[Location]) -> str:
             loc_first_str = "<" + loc_first_str
         if loc.defect & Location.Defect.BEYOND_RIGHT:
             loc_last_str = ">" + loc_last_str
-        if loc.first == loc.last and not loc.defect & Location.Defect.BEYOND_RIGHT:
-            # '>' is only written for the last position of a range
-            loc_string = loc_first_str
-        elif loc.defect & Location.Defect.UNK_LOC:
+        if loc.defect & Location.Defect.UNK_LOC:
             loc_string = loc_first_str + "." + loc_last_str
         elif loc.defect & Location.Defect.BETWEEN:
             loc_string = loc_first_str + "^" + loc_last_str
+        elif loc.first == loc.last and not loc.defect & Location.Defect.BEYOND_RIGHT:
+            # '>' is only written for the last position of a range
+            loc_string = loc_first_str
         else:
             loc_string = loc_first_str + ".." + loc_last_str
         if loc.strand == Location.Strand.REVERSE:

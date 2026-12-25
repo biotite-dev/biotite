@@ -243,13 +243,24 @@ def _random_qualifier_value(seed):
     return "".join(rng.choice(list('ab"/= '), size=rng.integers(1, 30))).strip()
 
 
-@pytest.mark.parametrize("defect", ["BEYOND_LEFT", "BEYOND_RIGHT"])
+@pytest.mark.parametrize(
+    "defect",
+    [
+        seq.Location.Defect.NONE,
+        seq.Location.Defect.BEYOND_LEFT,
+        seq.Location.Defect.BEYOND_RIGHT,
+        seq.Location.Defect.BEYOND_LEFT | seq.Location.Defect.BEYOND_RIGHT,
+        seq.Location.Defect.UNK_LOC,
+        seq.Location.Defect.BETWEEN,
+    ],
+    ids=str,
+)
 def test_single_base_location_roundtrip(defect):
     """
-    The location of a single base should still extend beyond the sequence,
+    The location of a single base should keep its defects,
     after it is written into a GenBank file and read again.
     """
-    loc = seq.Location(300, 300, defect=seq.Location.Defect[defect])
+    loc = seq.Location(300, 300, defect=defect)
     ref_annotation = seq.Annotation([seq.Feature("gene", [loc])])
 
     gb_file = gb.GenBankFile()
