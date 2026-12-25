@@ -506,20 +506,29 @@ def filter_intersection(
             if category not in intersect.get_annotation_categories():
                 raise ValueError(f"Category {category} does not exist in 'intersect'")
 
-    # Combine the annotations of each atom into a single integer key,
-    # which is much faster to compare than a structured array
     n_atoms = array.array_length()
-    keys = np.zeros(n_atoms + intersect.array_length(), dtype=np.int64)
-    for name in categories:
-        # The concatenation uses a dtype that can represent the values of both arrays
-        values = np.concatenate(
-            [array.get_annotation(name), intersect.get_annotation(name)]
-        )
-        _, codes = np.unique(values, return_inverse=True, equal_nan=False)
-        # Compress the keys again, to avoid an integer overflow
-        _, keys = np.unique(keys * len(values) + codes, return_inverse=True)
-    # Identify the intersection of the two annotation arrays
-    return np.isin(keys[:n_atoms], keys[n_atoms:])
+    n_intersect = intersect.array_length()
+    if not n_atoms or not n_intersect:
+        return np.zeros(n_atoms, dtype=bool)
+    if not categories:
+        return np.ones(n_atoms, dtype=bool)
+
+    # Sort by all annotations together, then assign a group to each distinct row.
+    values = [
+        np.concatenate([array.get_annotation(name), intersect.get_annotation(name)])
+        for name in categories
+    ]
+    order = np.lexsort(values)
+    same = np.ones(len(order) - 1, dtype=bool)
+    for value in values:
+        same &= value[order[1:]] == value[order[:-1]]
+    groups = np.empty(len(order), dtype=np.intp)
+    groups[order[0]] = 0
+    groups[order[1:]] = np.cumsum(~same)
+
+    present = np.zeros(len(order), dtype=bool)
+    present[groups[n_atoms:]] = True
+    return present[groups[:n_atoms]]
 
 
 def filter_first_altloc(

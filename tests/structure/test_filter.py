@@ -337,3 +337,54 @@ def test_filter_highest_occupancy_altloc(all_atloc_structure):
     test_occupancy_sum = np.average(filtered_structure.occupancy)
 
     assert test_occupancy_sum > ref_occupancy_sum
+
+
+def test_intersection_filter_annotation_values():
+    first = struc.AtomArray(4)
+    second = struc.AtomArray(3)
+    first.set_annotation("score", np.array([1.0, 2.0, np.nan, 3.0]))
+    second.set_annotation("score", np.array([2.0, np.nan, 3.0]))
+    np.testing.assert_array_equal(
+        struc.filter_intersection(first, second, ["score"]),
+        [False, True, False, True],
+    )
+    np.testing.assert_array_equal(
+        struc.filter_intersection(first, second, []), np.ones(4, dtype=bool)
+    )
+    np.testing.assert_array_equal(
+        struc.filter_intersection(first, second[:0], []), np.zeros(4, dtype=bool)
+    )
+
+
+def test_intersection_filter_multiple_annotations():
+    first = struc.AtomArray(5)
+    second = struc.AtomArray(3)
+    first.set_annotation("label", np.array(["A", "A", "B", "B", "A"]))
+    second.set_annotation("label", np.array(["A", "B", "LONG"]))
+    first.set_annotation("score", np.array([1, 2, 1, 2, 1]))
+    second.set_annotation("score", np.array([1, 2, 1]))
+    np.testing.assert_array_equal(
+        struc.filter_intersection(first, second, ["label", "score"]),
+        [True, False, False, True, True],
+    )
+    np.testing.assert_array_equal(
+        struc.filter_intersection(first[:0], second, ["label", "score"]),
+        np.zeros(0, dtype=bool),
+    )
+
+
+def test_intersection_filter_different_annotation_dtypes():
+    first = struc.AtomArray(3)
+    second = struc.AtomArray(2)
+    first.chain_id = np.array(["ABCD", "ABCD", "WXYZ"])
+    second.chain_id = np.array(["ABCDE", "WXYZ"])
+    np.testing.assert_array_equal(
+        struc.filter_intersection(first, second, ["chain_id"]),
+        [False, False, True],
+    )
+    first.set_annotation("score", np.array([1, 2, 3], dtype=int))
+    second.set_annotation("score", np.array([1.5, 3.0]))
+    np.testing.assert_array_equal(
+        struc.filter_intersection(first, second, ["score"]),
+        [False, False, True],
+    )
