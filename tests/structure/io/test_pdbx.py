@@ -510,6 +510,40 @@ def test_hetero_residue_borders():
     assert test_protein_res_ids.tolist() == [5, 6, 7]
 
 
+@pytest.mark.parametrize("format", ["cif", "bcif"])
+def test_negative_res_id_roundtrip(format):
+    """
+    A residue ID of ``-1`` is a valid value and must not be mistaken for a missing
+    ``label_seq_id``, which would replace it with a generated residue ID.
+    """
+    File = pdbx.CIFFile if format == "cif" else pdbx.BinaryCIFFile
+    ref_res_ids = [-3, -2, -1, 0, 1]
+    atoms = struc.array(
+        [
+            struc.Atom(
+                [i, 0, 0],
+                chain_id="A",
+                res_id=res_id,
+                res_name="GLY",
+                atom_name="CA",
+                element="C",
+            )
+            for i, res_id in enumerate(ref_res_ids)
+        ]
+    )
+    pdbx_file = File()
+    pdbx.set_structure(pdbx_file, atoms)
+    # Mask the last residue, so only this one should get a generated residue ID
+    Column = pdbx.CIFColumn if format == "cif" else pdbx.BinaryCIFColumn
+    mask = np.array([pdbx.MaskValue.PRESENT] * 4 + [pdbx.MaskValue.MISSING])
+    pdbx_file.block["atom_site"]["label_seq_id"] = Column(atoms.res_id, mask)
+    ref_res_ids[-1] = 5
+
+    test_atoms = pdbx.get_structure(pdbx_file, model=1)
+
+    assert test_atoms.res_id.tolist() == ref_res_ids
+
+
 def test_dynamic_dtype():
     """
     Check if the dtype of an annotation array is automatically adjusted if the
