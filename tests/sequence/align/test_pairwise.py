@@ -41,7 +41,10 @@ align_cases = [
     (False,True, -7, "TAAAGCGAAAT","TGCGT",
         ("TAAAGCGAAAT\nT---GCG---T")),
     (False,False,-7, "TAAAGCGAAAT","TGCGT",
-        ("TAAAGCGAAAT\n---TGCGT---"))
+        ("TAAAGCGAAAT\n---TGCGT---")),
+    (False,False,(-2,-1), "GAAAA","TAAAAC",
+        ("-GAAAA-\nT-AAAAC",
+         "G-AAAA-\n-TAAAAC",)),
 ]  # fmt: skip
 
 
@@ -121,7 +124,7 @@ def test_align_optimal_complex(sequences, gap_penalty, seq_indices):
 
 @pytest.mark.parametrize("local", [True, False])
 @pytest.mark.parametrize("term", [True, False])
-@pytest.mark.parametrize("gap_penalty", [-5, -8, -10, -15])
+@pytest.mark.parametrize("gap_penalty", [-1, -2, -3, -5, -8, -10, -15])
 @pytest.mark.parametrize("seed", range(10))
 def test_affine_gap_penalty(local, term, gap_penalty, seed):
     """
@@ -194,3 +197,75 @@ def test_scoring_terminal_penalty(sequences, gap_penalty, term, seq_indices):
     except AssertionError:
         print(alignment)
         raise
+
+
+def test_affine_adjacent_opposing_gaps():
+    """
+    Regression test for issue #1242: affine gap alignment must allow direct
+    transitions between a gap in sequence 1 and a gap in sequence 2 when two
+    opposing gaps score better than aligning severe mismatches.
+    """
+    seq1 = seq.ProteinSequence("CCCCC" + "W" * 10 + "CCCCC")
+    seq2 = seq.ProteinSequence("CCCCC" + "P" * 10 + "CCCCC")
+    matrix = align.SubstitutionMatrix.std_protein_matrix()
+    gap_penalty = (-10, -1)
+
+    expected = {
+        "CCCCCWWWWWWWWWW----------CCCCC\nCCCCC----------PPPPPPPPPPCCCCC",
+        "CCCCC----------WWWWWWWWWWCCCCC\nCCCCCPPPPPPPPPP----------CCCCC",
+    }
+    for local in (False, True):
+        alignments = align.align_optimal(
+            seq1, seq2, matrix, gap_penalty=gap_penalty, local=local
+        )
+        assert {str(ali) for ali in alignments} == expected
+        assert all(ali.score == 52 for ali in alignments)
+        assert all(align.score(ali, matrix, gap_penalty) == 52 for ali in alignments)
+        assert (
+            align.align_optimal(
+                seq1,
+                seq2,
+                matrix,
+                gap_penalty=gap_penalty,
+                local=local,
+                score_only=True,
+            )
+            == 52
+        )
+
+    banded = align.align_banded(seq1, seq2, (-10, 10), matrix, gap_penalty=gap_penalty)
+    assert {str(ali) for ali in banded} == expected
+    assert (
+        align.align_banded(
+            seq1,
+            seq2,
+            (-10, 10),
+            matrix,
+            gap_penalty=gap_penalty,
+            score_only=True,
+        )
+        == 52
+    )
+
+    local_gapped = align.align_local_gapped(
+        seq1,
+        seq2,
+        (0, 0),
+        100,
+        matrix,
+        gap_penalty=gap_penalty,
+        max_number=10,
+    )
+    assert {str(ali) for ali in local_gapped} == expected
+    assert (
+        align.align_local_gapped(
+            seq1,
+            seq2,
+            (0, 0),
+            100,
+            matrix,
+            gap_penalty=gap_penalty,
+            score_only=True,
+        )
+        == 52
+    )
