@@ -530,10 +530,9 @@ class SuperOrSubstructureQuery(StructureQuery, metaclass=abc.ABCMeta):
 
     def __init__(self, **kwargs: Any) -> None:
         self._options = copy.copy(SuperOrSubstructureQuery._option_defaults)
-        for option, value in kwargs.items():
-            if option in SuperOrSubstructureQuery._option_defaults.keys():
-                self._options[option] = value
-                del kwargs[option]
+        for option in SuperOrSubstructureQuery._option_defaults:
+            if option in kwargs:
+                self._options[option] = kwargs.pop(option)
         super().__init__(**kwargs)
 
     def search_options(self) -> dict[str, Any]:
