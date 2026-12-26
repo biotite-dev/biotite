@@ -695,6 +695,8 @@ def find_terminal_gaps(alignment: Alignment) -> tuple[int, int]:
     no_gap_pos = [np.where(trace[:, i] != -1)[0] for i in range(trace.shape[1])]
     # Find for each sequence the positions of the sequence start and end
     # in the alignment
+    if any(len(positions) == 0 for positions in no_gap_pos):
+        return 0, 0
     firsts = [no_gap_pos[i][0] for i in range(trace.shape[1])]
     lasts = [no_gap_pos[i][-1] for i in range(trace.shape[1])]
     # The terminal gaps are before all sequences start and after any
