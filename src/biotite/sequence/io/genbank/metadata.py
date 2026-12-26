@@ -285,12 +285,16 @@ def get_db_link(gb_file: GenBankFile) -> dict[str, str]:
     Examples
     --------
 
-    >>> import os.path
-    >>> file = GenBankFile.read(os.path.join(path_to_sequences, "ec_bl21.gb"))
+    >>> file = GenBankFile()
+    >>> file.append(GenBankRecord("DBLINK", [
+    ...     "BioProject: PRJNA266248",
+    ...     "Sequence Read Archive: SRR1639275, SRR1640127, SRR1640137,",
+    ...     "SRR1640160, SRR1640171",
+    ... ]))
     >>> for key, val in get_db_link(file).items():
     ...     print(key, ":", val)
-    BioProject : PRJNA20713
-    BioSample : SAMN02603478
+    BioProject : PRJNA266248
+    Sequence Read Archive : SRR1639275, SRR1640127, SRR1640137, SRR1640160, SRR1640171
     """
     lines = _expect_single_field(gb_file, "DBLINK").content
     link_dict = {}
