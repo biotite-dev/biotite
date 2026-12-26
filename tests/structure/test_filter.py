@@ -337,3 +337,23 @@ def test_filter_highest_occupancy_altloc(all_atloc_structure):
     test_occupancy_sum = np.average(filtered_structure.occupancy)
 
     assert test_occupancy_sum > ref_occupancy_sum
+
+
+def test_intersection_filter_categories(canonical_sample_protein):
+    """Match complete annotation pairs, including repeated rows, without truncation."""
+    first = canonical_sample_protein[:5]
+    second = canonical_sample_protein[:4]
+    first.set_annotation("label", np.array(["A", "A", "B", "B", "A"]))
+    second.set_annotation("label", np.array(["A", "B", "AA", "B"]))
+    first.set_annotation("score", np.array([1, 2, 1, 2, 1]))
+    second.set_annotation("score", np.array([1.0, 2.0, 2.0, 1.5]))
+    categories = np.array(["label", "score"])
+    # Only (A, 1) and (B, 2) occur in both arrays.
+    mask = struc.filter_intersection(first, second, categories)
+    np.testing.assert_array_equal(mask, [True, False, False, True, True])
+    assert struc.filter_intersection(first, second, []).all()
+    assert not struc.filter_intersection(first, second[:0], []).any()
+    assert struc.filter_intersection(first[:0], second, categories).size == 0
+
+    first.set_annotation("missing", np.full(5, np.nan))
+    assert not struc.filter_intersection(first, first, ["missing"]).any()
