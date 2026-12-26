@@ -560,6 +560,29 @@ def test_inter_residue_bond_order(tmp_path, format, bond_type):
 
 
 @pytest.mark.parametrize("format", ["cif", "bcif"])
+def test_backbone_bonds_between_segments(tmp_path, format):
+    """
+    Check if backbone bonds are kept, if they cross a gap in the residue numbering or
+    connect two chains, by splitting the chain of a file into such segments.
+    """
+    path = data_dir("structure") / "pdb" / "1l2y.bcif"
+    atoms = pdbx.get_structure(
+        pdbx.BinaryCIFFile.read(path), model=1, include_bonds=True
+    )
+    atoms.chain_id[atoms.res_id > 15] = "B"
+    atoms.res_id[atoms.res_id > 10] += 5
+
+    File = pdbx.CIFFile if format == "cif" else pdbx.BinaryCIFFile
+    pdbx_file = File()
+    pdbx.set_structure(pdbx_file, atoms)
+    file_path = tmp_path / f"test.{format}"
+    pdbx_file.write(file_path)
+    test_atoms = pdbx.get_structure(File.read(file_path), model=1, include_bonds=True)
+
+    assert test_atoms.bonds == atoms.bonds
+
+
+@pytest.mark.parametrize("format", ["cif", "bcif"])
 def test_any_bonds(tmp_path, format):
     """
     Check if ``BondType.ANY`` bonds can be written and read from a PDBx
