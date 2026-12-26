@@ -787,12 +787,15 @@ class SDFile(File, MutableMapping[str, SDRecord]):
             [i for i, line in enumerate(lines) if line.startswith(_RECORD_DELIMITER)],
             dtype=int,
         )
-        if len(record_ends) == 0:
+        remaining_lines = (
+            lines[record_ends[-1] + 1 :] if len(record_ends) > 0 else lines
+        )
+        if any(line.strip() for line in remaining_lines):
             warnings.warn(
                 "Final record delimiter missing, "
                 "maybe this is a MOL file instead of an SD file"
             )
-            record_ends = np.array([len(lines) - 1], dtype=int)
+            record_ends = np.append(record_ends, len(lines))
         # The first record starts at the first line and the last
         # delimiter is at the end of the file
         # Records in the middle start directly after the delimiter

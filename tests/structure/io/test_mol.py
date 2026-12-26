@@ -250,6 +250,25 @@ def test_multi_record_files():
     assert test_atom_arrays == ref_atom_arrays
 
 
+@pytest.mark.parametrize("n_records", [1, 2])
+def test_missing_final_delimiter(n_records):
+    """
+    Check if omitting the final record delimiter does not affect the records that are
+    read from a file.
+    """
+    records = {
+        name: mol.SDRecord(metadata={"key": "first line\nsecond line"})
+        for name in ["foo", "bar"][:n_records]
+    }
+    text = mol.SDFile(records).serialize()
+    ref_sdf_file = mol.SDFile.deserialize(text)
+
+    with pytest.warns(UserWarning, match="Final record delimiter missing"):
+        test_sdf_file = mol.SDFile.deserialize(text.rstrip("$\n"))
+
+    assert dict(test_sdf_file) == dict(ref_sdf_file)
+
+
 def test_duplicate_record_names_raise():
     """
     Two SDF records that share a molecule name should not quietly
