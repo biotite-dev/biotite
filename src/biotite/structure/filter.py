@@ -510,14 +510,14 @@ def filter_intersection(
     n_intersect = intersect.array_length()
     if not n_atoms or not n_intersect:
         return np.zeros(n_atoms, dtype=bool)
-    if not categories:
-        return np.ones(n_atoms, dtype=bool)
 
     # Sort by all annotations together, then assign a group to each distinct row.
     values = [
         np.concatenate([array.get_annotation(name), intersect.get_annotation(name)])
         for name in categories
     ]
+    if not values:
+        return np.ones(n_atoms, dtype=bool)
     order = np.lexsort(values)
     same = np.ones(len(order) - 1, dtype=bool)
     for value in values:

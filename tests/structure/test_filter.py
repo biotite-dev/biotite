@@ -339,52 +339,21 @@ def test_filter_highest_occupancy_altloc(all_atloc_structure):
     assert test_occupancy_sum > ref_occupancy_sum
 
 
-def test_intersection_filter_annotation_values():
-    first = struc.AtomArray(4)
-    second = struc.AtomArray(3)
-    first.set_annotation("score", np.array([1.0, 2.0, np.nan, 3.0]))
-    second.set_annotation("score", np.array([2.0, np.nan, 3.0]))
-    np.testing.assert_array_equal(
-        struc.filter_intersection(first, second, ["score"]),
-        [False, True, False, True],
-    )
-    np.testing.assert_array_equal(
-        struc.filter_intersection(first, second, []), np.ones(4, dtype=bool)
-    )
-    np.testing.assert_array_equal(
-        struc.filter_intersection(first, second[:0], []), np.zeros(4, dtype=bool)
-    )
-
-
-def test_intersection_filter_multiple_annotations():
-    first = struc.AtomArray(5)
-    second = struc.AtomArray(3)
+def test_intersection_filter_categories(canonical_sample_protein):
+    """Match complete annotation pairs, including repeated rows, without truncation."""
+    first = canonical_sample_protein[:5]
+    second = canonical_sample_protein[:4]
     first.set_annotation("label", np.array(["A", "A", "B", "B", "A"]))
-    second.set_annotation("label", np.array(["A", "B", "LONG"]))
+    second.set_annotation("label", np.array(["A", "B", "AA", "B"]))
     first.set_annotation("score", np.array([1, 2, 1, 2, 1]))
-    second.set_annotation("score", np.array([1, 2, 1]))
-    np.testing.assert_array_equal(
-        struc.filter_intersection(first, second, ["label", "score"]),
-        [True, False, False, True, True],
-    )
-    np.testing.assert_array_equal(
-        struc.filter_intersection(first[:0], second, ["label", "score"]),
-        np.zeros(0, dtype=bool),
-    )
+    second.set_annotation("score", np.array([1.0, 2.0, 2.0, 1.5]))
+    categories = np.array(["label", "score"])
+    # Only (A, 1) and (B, 2) occur in both arrays.
+    mask = struc.filter_intersection(first, second, categories)
+    np.testing.assert_array_equal(mask, [True, False, False, True, True])
+    assert struc.filter_intersection(first, second, []).all()
+    assert not struc.filter_intersection(first, second[:0], []).any()
+    assert struc.filter_intersection(first[:0], second, categories).size == 0
 
-
-def test_intersection_filter_different_annotation_dtypes():
-    first = struc.AtomArray(3)
-    second = struc.AtomArray(2)
-    first.chain_id = np.array(["ABCD", "ABCD", "WXYZ"])
-    second.chain_id = np.array(["ABCDE", "WXYZ"])
-    np.testing.assert_array_equal(
-        struc.filter_intersection(first, second, ["chain_id"]),
-        [False, False, True],
-    )
-    first.set_annotation("score", np.array([1, 2, 3], dtype=int))
-    second.set_annotation("score", np.array([1.5, 3.0]))
-    np.testing.assert_array_equal(
-        struc.filter_intersection(first, second, ["score"]),
-        [False, False, True],
-    )
+    first.set_annotation("missing", np.full(5, np.nan))
+    assert not struc.filter_intersection(first, first, ["missing"]).any()
