@@ -279,22 +279,36 @@ def get_db_link(gb_file: GenBankFile) -> dict[str, str]:
     link_dict : dict
         A dictionary storing the database links, with the database
         name as key, and the corresponding ID as value.
+        If a database links to multiple IDs, the value contains all of
+        them, separated by ``', '``, as given in the file.
 
     Examples
     --------
 
-    >>> import os.path
-    >>> file = GenBankFile.read(os.path.join(path_to_sequences, "ec_bl21.gb"))
+    >>> file = GenBankFile()
+    >>> file.append(GenBankRecord("DBLINK", [
+    ...     "BioProject: PRJNA266248",
+    ...     "Sequence Read Archive: SRR1639275, SRR1640127, SRR1640137,",
+    ...     "SRR1640160, SRR1640171",
+    ... ]))
     >>> for key, val in get_db_link(file).items():
     ...     print(key, ":", val)
-    BioProject : PRJNA20713
-    BioSample : SAMN02603478
+    BioProject : PRJNA266248
+    Sequence Read Archive : SRR1639275, SRR1640127, SRR1640137, SRR1640160, SRR1640171
     """
     lines = _expect_single_field(gb_file, "DBLINK").content
     link_dict = {}
+    key = None
     for line in lines:
-        key, value = line.split(":")
-        link_dict[key.strip()] = value.strip()
+        if ":" in line:
+            key, value = line.split(":", 1)
+            key = key.strip()
+            link_dict[key] = value.strip()
+        elif key is not None:
+            # A long list of IDs is continued in the following line(s)
+            link_dict[key] += " " + line.strip()
+        else:
+            raise InvalidFileError("'DBLINK' field does not start with a database")
     return link_dict
 
 
