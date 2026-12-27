@@ -256,6 +256,20 @@ def test_mmseqs_command_pipeline(mmseqs_app, sequences, tmp_path):
     # The representative sequence of each profile is the query of its MSA
     assert get_sequences_from_database(mmseqs_app, representative_db) == sequences
 
+    # The stages of a search can be run on their own
+    prefilter_db = mmseqs_app.prefilter(
+        sequence_db, sequence_db, k=5, threads=1
+    ).result()
+    prefilter_path = tmp_path / "prefilter.tsv"
+    mmseqs_app.create_tsv(prefilter_db, prefilter_path, threads=1).result()
+    hits = [line.split() for line in prefilter_path.read_text().splitlines()]
+    # Each sequence finds itself on the main diagonal and the other one
+    assert {(query, target) for query, target, _, _ in hits} == {
+        (query, target) for query in sequences for target in sequences
+    }
+    assert all(int(diagonal) == 0 for _, _, _, diagonal in hits)
+    assert mmseqs_app.align(prefilter_db, threads=1).result().query_db is sequence_db
+
     profile_alignment_db = mmseqs_app.search(
         profile_db, sequence_db, k=5, threads=1
     ).result()

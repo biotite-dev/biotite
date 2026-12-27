@@ -6,6 +6,7 @@ __all__ = [
     "Database",
     "SequenceDatabase",
     "AlignmentDatabase",
+    "PrefilterDatabase",
     "MSADatabase",
     "ProfileDatabase",
     "ClusterDatabase",
@@ -220,6 +221,62 @@ class AlignmentDatabase(Database[T]):
     def target_db(self) -> SequenceDatabase[T]:
         """
         The target database used to create the alignments.
+
+        Returns
+        -------
+        target_db : SequenceDatabase
+            The target database.
+        """
+        return self._target_db
+
+
+class PrefilterDatabase(Database[T]):
+    """
+    A database of prefilter results: the targets that passed the prefilter for
+    each query, before they are aligned.
+
+    Parameters
+    ----------
+    app : LocalApp
+        The application the database is compatible with.
+    query_db : SequenceDatabase or ProfileDatabase
+        The query database the prefilter was run on.
+    target_db : SequenceDatabase
+        The target database the prefilter was run on.
+    path : path-like, optional
+        The database directory. By default, a temporary directory is created.
+    suffix : str, optional
+        A suffix appended to the database prefix.
+    """
+
+    def __init__(
+        self,
+        app: T,
+        query_db: SequenceDatabase[T] | ProfileDatabase[T],
+        target_db: SequenceDatabase[T],
+        path: PathLike[str] | str | None = None,
+        suffix: str = "",
+    ) -> None:
+        super().__init__(app, path, suffix)
+        self._query_db = query_db
+        self._target_db = target_db
+
+    @property
+    def query_db(self) -> SequenceDatabase[T] | ProfileDatabase[T]:
+        """
+        The query database the prefilter was run on.
+
+        Returns
+        -------
+        query_db : SequenceDatabase or ProfileDatabase
+            The query database.
+        """
+        return self._query_db
+
+    @property
+    def target_db(self) -> SequenceDatabase[T]:
+        """
+        The target database the prefilter was run on.
 
         Returns
         -------
