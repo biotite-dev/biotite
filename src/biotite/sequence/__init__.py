@@ -75,6 +75,7 @@ from .alphabet import *
 from .annotation import *
 from .codon import *
 from .profile import *
+from .reduced import *
 from .search import *
 from .seqtypes import *
 from .sequence import *

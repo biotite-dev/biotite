@@ -188,7 +188,8 @@
             "LetterAlphabet",
             "AlphabetMapper",
             "AlphabetError",
-            "common_alphabet"
+            "common_alphabet",
+            "ReducedAlphabet"
         ],
         "Sequence features" : [
             "Feature",
