@@ -520,8 +520,11 @@ def filter_intersection(
         return np.ones(n_atoms, dtype=bool)
     order = np.lexsort(values)
     same = np.ones(len(order) - 1, dtype=bool)
-    for value in values:
-        same &= value[order[1:]] == value[order[:-1]]
+    # Compare narrow columns first to free space before reordering wider ones.
+    values.sort(key=lambda column: column.itemsize, reverse=True)
+    while values:
+        column = values.pop()[order]
+        same &= column[1:] == column[:-1]
     groups = np.empty(len(order), dtype=np.intp)
     groups[order[0]] = 0
     groups[order[1:]] = np.cumsum(~same)
