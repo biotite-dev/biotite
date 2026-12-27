@@ -116,6 +116,7 @@ from .compare import *
 from .connect import *
 from .density import *
 from .dotbracket import *
+from .embed import *
 from .error import *
 from .filter import *
 from .geometry import *
