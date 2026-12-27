@@ -512,10 +512,16 @@ def filter_intersection(
         return np.zeros(n_atoms, dtype=bool)
 
     # Sort by all annotations together, then assign a group to each distinct row.
-    values = [
-        np.concatenate([array.get_annotation(name), intersect.get_annotation(name)])
-        for name in categories
-    ]
+    values = []
+    for name in categories:
+        column = np.concatenate(
+            [array.get_annotation(name), intersect.get_annotation(name)]
+        )
+        # lexsort can crash on variable-width strings before NumPy 2.2.1
+        # (numpy/numpy#27984). Sort their integer codes instead.
+        if isinstance(column.dtype, np.dtypes.StringDType):
+            _, column = np.unique(column, return_inverse=True, equal_nan=False)
+        values.append(column)
     if not values:
         return np.ones(n_atoms, dtype=bool)
     order = np.lexsort(values)

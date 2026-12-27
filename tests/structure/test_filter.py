@@ -339,12 +339,13 @@ def test_filter_highest_occupancy_altloc(all_atloc_structure):
     assert test_occupancy_sum > ref_occupancy_sum
 
 
-def test_intersection_filter_categories(canonical_sample_protein):
+@pytest.mark.parametrize("dtype", [str, np.dtypes.StringDType()])
+def test_intersection_filter_categories(canonical_sample_protein, dtype):
     """Match complete annotation pairs, including repeated rows, without truncation."""
     first = canonical_sample_protein[:5]
     second = canonical_sample_protein[:4]
-    first.set_annotation("label", np.array(["A", "A", "B", "B", "A"]))
-    second.set_annotation("label", np.array(["A", "B", "AA", "B"]))
+    first.set_annotation("label", np.array(["A", "A", "B", "B", "A"], dtype=dtype))
+    second.set_annotation("label", np.array(["A", "B", "AA", "B"], dtype=dtype))
     first.set_annotation("score", np.array([1, 2, 1, 2, 1]))
     second.set_annotation("score", np.array([1.0, 2.0, 2.0, 1.5]))
     categories = np.array(["label", "score"])
