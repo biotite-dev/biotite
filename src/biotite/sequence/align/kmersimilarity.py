@@ -2,9 +2,11 @@ from __future__ import annotations
 
 __name__ = "biotite.sequence.align"
 __author__ = "Patrick Kunzmann"
-__all__ = ["SimilarityRule", "ScoreThresholdRule"]
+__all__ = ["SimilarityRule", "ScoreThresholdRule", "HammingRule"]
 
 import abc
+import functools
+import itertools
 from typing import Any, Generic
 import numpy as np
 from biotite.rust.sequence.align import similar_kmers as rust_similar_kmers
@@ -154,3 +156,86 @@ class ScoreThresholdRule(SimilarityRule, Generic[S]):
             len(kmer_alphabet.base_alphabet),
             self._threshold,
         )
+
+
+class HammingRule(SimilarityRule):
+    """
+    __init__(max_mismatches)
+
+    This similarity rule calculates all *k-mers* that differ from a
+    given *k-mer* in at most a defined number of positions, i.e. all
+    *k-mers* within a maximum *Hamming distance*.
+
+    In contrast to :class:`ScoreThresholdRule`, each symbol may be
+    substituted by any other symbol of the base alphabet.
+
+    Parameters
+    ----------
+    max_mismatches : int
+        The maximum number of positions, where a similar *k-mer* may
+        differ from the given *k-mer*.
+
+    Notes
+    -----
+    The number of similar *k-mers* is
+
+    .. math::
+
+        \\sum_{d=0}^{m} \\binom{k}{d} (n-1)^d,
+
+    where :math:`m` is `max_mismatches` and :math:`n` is the number of
+    symbols in the base alphabet.
+
+    Examples
+    --------
+
+    >>> kmer_alphabet = KmerAlphabet(NucleotideSequence.alphabet_unambiguous, k=3)
+    >>> rule = HammingRule(max_mismatches=1)
+    >>> similars = rule.similar_kmers(kmer_alphabet, kmer_alphabet.encode("ACG"))
+    >>> print(["".join(s) for s in kmer_alphabet.decode_multiple(similars)])
+    ['AAG', 'ACA', 'ACC', 'ACG', 'ACT', 'AGG', 'ATG', 'CCG', 'GCG', 'TCG']
+    """
+
+    def __init__(self, max_mismatches: int) -> None:
+        if max_mismatches < 0:
+            raise ValueError("The number of mismatches must not be negative")
+        self._max_mismatches = max_mismatches
+
+    def similar_kmers(
+        self, kmer_alphabet: KmerAlphabet[Any], kmer: int
+    ) -> NDArray1[N, np.int64]:
+        """
+        Calculate all similar *k-mers* for a given *k-mer*.
+
+        Parameters
+        ----------
+        kmer_alphabet : KmerAlphabet
+            The reference *k-mer* alphabet to select the *k-mers* from.
+        kmer : int
+            The symbol code for the *k-mer* to find similar *k-mers* for.
+
+        Returns
+        -------
+        similar_kmers : ndarray, dtype=np.int64
+            The symbol codes for all similar *k-mers* in ascending order.
+        """
+        if not 0 <= kmer < len(kmer_alphabet):
+            raise AlphabetError("Given k-mer symbol code is invalid for this alphabet")
+        k = kmer_alphabet.k
+        n_symbols = len(kmer_alphabet.base_alphabet)
+        split_kmer = kmer_alphabet.split(kmer).astype(np.int64)[:, np.newaxis]
+        # The amount the k-mer code changes, if the symbol at a position (row)
+        # is substituted by each of the other symbols (column)
+        substitutes = (split_kmer + np.arange(1, n_symbols)) % n_symbols
+        radix = n_symbols ** np.arange(k - 1, -1, -1, dtype=np.int64)
+        code_changes = (substitutes - split_kmer) * radix[:, np.newaxis]
+
+        similar_kmers = [np.array([kmer], dtype=np.int64)]
+        for n_mismatches in range(1, min(self._max_mismatches, k) + 1):
+            for positions in itertools.combinations(range(k), n_mismatches):
+                # All combinations of substitutions at the chosen positions
+                combined_changes = functools.reduce(
+                    np.add.outer, code_changes[list(positions)]
+                )
+                similar_kmers.append(kmer + combined_changes.ravel())
+        return np.sort(np.concatenate(similar_kmers))
