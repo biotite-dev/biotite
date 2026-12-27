@@ -98,6 +98,10 @@ class SubstitutionMatrix(Generic[S1, S2]):
          - Variable Time Maximum Likelihood matrices for the available PAM
            distances
          - :footcite:`Muller2002`
+       * - **MIQS**
+         - Protein
+         - Matrix optimized for identifying distantly related proteins
+         - :footcite:`Yamada2014`
        * - **BLOSUM<n>_<BLOCKS>**
          - Protein
          - Matrices computed with the original BLOSUM implementation from
