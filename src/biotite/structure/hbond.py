@@ -181,7 +181,10 @@ def hbond(
 
     # Mask for donor/acceptor elements
     donor_element_mask = np.isin(atoms_stack.element, donor_elements)
-    acceptor_element_mask = np.isin(atoms_stack.element, acceptor_elements)
+    if tuple(acceptor_elements) == tuple(donor_elements):
+        acceptor_element_mask = donor_element_mask
+    else:
+        acceptor_element_mask = np.isin(atoms_stack.element, acceptor_elements)
 
     if selection1 is None:
         selection1 = cast(
@@ -321,25 +324,47 @@ def _hbond(
 
     # Narrow the amount of possible acceptor to donor-H connections
     # down via the distance cutoff parameter using a cell list
-    # Save in acceptor-to-hydrogen matrix
-    # (true when distance smaller than cutoff)
     coord = atoms.coord
-    possible_bonds = np.zeros((len(acceptor_i), len(donor_h_i)), dtype=bool)
-    periodic = False if box is None else True
+    periodic = box is not None
+    # Slightly enlarge the search radius so float32 rounding in CellList
+    # cannot miss boundary pairs that pass the distance check in `_is_hbond`,
+    # while keeping `cell_size == search_radius` so only immediate neighbor
+    # cells are visited
+    search_radius = cutoff_dist * (1.0 + 1e-5) if cutoff_dist > 0 else cutoff_dist
+    n_donor_h = len(donor_h_i)
+    pair_keys = []
     for model_i in range(atoms.stack_depth()):
-        donor_h_coord = coord[model_i, donor_h_mask]
-        acceptor_coord = coord[model_i, acceptor_mask]
+        donor_h_coord = coord[model_i, donor_h_i]
+        acceptor_coord = coord[model_i, acceptor_i]
         box_for_model = box[model_i] if box is not None else None
         cell_list = CellList(
-            donor_h_coord, cell_size=cutoff_dist, periodic=periodic, box=box_for_model
+            donor_h_coord,
+            cell_size=search_radius,
+            periodic=periodic,
+            box=box_for_model,
         )
-        possible_bonds |= cell_list.get_atoms_in_cells(
-            acceptor_coord, result_format=CellList.Result.MASK
+        pairs = cell_list.get_atoms(
+            acceptor_coord, search_radius, result_format=CellList.Result.PAIRS
         )
-    possible_bonds_i = np.where(possible_bonds)
+        if len(pairs) > 0:
+            pair_keys.append(
+                pairs[:, 0].astype(np.int64, copy=False) * n_donor_h + pairs[:, 1]
+            )
+
+    if len(pair_keys) == 0:
+        return (
+            np.zeros((0, 3), dtype=int),  # pyright: ignore[reportReturnType]
+            np.zeros((atoms.stack_depth(), 0), dtype=bool),
+        )
+
+    # Deduplicate and sort lexicographically by (acceptor, donor_h)
+    unique_keys = np.unique(
+        pair_keys[0] if len(pair_keys) == 1 else np.concatenate(pair_keys)
+    )
+    acc_local, h_local = np.divmod(unique_keys, n_donor_h)
     # Narrow down
-    acceptor_i = acceptor_i[possible_bonds_i[0]]
-    donor_h_i = donor_h_i[possible_bonds_i[1]]
+    acceptor_i = acceptor_i[acc_local]
+    donor_h_i = donor_h_i[h_local]
 
     # Build D-H..A triplets
     donor_i = associated_donor_indices[donor_h_i]
