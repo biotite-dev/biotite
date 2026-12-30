@@ -354,9 +354,15 @@ description = "Build documentation without the example gallery"
 cmd = "playwright install chromium-headless-shell"
 default-environment = "doc"
 
+[tool.pixi.feature.doc.tasks._register-graphviz-plugins]
+# Pixi does not run the post-link script of `graphviz`,
+# which creates the plugin registry on macOS
+cmd = "dot -c"
+default-environment = "doc"
+
 [tool.pixi.feature.doc.tasks.doc-full]
 cmd = "sphinx-build -a doc build/doc"
-depends-on = ["install", "_install-browser"]
+depends-on = ["install", "_install-browser", "_register-graphviz-plugins"]
 default-environment = "doc"
 description = "Build documentation including the example gallery"
 
