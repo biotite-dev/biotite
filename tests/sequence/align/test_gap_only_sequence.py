@@ -1,7 +1,5 @@
 from types import SimpleNamespace
-
 import numpy as np
-
 from biotite.sequence.align.alignment import find_terminal_gaps
 
 
