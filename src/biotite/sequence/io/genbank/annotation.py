@@ -71,7 +71,9 @@ def get_annotation(
     # Quotes inside a qualifier value are escaped by doubling them
     # Qualifiers without value, e.g. '/pseudo', need to be separated as well,
     # otherwise they become part of the preceding location or unquoted value
-    regex = re.compile(r"""("(?:[^"]|"")*"|(?<!\S)/\w+(?!\S)|/.*?=)""")
+    # A '/' within a word does not start a qualifier, but belongs to an unquoted
+    # value, e.g. '/label=cPPT/CTS'
+    regex = re.compile(r"""("(?:[^"]|"")*"|(?<!\S)/\w+(?!\S)|(?<!\S)/\S.*?=)""")
     for key, val in feature_list:
         if include_only is None or key in include_only:
             qual_dict = {}
