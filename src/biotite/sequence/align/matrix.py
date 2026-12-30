@@ -5,6 +5,7 @@ __name__ = "biotite.sequence.align"
 __author__ = "Patrick Kunzmann"
 
 import functools
+import warnings
 from pathlib import Path
 from typing import Any, Generic
 import numpy as np
@@ -645,19 +646,18 @@ class SubstitutionMatrix(Generic[S1, S2]):
     @staticmethod
     @functools.cache
     def std_protein_blocks_matrix(
-        undefined_match: int = 200, undefined_mismatch: int = -200
+        undefined_match: int | None = None, undefined_mismatch: int | None = None
     ) -> SubstitutionMatrix[str, str]:
         """
         Get the default :class:`SubstitutionMatrix` for Protein Blocks sequences.
 
         The matrix is adapted from *PBxplore* :footcite:`Barnoud2017`.
+        Undefined symbols do not contribute to the score.
 
         Parameters
         ----------
         undefined_match, undefined_mismatch : int, optional
-            The match and mismatch score for undefined symbols.
-            The default values were chosen arbitrarily, but are in the order of
-            magnitude of the other score values.
+            DEPRECATED: The match and mismatch score for undefined symbols.
 
         Returns
         -------
@@ -672,36 +672,38 @@ class SubstitutionMatrix(Generic[S1, S2]):
         from biotite.structure.alphabet.pb import ProteinBlocksSequence
 
         alphabet = ProteinBlocksSequence.alphabet
+        if undefined_match is None and undefined_mismatch is None:
+            return SubstitutionMatrix(alphabet, alphabet, "PB")
+
+        warnings.warn(
+            "The `undefined_match` and `undefined_mismatch` parameters are deprecated, "
+            "create a custom `SubstitutionMatrix` instead",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         undefined_symbol = ProteinBlocksSequence.undefined_symbol
         matrix_dict = SubstitutionMatrix.dict_from_db("PB")
-        # Add match/mismatch scores for undefined symbols residues
         for symbol in alphabet:
-            if symbol == undefined_symbol:
-                continue
-            matrix_dict[symbol, undefined_symbol] = undefined_mismatch
-            matrix_dict[undefined_symbol, symbol] = undefined_mismatch
-        matrix_dict[undefined_symbol, undefined_symbol] = undefined_match
-        return SubstitutionMatrix(
-            alphabet,
-            alphabet,
-            matrix_dict,
-        )
+            matrix_dict[symbol, undefined_symbol] = undefined_mismatch or 0
+            matrix_dict[undefined_symbol, symbol] = undefined_mismatch or 0
+        matrix_dict[undefined_symbol, undefined_symbol] = undefined_match or 0
+        return SubstitutionMatrix(alphabet, alphabet, matrix_dict)
 
     @staticmethod
     @functools.cache
     def std_clepaps_matrix(
-        unknown_match: int = 200, unknown_mismatch: int = -200
+        unknown_match: int | None = None, unknown_mismatch: int | None = None
     ) -> SubstitutionMatrix[str, str]:
         """
         Get the *CLESUM* substitution matrix for *CLePAPS* sequence.
         :footcite:`Wang2008`
 
+        Unknown symbols do not contribute to the score.
+
         Parameters
         ----------
         unknown_match, unknown_mismatch : int, optional
-            The match and mismatch score for the unknown symbol.
-            The default values were chosen arbitrarily, but are in the order of
-            magnitude of the other score values.
+            DEPRECATED: The match and mismatch score for the unknown symbol.
 
         Returns
         -------
@@ -716,20 +718,22 @@ class SubstitutionMatrix(Generic[S1, S2]):
         from biotite.structure.alphabet.clepaps import ClepapsSequence
 
         alphabet = ClepapsSequence.alphabet
+        if unknown_match is None and unknown_mismatch is None:
+            return SubstitutionMatrix(alphabet, alphabet, "CLESUM")
+
+        warnings.warn(
+            "The `unknown_match` and `unknown_mismatch` parameters are deprecated, "
+            "create a custom `SubstitutionMatrix` instead",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         unknown_symbol = ClepapsSequence.unknown_symbol
         matrix_dict = SubstitutionMatrix.dict_from_db("CLESUM")
-        # Add match/mismatch scores for the unknown symbol
         for symbol in alphabet:
-            if symbol == unknown_symbol:
-                continue
-            matrix_dict[symbol, unknown_symbol] = unknown_mismatch
-            matrix_dict[unknown_symbol, symbol] = unknown_mismatch
-        matrix_dict[unknown_symbol, unknown_symbol] = unknown_match
-        return SubstitutionMatrix(
-            alphabet,
-            alphabet,
-            matrix_dict,
-        )
+            matrix_dict[symbol, unknown_symbol] = unknown_mismatch or 0
+            matrix_dict[unknown_symbol, symbol] = unknown_mismatch or 0
+        matrix_dict[unknown_symbol, unknown_symbol] = unknown_match or 0
+        return SubstitutionMatrix(alphabet, alphabet, matrix_dict)
 
     def _fill_with_matrix_dict(self, matrix_dict: dict[tuple[Any, Any], int]) -> None:
         symbols1 = [self._alph1.decode(i) for i in range(len(self._alph1))]
