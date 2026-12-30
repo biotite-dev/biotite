@@ -230,6 +230,7 @@
             "BucketKmerTable",
             "SimilarityRule",
             "ScoreThresholdRule",
+            "HammingRule",
             "bucket_number"
         ],
         "k-mer subset selections" : [

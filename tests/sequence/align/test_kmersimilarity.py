@@ -57,13 +57,47 @@ def test_invalid_matrix(kmer_alphabet):
         test_rule.similar_kmers(kmer_alphabet, 0)
 
 
+@pytest.mark.parametrize(
+    "test_rule",
+    [
+        align.ScoreThresholdRule(align.SubstitutionMatrix.std_protein_matrix(), 0),
+        align.HammingRule(1),
+    ],
+    ids=["ScoreThresholdRule", "HammingRule"],
+)
 @pytest.mark.parametrize("invalid_kmer", [-1, 1000000])
-def test_invalid_kmer(kmer_alphabet, invalid_kmer):
+def test_invalid_kmer(kmer_alphabet, test_rule, invalid_kmer):
     """
     Expect an error when an invalid k-mer code is given as input.
     """
-    test_rule = align.ScoreThresholdRule(
-        align.SubstitutionMatrix.std_protein_matrix(), 0
-    )
     with pytest.raises(seq.AlphabetError):
         test_rule.similar_kmers(kmer_alphabet, invalid_kmer)
+
+
+@pytest.mark.parametrize("seed", range(5))
+@pytest.mark.parametrize("max_mismatches", [0, 1, 2, 3, 5])
+@pytest.mark.parametrize(
+    "alphabet",
+    [
+        seq.NucleotideSequence.alphabet_unambiguous,
+        seq.ProteinSequence.alphabet_unambiguous,
+    ],
+    ids=["nucleotide", "protein"],
+)
+def test_hamming_rule(seed, max_mismatches, alphabet):
+    """
+    Test if the similar *k-mers* given by :class:`HammingRule` are equal to
+    the *k-mers* obtained from counting the mismatches to all *k-mers*.
+    """
+    kmer_alphabet = align.KmerAlphabet(alphabet, 3)
+    rng = np.random.default_rng(seed)
+    kmer = rng.integers(len(kmer_alphabet))
+
+    all_kmers = kmer_alphabet.split(np.arange(len(kmer_alphabet)))
+    n_mismatches = np.count_nonzero(all_kmers != kmer_alphabet.split(kmer), axis=-1)
+    ref_kmers = np.where(n_mismatches <= max_mismatches)[0]
+
+    test_kmers = align.HammingRule(max_mismatches).similar_kmers(kmer_alphabet, kmer)
+
+    assert test_kmers.dtype == np.int64
+    assert test_kmers.tolist() == ref_kmers.tolist()
