@@ -264,7 +264,7 @@ class LetterSimilarityPlotter(LetterPlotter):
             colored based on the normalized similarity value on the
             given Colormap.
         """
-        from matplotlib import cm
+        import matplotlib.pyplot as plt
 
         if color is None and cmap is None:
             raise ValueError("Either color or colormap must be set")
@@ -273,7 +273,7 @@ class LetterSimilarityPlotter(LetterPlotter):
         else:
             # cmap is not None
             if isinstance(cmap, str):
-                self._cmap = cm.get_cmap(cmap)
+                self._cmap = plt.get_cmap(cmap)
             else:
                 # cmap is a colormap
                 self._cmap = cmap
