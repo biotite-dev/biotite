@@ -6,7 +6,7 @@ use pyo3::exceptions;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyInt, PyTuple};
 use std::convert::TryInto;
-use std::ops::{Index, IndexMut};
+use std::ops::{Index, IndexMut, RangeInclusive};
 
 // Label as a separate module to indicate that this exception comes
 // from biotite
@@ -349,8 +349,6 @@ pub struct CellList {
     coord_range: [[f32; 3]; 2],
     // The box dimensions if periodicity is taken into account
     periodic_box: Option<[[f32; 3]; 3]>,
-    // The length of the array before appending periodic copies
-    orig_length: usize,
 }
 
 #[pymethods]
@@ -386,7 +384,6 @@ impl CellList {
             ));
         }
 
-        let orig_length: usize;
         let mut coord_object: Bound<'py, PyAny> = struc.call_method1("coord", (&atom_array,))?;
         let box_object: Bound<'py, PyAny>;
         let periodic_box: Option<[[f32; 3]; 3]>;
@@ -415,19 +412,9 @@ impl CellList {
             // The box may have any float dtype
             let box_object = np.call_method1("asarray", (&box_object, np.getattr("float32")?))?;
 
-            orig_length = coord_object.call_method0("__len__")?.extract()?;
             coord_object = struc
                 .getattr("move_inside_box")?
                 .call1((&coord_object, &box_object))?;
-            coord_object = struc
-                .getattr("repeat_box_coord")?
-                .call1((&coord_object, &box_object))?
-                .extract::<[Bound<'py, PyAny>; 2]>()?
-                .first()
-                .ok_or_else(|| {
-                    exceptions::PyRuntimeError::new_err("Could not get repeated coords")
-                })?
-                .clone();
             periodic_box = Some(
                 extract_coord(box_object.extract::<PyReadonlyArray2<f32>>()?)?
                     .try_into()
@@ -437,10 +424,9 @@ impl CellList {
             );
         } else {
             periodic_box = None;
-            orig_length = coord_object.call_method0("__len__")?.extract()?;
         }
         let coord: Vec<[f32; 3]> = extract_coord(coord_object.extract::<PyReadonlyArray2<f32>>()?)?;
-        Self::new(coord, cell_size, periodic_box, selection, orig_length)
+        Self::new(coord, cell_size, periodic_box, selection)
     }
 
     /// Reconstruct a :class:`CellList` from its serialized state.
@@ -459,7 +445,6 @@ impl CellList {
         cell_size: f32,
         coord_range: [[f32; 3]; 2],
         periodic_box: Option<[[f32; 3]; 3]>,
-        orig_length: usize,
     ) -> PyResult<Self> {
         let cells = CellGrid::new(cells_data, cells_offsets, cells_dimensions);
 
@@ -470,7 +455,6 @@ impl CellList {
             cell_size,
             coord_range,
             periodic_box,
-            orig_length,
         })
     }
 
@@ -506,7 +490,6 @@ impl CellList {
                 self.cell_size.into_pyobject(py)?.into_any().unbind(),
                 self.coord_range.into_pyobject(py)?.into_any().unbind(),
                 self.periodic_box.into_pyobject(py)?.into_any().unbind(),
-                self.orig_length.into_pyobject(py)?.into_any().unbind(),
             ],
         )?;
 
@@ -567,27 +550,25 @@ impl CellList {
             ));
         }
 
+        let n_atoms = self.coord.len();
         match self.selection {
             Some(ref selection) => {
                 let coord: Vec<[f32; 3]> = self
                     .coord
                     .iter()
-                    .take(self.orig_length)
                     .enumerate()
                     .filter(|(i, _)| selection[*i])
                     .map(|(_, c)| *c)
                     .collect();
-                let mut sub_matrix: Array2<bool> = Array2::default((coord.len(), self.orig_length));
+                let mut sub_matrix: Array2<bool> = Array2::default((coord.len(), n_atoms));
                 for matrix_index in
                     self.get_atoms_from_slice(py, &coord, &Radius::Single(threshold_distance))?
                 {
-                    // Map index to potentially periodic copy to original atom index
-                    sub_matrix[[matrix_index[0], matrix_index[1] % self.orig_length]] = true;
+                    sub_matrix[matrix_index] = true;
                 }
-                let mut matrix: Array2<bool> =
-                    Array2::default((self.orig_length, self.orig_length));
+                let mut matrix: Array2<bool> = Array2::default((n_atoms, n_atoms));
                 let mut sub_row_idx = 0;
-                for (i, is_selected) in selection.iter().enumerate().take(self.orig_length) {
+                for (i, is_selected) in selection.iter().enumerate() {
                     if *is_selected {
                         matrix.row_mut(i).assign(&sub_matrix.row(sub_row_idx));
                         sub_row_idx += 1;
@@ -596,15 +577,11 @@ impl CellList {
                 Ok(matrix.into_pyarray(py))
             }
             None => {
-                let mut matrix: Array2<bool> =
-                    Array2::default((self.orig_length, self.orig_length));
-                for matrix_index in self.get_atoms_from_slice(
-                    py,
-                    &self.coord[..self.orig_length],
-                    &Radius::Single(threshold_distance),
-                )? {
-                    // Map index to potentially periodic copy to original atom index
-                    matrix[[matrix_index[0], matrix_index[1] % self.orig_length]] = true;
+                let mut matrix: Array2<bool> = Array2::default((n_atoms, n_atoms));
+                for matrix_index in
+                    self.get_atoms_from_slice(py, &self.coord, &Radius::Single(threshold_distance))?
+                {
+                    matrix[matrix_index] = true;
                 }
                 Ok(matrix.into_pyarray(py))
             }
@@ -670,7 +647,7 @@ impl CellList {
         format_result(
             py,
             converted_coord.len(),
-            self.orig_length,
+            self.coord.len(),
             pairs,
             result_format,
             is_multi_coord,
@@ -742,7 +719,7 @@ impl CellList {
         format_result(
             py,
             converted_coord.len(),
-            self.orig_length,
+            self.coord.len(),
             pairs,
             result_format,
             is_multi_coord,
@@ -756,15 +733,14 @@ impl CellList {
         cell_size: f32,
         periodic_box: Option<[[f32; 3]; 3]>,
         selection: Option<Vec<bool>>,
-        orig_length: usize,
     ) -> PyResult<Self> {
         let coord_range: [[f32; 3]; 2] = calculate_coord_range(&coord)?;
 
         if let Some(ref sel) = selection {
-            if sel.len() != orig_length {
+            if sel.len() != coord.len() {
                 return Err(exceptions::PyIndexError::new_err(format!(
                     "Atom array has length {}, but selection has length {}",
-                    orig_length,
+                    coord.len(),
                     sel.len()
                 )));
             }
@@ -774,7 +750,7 @@ impl CellList {
         let mut elements: Vec<usize> = Vec::with_capacity(coord.len());
         for (i, coord) in coord.iter().enumerate() {
             if let Some(ref selection) = selection {
-                if !selection[i % orig_length] {
+                if !selection[i] {
                     continue;
                 }
             }
@@ -799,7 +775,6 @@ impl CellList {
             cell_size,
             coord_range,
             periodic_box,
-            orig_length,
         })
     }
 
@@ -811,9 +786,9 @@ impl CellList {
     /// Returns
     /// -------
     /// atoms:
-    ///     A vector of *[query_idx, atom_idx]* pairs where ``atom_idx`` may refer to
-    ///     periodic copies (``indices >= orig_length``). The caller is responsible for
-    ///     mapping these back to original indices using ``atom_idx % orig_length``.
+    ///     A vector of *[query_idx, atom_idx]* pairs.
+    ///     If periodicity is taken into account, a pair appears once for each periodic
+    ///     copy of the atom that is within the radius.
     pub fn get_atoms_from_slice(
         &self,
         py: Python<'_>,
@@ -827,8 +802,8 @@ impl CellList {
                     py,
                     coord,
                     &Radius::Single((r / self.cell_size).ceil() as i32),
-                    |query_idx, atom_idx| {
-                        distance_squared(coord[query_idx], self.coord[atom_idx]) <= sq_r
+                    |_, position, atom_idx| {
+                        distance_squared(position, self.coord[atom_idx]) <= sq_r
                     },
                 )
             }
@@ -842,8 +817,8 @@ impl CellList {
                     py,
                     coord,
                     &Radius::Multiple(cell_radii),
-                    |query_idx, atom_idx| {
-                        distance_squared(coord[query_idx], self.coord[atom_idx]) <= sq_rs[query_idx]
+                    |query_idx, position, atom_idx| {
+                        distance_squared(position, self.coord[atom_idx]) <= sq_rs[query_idx]
                     },
                 )
             }
@@ -867,20 +842,26 @@ impl CellList {
     /// Returns
     /// -------
     /// atoms:
-    ///     A vector of *[query_idx, atom_idx]* pairs. The ``atom_idx`` values refer to
-    ///     the full coordinate array, which may include periodic copies when
-    ///     ``periodic=True``. These indices can exceed ``orig_length`` and should be
-    ///     mapped back using ``atom_idx % orig_length`` when needed.
+    ///     A vector of *[query_idx, atom_idx]* pairs.
+    ///     If periodicity is taken into account, a pair appears once for each periodic
+    ///     copy of the atom that is in the adjacent cells.
     pub fn get_atoms_in_cells_from_slice(
         &self,
         py: Python<'_>,
         coord: &[[f32; 3]],
         cell_radii: &Radius<i32>,
     ) -> PyResult<Vec<[usize; 2]>> {
-        self.get_atoms_filtered(py, coord, cell_radii, |_, _| true)
+        self.get_atoms_filtered(py, coord, cell_radii, |_, _, _| true)
     }
 
     /// Visit adjacent cells and collect only pairs accepted by `include`.
+    /// `include` gets the query index, the query position and the atom index.
+    ///
+    /// Periodicity is handled by moving the query position into each of the adjacent
+    /// boxes, instead of creating copies of the atoms:
+    /// The distance between a position and the copy of an atom shifted by ``v`` is equal
+    /// to the distance between the position shifted by ``-v`` and the atom itself.
+    ///
     /// The predicate is specialized at compile time, including the unfiltered
     /// query used by `get_atoms_in_cells_from_slice()`.
     fn get_atoms_filtered<F>(
@@ -891,7 +872,7 @@ impl CellList {
         include: F,
     ) -> PyResult<Vec<[usize; 2]>>
     where
-        F: Fn(usize, usize) -> bool,
+        F: Fn(usize, [f32; 3], usize) -> bool,
     {
         if let Radius::Multiple(ref rs) = cell_radii {
             if rs.len() != coord.len() {
@@ -903,6 +884,10 @@ impl CellList {
             }
         }
 
+        let translations = match self.periodic_box {
+            Some(ref box_vectors) => calculate_box_translations(box_vectors),
+            None => vec![[0.0; 3]],
+        };
         let mut adjacent_atoms = Vec::new();
         for (coord_idx, c) in coord.iter().enumerate() {
             // Skip non-finite coordinates
@@ -910,22 +895,27 @@ impl CellList {
                 continue;
             }
 
-            let cell_pos = Self::get_cell_position(*c, &self.coord_range, self.cell_size);
-
-            // Iterate over all adjacent cells within the cell_radius
             let cell_radius = match cell_radii {
                 Radius::Single(r) => *r as isize,
                 Radius::Multiple(ref rs) => rs[coord_idx] as isize,
             };
-            for adj_i in (cell_pos[0] - cell_radius)..=(cell_pos[0] + cell_radius) {
-                for adj_j in (cell_pos[1] - cell_radius)..=(cell_pos[1] + cell_radius) {
-                    for adj_k in (cell_pos[2] - cell_radius)..=(cell_pos[2] + cell_radius) {
-                        // Get all atoms in this cell (returns empty slice if out of bounds)
-                        let cell_atoms = &self.cells[[adj_i, adj_j, adj_k]];
-                        adjacent_atoms.reserve(cell_atoms.len());
-                        for &atom_idx in cell_atoms {
-                            if include(coord_idx, atom_idx) {
-                                adjacent_atoms.push([coord_idx, atom_idx]);
+            for translation in translations.iter() {
+                let position = [
+                    c[0] + translation[0],
+                    c[1] + translation[1],
+                    c[2] + translation[2],
+                ];
+                // Iterate over all adjacent cells within the cell radius
+                let [range_i, range_j, range_k] = self.get_adjacent_cells(position, cell_radius);
+                for adj_i in range_i {
+                    for adj_j in range_j.clone() {
+                        for adj_k in range_k.clone() {
+                            let cell_atoms = &self.cells[[adj_i, adj_j, adj_k]];
+                            adjacent_atoms.reserve(cell_atoms.len());
+                            for &atom_idx in cell_atoms {
+                                if include(coord_idx, position, atom_idx) {
+                                    adjacent_atoms.push([coord_idx, atom_idx]);
+                                }
                             }
                         }
                     }
@@ -934,6 +924,23 @@ impl CellList {
             check_signals_periodically(py, coord_idx)?;
         }
         Ok(adjacent_atoms)
+    }
+
+    /// Get the cells within a cell radius around a position as range for each dimension.
+    ///
+    /// The ranges are limited to the bounds of the grid.
+    /// Hence, at least one range is empty, if the position is too far away from the grid.
+    #[inline(always)]
+    fn get_adjacent_cells(
+        &self,
+        position: [f32; 3],
+        cell_radius: isize,
+    ) -> [RangeInclusive<isize>; 3] {
+        let cell_pos = Self::get_cell_position(position, &self.coord_range, self.cell_size);
+        std::array::from_fn(|dim| {
+            let last_cell = self.cells.dimensions[dim] as isize - 1;
+            (cell_pos[dim] - cell_radius).max(0)..=(cell_pos[dim] + cell_radius).min(last_cell)
+        })
     }
 
     /// Convert a 3D coordinate to the corresponding cell position in the grid.
@@ -1087,6 +1094,24 @@ fn calculate_coord_range(coord: &[[f32; 3]]) -> PyResult<[[f32; 3]; 2]> {
     Ok([min_coord, max_coord])
 }
 
+/// Calculate the vectors that translate a position from the central box into the central
+/// box itself and its 26 adjacent boxes.
+fn calculate_box_translations(box_vectors: &[[f32; 3]; 3]) -> Vec<[f32; 3]> {
+    // Start with the central box
+    const STEPS: [f32; 3] = [0.0, -1.0, 1.0];
+    let mut translations = Vec::with_capacity(27);
+    for i in STEPS {
+        for j in STEPS {
+            for k in STEPS {
+                translations.push(std::array::from_fn(|dim| {
+                    i * box_vectors[0][dim] + j * box_vectors[1][dim] + k * box_vectors[2][dim]
+                }));
+            }
+        }
+    }
+    translations
+}
+
 /// Convert an ``[isize; 3]`` to ``[usize; 3]`` if all elements are non-negative.
 ///
 /// Returns ``None`` if any element is negative.
@@ -1111,9 +1136,6 @@ fn as_usize(x: [isize; 3]) -> Option<[usize; 3]> {
 /// ----------
 /// n_query
 ///     Number of query coordinates.
-/// n_atoms
-///     Number of atoms in the original (non-periodic) structure,
-///     used for mapping periodic copy indices back to original indices.
 /// pairs
 ///     Vector of *[query_idx, atom_idx]* pairs.
 /// is_multi_coord
@@ -1121,7 +1143,6 @@ fn as_usize(x: [isize; 3]) -> Option<[usize; 3]> {
 fn format_as_mapping(
     py: Python<'_>,
     n_query: usize,
-    n_atoms: usize,
     pairs: Vec<[usize; 2]>,
     is_multi_coord: bool,
 ) -> PyResult<Bound<'_, PyAny>> {
@@ -1142,8 +1163,7 @@ fn format_as_mapping(
     for pair in pairs.iter() {
         let row = pair[0];
         let col = counts[row];
-        // Map index to potentially periodic copy to original atom index
-        mapping_matrix[[row, col]] = (pair[1] % n_atoms) as i64;
+        mapping_matrix[[row, col]] = pair[1] as i64;
         counts[row] += 1;
     }
 
@@ -1168,7 +1188,7 @@ fn format_as_mapping(
 /// n_query
 ///     Number of query coordinates.
 /// n_atoms
-///     Number of atoms in the original (non-periodic) structure.
+///     Number of atoms in the structure.
 /// pairs
 ///     Vector of *[query_idx, atom_idx]* pairs.
 /// is_multi_coord
@@ -1181,9 +1201,8 @@ fn format_as_mask(
     is_multi_coord: bool,
 ) -> PyResult<Bound<'_, PyAny>> {
     let mut mask = Array2::from_elem((n_query, n_atoms), false);
-    for pair in pairs.iter() {
-        // Map index to potentially periodic copy to original atom index
-        mask[[pair[0], pair[1] % n_atoms]] = true;
+    for pair in pairs {
+        mask[pair] = true;
     }
 
     if is_multi_coord {
@@ -1200,16 +1219,12 @@ fn format_as_mask(
 ///
 /// Parameters
 /// ----------
-/// n_atoms
-///     Number of atoms in the original (non-periodic) structure,
-///     used for mapping periodic copy indices back to original indices.
 /// pairs
 ///     Vector of *[query_idx, atom_idx]* pairs.
 /// is_multi_coord
 ///     If ``False``, return just the atom indices as a 1D array.
 fn format_as_pairs(
     py: Python<'_>,
-    n_atoms: usize,
     pairs: Vec<[usize; 2]>,
     is_multi_coord: bool,
 ) -> PyResult<Bound<'_, PyAny>> {
@@ -1220,17 +1235,13 @@ fn format_as_pairs(
         let mut flat_data: Vec<i64> = Vec::with_capacity(n_pairs * 2);
         for pair in pairs.iter() {
             flat_data.push(pair[0] as i64);
-            // Map index to potentially periodic copy to original atom index
-            flat_data.push((pair[1] % n_atoms) as i64);
+            flat_data.push(pair[1] as i64);
         }
         let pairs_array = Array2::from_shape_vec((n_pairs, 2), flat_data).expect("Shape mismatch");
         Ok(pairs_array.into_pyarray(py).into_any())
     } else {
         // For single coord, return just the second column (atom indices)
-        let atoms: Vec<i64> = pairs
-            .iter()
-            .map(|pair| (pair[1] % n_atoms) as i64)
-            .collect();
+        let atoms: Vec<i64> = pairs.iter().map(|pair| pair[1] as i64).collect();
         Ok(atoms.into_pyarray(py).into_any())
     }
 }
@@ -1245,7 +1256,7 @@ fn format_as_pairs(
 /// n_query
 ///     Number of query coordinates.
 /// n_atoms
-///     Number of atoms in the original (non-periodic) structure.
+///     Number of atoms in the structure.
 /// pairs
 ///     Vector of *[query_idx, atom_idx]* pairs.
 /// result_format
@@ -1261,8 +1272,8 @@ fn format_result(
     is_multi_coord: bool,
 ) -> PyResult<Bound<'_, PyAny>> {
     match result_format {
-        CellListResult::MAPPING => format_as_mapping(py, n_query, n_atoms, pairs, is_multi_coord),
+        CellListResult::MAPPING => format_as_mapping(py, n_query, pairs, is_multi_coord),
         CellListResult::MASK => format_as_mask(py, n_query, n_atoms, pairs, is_multi_coord),
-        CellListResult::PAIRS => format_as_pairs(py, n_atoms, pairs, is_multi_coord),
+        CellListResult::PAIRS => format_as_pairs(py, pairs, is_multi_coord),
     }
 }

@@ -41,18 +41,22 @@ def test_get_atoms(cell_size):
 
 
 @pytest.mark.parametrize("use_selection", [False, True])
-@pytest.mark.parametrize("periodic", [False, True])
+@pytest.mark.parametrize("box_shape", [None, "orthorhombic", "triclinic"])
 @pytest.mark.parametrize("threshold", [2, 5, 10])
 @pytest.mark.parametrize("cell_size", [0.5, 1, 2, 5, 10])
-def test_adjacency_matrix(atoms, cell_size, threshold, periodic, use_selection):
+def test_adjacency_matrix(atoms, cell_size, threshold, box_shape, use_selection):
     """
     Compare the construction of an adjacency matrix using a cell list
     and using a computationally expensive but simpler distance matrix.
     """
+    periodic = box_shape is not None
     if periodic:
-        # Create an orthorhombic box
-        # with the outer coordinates as bounds
+        # Create a box with the outer coordinates as bounds
         atoms.box = np.diag(np.max(atoms.coord, axis=-2) - np.min(atoms.coord, axis=-2))
+    if box_shape == "triclinic":
+        # Tilt the box vectors
+        atoms.box[1, 0] = 0.3 * atoms.box[0, 0]
+        atoms.box[2, :2] = [-0.2 * atoms.box[0, 0], 0.3 * atoms.box[1, 1]]
 
     if use_selection:
         rng = np.random.default_rng(0)
