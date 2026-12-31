@@ -25,6 +25,17 @@ from biotite.structure.geometry import displacement
 from biotite.structure.util import vector_dot
 from biotite.typing import XYZ, K, M, N, NDArray1, NDArray2, NDArray3
 
+# Maximum number of coordinate elements in a single brute-force
+# displacement evaluation, to bound the memory usage of the
+# intermediate (n_centers, n_atoms, 3) array
+_MAX_BRUTE_ELEMENTS = 30_000_000
+
+# Creating a periodic cell list requires the 27 copies of the box, which
+# costs about as much as the brute-force distance evaluation of this many
+# atoms per center. Without periodicity the creation is cheap enough that
+# the cell list is always used.
+_PERIODIC_CELL_LIST_BREAK_EVEN = 30
+
 
 def rdf(
     center: SingleCoord | Coord[Any] | MultiCoord[Any, Any],
@@ -36,6 +47,7 @@ def rdf(
     | NDArray3[M, XYZ, XYZ, np.floating]
     | None = None,
     periodic: bool = False,
+    use_cell_list: bool | None = None,
 ) -> tuple[NDArray1[K, np.floating], NDArray1[K, np.floating]]:
     r"""
     Compute the radial distribution function *g(r)* (RDF) for one or
@@ -85,6 +97,17 @@ def rdf(
         *(m,3,3)* if atoms is an :class:`AtomArrayStack`, respectively.
     periodic : bool, optional
         Defines if periodic boundary conditions are taken into account.
+    use_cell_list : bool, optional
+        Whether to use a :class:`CellList` for finding pairs of centers
+        and atoms that may lie within the given `interval`.
+        Creating a :class:`CellList` has a small overhead and its queries
+        only pay off, if a sufficient number of pairwise distances is
+        calculated.
+        If this parameter is ``None`` (the default), the choice is made
+        automatically: Without periodicity the cell list is always used.
+        With periodicity its creation requires the 27 copies of the box,
+        so for a small number of centers (up to about 30) the brute-force
+        approach is chosen instead.
 
     Returns
     -------
@@ -98,6 +121,18 @@ def rdf(
     -----
     Since the RDF depends on the average particle density of the system,
     this function strictly requires a box.
+
+    If `periodic` is ``True``, the distance of an atom to a center is
+    calculated using the minimum image convention, i.e. only the closest
+    periodic image of an atom is considered.
+    This means that the RDF is only meaningful up to distances where
+    each atom actually has its closest image in the interval: for
+    distances larger than half the shortest box vector, bins are
+    progressively depleted, since the more distant images of an atom
+    are never counted.
+    Calculating the RDF for larger distances requires an approach that
+    explicitly enumerates periodic images, which is not implemented
+    yet.
 
     Examples
     --------
@@ -214,33 +249,82 @@ def rdf(
     sq_edges = edges**2
     threshold_dist = edges[-1]
     cell_size = threshold_dist
+    n_centers = center_arr.shape[1]  # pyright: ignore[reportGeneralTypeIssues]
+    n_atoms = atom_coord.shape[1]
+
+    if n_atoms == 0:
+        raise ValueError("Coordinates must not be empty")
+    if use_cell_list is None:
+        if periodic:
+            # A periodic cell list is created from 27 copies of the box,
+            # so for a small number of centers the brute-force approach
+            # is faster; measured for 30k atoms: creating the cell list
+            # costs about as much as 30 brute-force distance evaluations
+            use_cell_list = n_centers > _PERIODIC_CELL_LIST_BREAK_EVEN
+        else:
+            # Without periodicity the cell list is created in a single
+            # pass over the atoms and its query is always at least as
+            # fast as the brute-force approach
+            use_cell_list = True
+
     disp = []
     for i in range(atoms_stack.stack_depth()):
-        # Use cell list to efficiently preselect atoms that are in range
-        # of the desired bin range
-        cell_list = CellList(atom_coord[i], cell_size, periodic, box_arr[i])
-        # 'cell_radius=1' is used in 'get_atoms_in_cells()'
-        # This is enough to find all atoms that are in the given
-        # interval (and more), since the size of each cell is as large
-        # as the last edge of the bins
-        near_atom_mask = cell_list.get_atoms_in_cells(
-            center_arr[i], result_format=CellList.Result.MASK
-        )
-        # Calculate distances of each center to preselected atoms for each center
-        for j in range(center_arr.shape[1]):  # pyright: ignore[reportGeneralTypeIssues]
-            dist_box = box_arr[i] if periodic else None
-            # Calculate squared distances
+        dist_box = box_arr[i] if periodic else None
+        if use_cell_list:
+            cell_list = CellList(atom_coord[i], cell_size, periodic, box_arr[i])
+            # 'cell_radius=1' is used in 'get_atoms_in_cells()'
+            # This is enough to find all atoms that are in the given
+            # interval (and more), since the size of each cell is as large
+            # as the last edge of the bins
+            near_atom_pairs = cell_list.get_atoms_in_cells(
+                center_arr[i], result_format=CellList.Result.PAIRS
+            )
+            if periodic:
+                # The query result already maps periodic image copies
+                # back to the original atom indices, but if the box is
+                # not at least twice as large as the interval, multiple
+                # images of an atom can lie in the adjacent cells of a
+                # center. Each image would contribute the same
+                # minimum-image displacement, leading to spurious counts,
+                # hence the duplicates are removed. The pairs are packed
+                # into a single integer key, as 'np.unique()' on a 1D
+                # integer array is much faster than on rows
+                pair_keys = np.unique(
+                    near_atom_pairs[:, 0].astype(np.int64) * n_atoms
+                    + near_atom_pairs[:, 1]
+                )
+                near_atom_pairs = np.stack(
+                    (pair_keys // n_atoms, pair_keys % n_atoms), axis=-1
+                )
             disp.append(
                 displacement(
-                    center_arr[i, j],
-                    atom_coord[i, near_atom_mask[j]],
+                    center_arr[i][near_atom_pairs[:, 0]],
+                    atom_coord[i][near_atom_pairs[:, 1]],
                     box=dist_box,
                 )
             )
+        else:
+            # Evaluate the distances in chunks of centers and accumulate
+            # the histogram chunk by chunk, so that the size of the
+            # intermediate displacement array is bounded
+            max_centers = max(1, _MAX_BRUTE_ELEMENTS // n_atoms)
+            for start in range(0, n_centers, max_centers):
+                centers_chunk = center_arr[i, start : start + max_centers]
+                disp_chunk = displacement(
+                    centers_chunk[:, np.newaxis, :],
+                    atom_coord[i][np.newaxis, :, :],
+                    box=dist_box,
+                ).reshape(-1, 3)
+                sq_distances_chunk = vector_dot(disp_chunk, disp_chunk)
+                hist_chunk, _ = np.histogram(sq_distances_chunk, bins=sq_edges)
+                if i == 0 and start == 0:
+                    hist = np.zeros_like(hist_chunk, dtype=np.int64)
+                hist += hist_chunk
     # Make one array from multiple arrays with different lengths
-    disp_arr = np.concatenate(disp)
-    sq_distances = vector_dot(disp_arr, disp_arr)
-    hist, _ = np.histogram(sq_distances, bins=sq_edges)
+    if use_cell_list:
+        disp_arr = np.concatenate(disp)
+        sq_distances = vector_dot(disp_arr, disp_arr)
+        hist, _ = np.histogram(sq_distances, bins=sq_edges)
 
     # Normalize with average particle density (N/V) in each bin
     bin_volume = (4 / 3 * np.pi * np.power(edges[1:], 3)) - (
