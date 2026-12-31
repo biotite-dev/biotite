@@ -346,6 +346,10 @@
             "gyration_radius",
             "rdf"
         ],
+        "Embedding" : [
+            "embed",
+            "embed_from_distances"
+        ],
         "Transformations" : [
             "RigidTransformation",
             "translate",
