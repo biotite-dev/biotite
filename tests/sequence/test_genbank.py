@@ -306,6 +306,16 @@ def test_qualifier_roundtrip(qual):
             ["/transl_table=11", "/ribosomal_slippage", "/trans_splicing"],
             {"transl_table": "11", "ribosomal_slippage": None, "trans_splicing": None},
         ),
+        # Slashes within an unquoted value
+        (
+            ["/label=M13/pUC Reverse", "/pseudo", "/product=a / b", '/gene="abc"'],
+            {
+                "label": "M13/pUC Reverse",
+                "pseudo": None,
+                "product": "a / b",
+                "gene": "abc",
+            },
+        ),
         # Qualifiers without value directly after the location
         (["/pseudo"], {"pseudo": None}),
         # Qualifier-like text within a value
