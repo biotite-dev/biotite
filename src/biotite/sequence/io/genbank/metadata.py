@@ -325,10 +325,20 @@ def get_source(gb_file: GenBankFile) -> str:
     -------
     accession : str
         The name of the source organism.
+
+    Examples
+    --------
+
+    >>> file = GenBankFile()
+    >>> file.append(GenBankRecord("SOURCE", [
+    ...     "Salmonella enterica subsp. enterica serovar Typhimurium str. ATCC",
+    ...     "14028",
+    ... ]))
+    >>> print(get_source(file))
+    Salmonella enterica subsp. enterica serovar Typhimurium str. ATCC 14028
     """
     lines = _expect_single_field(gb_file, "SOURCE").content
-    # 'SOURCE' field has only one line
-    return lines[0]
+    return " ".join([line.strip() for line in lines])
 
 
 def _expect_single_field(gb_file: GenBankFile, name: str) -> GenBankRecord:
