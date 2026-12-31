@@ -14,6 +14,7 @@ from biotite.sequence import (
     PositionalSequence,
     ProteinSequence,
     PurePositionalSequence,
+    ReducedAlphabet,
     SequenceProfile,
 )
 from biotite.sequence.align import Alignment, SubstitutionMatrix
@@ -35,6 +36,7 @@ __author__ = "Maximilian Greil"
         GeneralSequence(Alphabet(["X", 42, False]), ["X", 42, "X"]),
         I3DSequence("ACDE"),
         LetterAlphabet(["X", "Y", "Z"]),
+        ReducedAlphabet(ReducedAlphabet.Reduction.MURPHY_10),
         Location(98, 178),
         Feature("CDS", [Location(98, 178)], qual={"gene": "test1"}),
         Annotation([Feature("CDS", [Location(98, 178)], qual={"gene": "test1"})]),
