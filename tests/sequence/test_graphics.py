@@ -1,4 +1,5 @@
 from pathlib import Path
+import numpy as np
 import pytest
 import biotite.sequence as seq
 import biotite.structure.alphabet as struc_alph
@@ -55,3 +56,35 @@ def test_color_scheme_fit():
         scheme.fit(seq.ProteinSequence.alphabet_ambiguous)
     with pytest.raises(ValueError):
         graphics.ColorScheme("test", alphabet, ["C0"])
+
+
+@pytest.mark.parametrize(
+    "heights, expected_limits, expected_spans",
+    [
+        # A conserved position contributes two bits, a uniform one none.
+        (None, (0, 2), [(0, 2)]),
+        (
+            np.array([[1, -2, -1, 2], [0, 0, -4, 0]]),
+            (-4, 3),
+            [(-4, 0), (-3, -1), (-1, 0), (0, 1), (1, 3)],
+        ),
+        (np.zeros((2, 4)), (0, 1), []),
+    ],
+)
+def test_sequence_logo(heights, expected_limits, expected_spans):
+    """Check the vertical extents of the letters in default and signed logos."""
+    pytest.importorskip("matplotlib")
+    from matplotlib.figure import Figure
+    import biotite.sequence.graphics as graphics
+
+    profile = seq.SequenceProfile(
+        np.array([[1, 0, 0, 0], [1, 1, 1, 1]]),
+        np.zeros(2, dtype=int),
+        seq.NucleotideSequence.alphabet_unambiguous,
+    )
+    axes = Figure().subplots()
+    graphics.plot_sequence_logo(axes, profile, heights=heights)
+    assert axes.get_ylim() == expected_limits
+    # Allow for the small offset of each glyph from its baseline.
+    spans = sorted(tuple(p.get_path().get_extents().intervaly) for p in axes.patches)
+    np.testing.assert_allclose(spans, expected_spans, atol=1e-4)
