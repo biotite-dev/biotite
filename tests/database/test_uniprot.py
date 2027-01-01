@@ -50,3 +50,9 @@ def test_search_composite():
         "reviewed", "true"
     )
     assert uniprot.search(query) == ["P12345"]
+
+    query = (
+        uniprot.SimpleQuery("accession", "P12345")
+        | uniprot.SimpleQuery("accession", "P99999")
+    ) & uniprot.SimpleQuery("organism_id", "9606")
+    assert uniprot.search(query) == ["P99999"]

@@ -67,7 +67,7 @@ class CompositeQuery(Query):
         self._q2 = query2
 
     def __str__(self) -> str:
-        return "{:} {:} {:}".format(str(self._q1), self._op, str(self._q2))
+        return "({:}) {:} ({:})".format(str(self._q1), self._op, str(self._q2))
 
 
 def _check_brackets(term: str) -> bool:
