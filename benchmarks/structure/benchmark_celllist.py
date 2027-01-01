@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 import biotite.structure as struc
 import biotite.structure.io.pdbx as pdbx
@@ -15,12 +16,13 @@ def cell_list(atoms):
     return struc.CellList(atoms, 5.0)
 
 
+@pytest.mark.parametrize("periodic", [False, True])
 @pytest.mark.benchmark
-def benchmark_cell_list_creation(atoms):
+def benchmark_cell_list_creation(atoms, periodic):
     """
     Create a cell list for a structure.
     """
-    struc.CellList(atoms, 5.0)
+    struc.CellList(atoms, 5.0, periodic=periodic, box=np.diag([50.0, 50.0, 50.0]))
 
 
 @pytest.mark.parametrize(

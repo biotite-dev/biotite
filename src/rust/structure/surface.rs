@@ -118,13 +118,7 @@ impl SphereCollection {
         // The cell size is as large as the maximum distance where two expanded spheres
         // can intersect.
         // Therefore, intersecting spheres are always in the same or adjacent cell.
-        let cell_list = CellList::new(
-            centers.clone(),
-            2.0 * max_expanded_radius,
-            None,
-            None,
-            centers.len(),
-        )?;
+        let cell_list = CellList::new(centers.clone(), 2.0 * max_expanded_radius, None, None)?;
 
         Ok(SphereCollection {
             centers,
@@ -612,7 +606,6 @@ pub fn solvent_excluded_surface<'py>(
             probe_radius.max(MIN_PROBE_CELL_SIZE),
             None,
             None,
-            positions.len(),
         )?;
         let groups = group_coincident_probes(py, &positions, &cell_list)?;
         let mut concave_surface = Surface::default();
