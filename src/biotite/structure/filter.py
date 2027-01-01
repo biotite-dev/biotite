@@ -25,7 +25,7 @@ __all__ = [
 
 
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, cast
 import numpy as np
 from biotite.structure.atoms import AtomArray, AtomArrayStack
 from biotite.structure.chains import get_chain_starts
@@ -506,20 +506,38 @@ def filter_intersection(
             if category not in intersect.get_annotation_categories():
                 raise ValueError(f"Category {category} does not exist in 'intersect'")
 
-    # Combine the annotations of each atom into a single integer key,
-    # which is much faster to compare than a structured array
     n_atoms = array.array_length()
-    keys = np.zeros(n_atoms + intersect.array_length(), dtype=np.int64)
+    n_intersect = intersect.array_length()
+    if not n_atoms or not n_intersect:
+        return cast(NDArray1[N, np.bool_], np.zeros(n_atoms, dtype=bool))
+
+    # Sort by all annotations together, then assign a group to each distinct row.
+    values = []
     for name in categories:
-        # The concatenation uses a dtype that can represent the values of both arrays
-        values = np.concatenate(
+        column = np.concatenate(
             [array.get_annotation(name), intersect.get_annotation(name)]
         )
-        _, codes = np.unique(values, return_inverse=True, equal_nan=False)
-        # Compress the keys again, to avoid an integer overflow
-        _, keys = np.unique(keys * len(values) + codes, return_inverse=True)
-    # Identify the intersection of the two annotation arrays
-    return np.isin(keys[:n_atoms], keys[n_atoms:])
+        # lexsort can crash on variable-width strings before NumPy 2.2.1
+        # (numpy/numpy#27984). Sort their integer codes instead.
+        if isinstance(column.dtype, np.dtypes.StringDType):
+            _, column = np.unique(column, return_inverse=True, equal_nan=False)
+        values.append(column)
+    if not values:
+        return cast(NDArray1[N, np.bool_], np.ones(n_atoms, dtype=bool))
+    order = np.lexsort(values)
+    same = np.ones(len(order) - 1, dtype=bool)
+    # Compare narrow columns first to free space before reordering wider ones.
+    values.sort(key=lambda column: column.itemsize, reverse=True)
+    while values:
+        column = values.pop()[order]
+        same &= column[1:] == column[:-1]
+    groups = np.empty(len(order), dtype=np.intp)
+    groups[order[0]] = 0
+    groups[order[1:]] = np.cumsum(~same)
+
+    present = np.zeros(len(order), dtype=bool)
+    present[groups[n_atoms:]] = True
+    return present[groups[:n_atoms]]
 
 
 def filter_first_altloc(
