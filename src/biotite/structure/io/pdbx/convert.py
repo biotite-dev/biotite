@@ -1433,7 +1433,9 @@ def _filter_canonical_links(
         np.isin(array.atom_name[bond_array[:, 0]], ("C", "O3'")) &
         np.isin(array.atom_name[bond_array[:, 1]], ("N", "P")) &
         # Must connect adjacent residues
-        residue_indices[:, 1] - residue_indices[:, 0] == 1
+        (residue_indices[:, 1] - residue_indices[:, 0] == 1) &
+        (array.chain_id[bond_array[:, 0]] == array.chain_id[bond_array[:, 1]]) &
+        (array.res_id[bond_array[:, 1]] - array.res_id[bond_array[:, 0]] <= 1)
     )  # fmt: skip
 
 
