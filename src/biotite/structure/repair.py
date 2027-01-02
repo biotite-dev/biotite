@@ -312,6 +312,10 @@ def _guess_element(atom_name: str) -> str:
         or elem.startswith("H")
     ):
         return elem[0]
+    # Phosphorus atoms often have letter suffixes, e.g. 'PA' and 'PB' in ATP
+    # In contrast to other 'P...' elements, platinum is common in small molecules
+    if elem.startswith("P") and not elem.startswith("PT"):
+        return "P"
 
     # Exactly match element abbreviations
     try:

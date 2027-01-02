@@ -86,6 +86,11 @@ def test_create_atom_names(elements, expected, as_atom_array):
         ("BEA", "BE"),
         ("K", "K"),
         ("KA", "K"),
+        # Phosphorus atoms in nucleotide cofactors, e.g. ATP and CoA
+        ("PA", "P"),
+        ("PB", "P"),
+        ("P1A", "P"),
+        ("PT1", "PT"),
         ("QWERT", ""),
     ],
 )
